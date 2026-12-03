@@ -108,6 +108,21 @@ class CategoryDetailViewModelTest {
         viewModel.onSeeAllExpenses()
 
         assertThat(pendingExpensesFilter.categories.value).containsExactly(dining)
+        assertThat(pendingExpensesFilter.dateRange.value).isEqualTo(may2024 to LocalDate.of(2024, 5, 31))
+    }
+
+    @Test
+    fun onSeeAllExpenses_annual_requestsTheYearsDays() {
+        val annual = CategoryDetailViewModel(
+            expensesLocalRepository,
+            pendingExpensesFilter,
+            UnconfinedTestDispatcher(),
+            RootKey.CategoryDetail(categoryId = dining, year = 2023, month = 1, annual = true)
+        )
+
+        annual.onSeeAllExpenses()
+
+        assertThat(pendingExpensesFilter.dateRange.value).isEqualTo(LocalDate.of(2023, 1, 1) to LocalDate.of(2023, 12, 31))
     }
 
     @Test

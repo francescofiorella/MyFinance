@@ -143,8 +143,8 @@ class CategoryDetailViewModel @AssistedInject constructor(
         _trendVisibleItems.value = count
     }
 
-    /** Asks the Expenses tab to show only this category; the caller then navigates there. */
+    /** Asks the Expenses tab to show only this category in the period; the caller then navigates there. */
     fun onSeeAllExpenses() {
-        pendingExpensesFilter.request(category.id)
+        pendingExpensesFilter.request(category.id, periodStart to month.plusMonths(1).minusDays(1))
     }
 }

@@ -178,6 +178,31 @@ class ExpensesViewModelTest {
     }
 
     @Test
+    fun pendingFilter_withDays_showsTheCategoryWithinThem_andIsCleared() = runTest {
+        collectExpenses()
+        val march = LocalDate.of(2024, 3, 1) to LocalDate.of(2024, 3, 31)
+
+        pendingExpensesFilter.request(5, march)
+        Snapshot.sendApplyNotifications()
+
+        assertThat(viewModel.selectedCategories.value).containsExactly(5)
+        assertThat(viewModel.dateRange.value).isEqualTo(march)
+        assertThat(expensesLocalRepository.filterCalls.last().categories).containsExactly(5)
+        assertThat(expensesLocalRepository.filterCalls.last().firstTimestamp).isNotNull()
+        assertThat(pendingExpensesFilter.dateRange.value).isNull()
+    }
+
+    @Test
+    fun aLabelRequest_dropsThePendingDays() {
+        val filter = PendingExpensesFilter()
+
+        filter.request(3, LocalDate.of(2024, 3, 1) to LocalDate.of(2024, 3, 31))
+        filter.requestLabel("Japan")
+
+        assertThat(filter.dateRange.value).isNull()
+    }
+
+    @Test
     fun pendingLabel_replacesEveryFilterWithTheLabel_andIsCleared() = runTest {
         collectExpenses()
         search("latte")

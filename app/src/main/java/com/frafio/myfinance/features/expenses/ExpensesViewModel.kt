@@ -189,7 +189,7 @@ class ExpensesViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             pendingExpensesFilter.categories.filterNotNull().collect { categories ->
-                showOnly(categories = categories)
+                showOnly(categories = categories, dateRange = pendingExpensesFilter.dateRange.value)
                 pendingExpensesFilter.clear()
             }
         }
@@ -201,11 +201,15 @@ class ExpensesViewModel @Inject constructor(
         }
     }
 
-    // Replaces every filter, so the list shows exactly the requested categories or labels.
-    private fun showOnly(categories: List<Int> = emptyList(), labels: List<String> = emptyList()) {
+    // Replaces every filter, so the list shows exactly the requested categories or labels, within any requested days.
+    private fun showOnly(
+        categories: List<Int> = emptyList(),
+        labels: List<String> = emptyList(),
+        dateRange: Pair<LocalDate, LocalDate>? = null
+    ) {
         searchQueryState.clearText()
         _selectedLabels.value = labels
-        _dateRange.value = null
+        _dateRange.value = dateRange
         _selectedCategories.value = categories
         _limit.value = DEFAULT_LIMIT_EXPENSES
     }
