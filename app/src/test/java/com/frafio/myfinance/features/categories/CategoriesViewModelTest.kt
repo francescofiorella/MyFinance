@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -26,6 +27,7 @@ class CategoriesViewModelTest {
     private lateinit var viewModel: CategoriesViewModel
 
     private val thisMonth: LocalDate = LocalDate.now().withDayOfMonth(1)
+    private val thisYear: Int = thisMonth.year
     private val housing = CATEGORIES.HOUSING.value
     private val dining = CATEGORIES.DINING.value
 
@@ -71,8 +73,8 @@ class CategoriesViewModelTest {
         assertThat(viewModel.uiState.value.isPreviousEnabled).isTrue()
         assertThat(viewModel.uiState.value.isNextEnabled).isFalse()
 
-        viewModel.previousMonth()
-        viewModel.previousMonth()
+        viewModel.previous()
+        viewModel.previous()
 
         assertThat(viewModel.uiState.value.month).isEqualTo(thisMonth.minusMonths(2))
         assertThat(viewModel.uiState.value.isPreviousEnabled).isFalse()
@@ -80,20 +82,115 @@ class CategoriesViewModelTest {
     }
 
     @Test
-    fun nextMonth_neverGoesPastTheCurrentMonth_andGoToCurrentMonthReturns() = runTest {
+    fun next_neverGoesPastTheCurrentMonth_andGoToCurrentReturns() = runTest {
         collectState()
         expensesLocalRepository.sendExpenses(emptyList())
 
-        viewModel.nextMonth()
+        viewModel.next()
         assertThat(viewModel.uiState.value.month).isEqualTo(thisMonth)
 
-        viewModel.previousMonth()
-        viewModel.previousMonth()
-        viewModel.nextMonth()
+        viewModel.previous()
+        viewModel.previous()
+        viewModel.next()
         assertThat(viewModel.uiState.value.month).isEqualTo(thisMonth.minusMonths(1))
 
-        viewModel.goToCurrentMonth()
+        viewModel.goToCurrent()
         assertThat(viewModel.uiState.value.month).isEqualTo(thisMonth)
+    }
+
+    @Test
+    fun annual_sumsTheYearSoFar_andComparesWithTheSameMonthsOfTheYearBefore() = runTest {
+        collectState()
+        viewModel.setMonthShown(false)
+
+        expensesLocalRepository.sendExpenses(
+            testExpense(name = "Rent", price = 600.0, date = thisMonth.withMonth(1), category = housing),
+            testExpense(name = "Rent2", price = 600.0, date = thisMonth, category = housing),
+            testExpense(name = "Rent", price = 1000.0, date = thisMonth.minusYears(1), category = housing),
+            testExpense(name = "Pizza", price = 40.0, date = thisMonth, category = dining),
+            testExpense(name = "Old", price = 999.0, date = thisMonth.minusYears(2), category = dining),
+        )
+
+        val state = viewModel.uiState.value
+        assertThat(state.monthShown).isFalse()
+        assertThat(state.year).isEqualTo(thisYear)
+        assertThat(state.total).isEqualTo(1240.0)
+        assertThat(state.spending.first().category.id).isEqualTo(housing)
+        assertThat(state.spending.first().change).isEqualTo(SpendingChange.Percent(0.2))
+        assertThat(state.spending[1].change).isEqualTo(SpendingChange.New)
+    }
+
+    @Test
+    fun annual_whileTheYearRuns_leavesTheRestOfLastYearOutOfTheComparison() = runTest {
+        // In December the running year is already whole.
+        assumeTrue(thisMonth.monthValue < 12)
+        collectState()
+        viewModel.setMonthShown(false)
+
+        expensesLocalRepository.sendExpenses(
+            testExpense(name = "Rent", price = 600.0, date = thisMonth, category = housing),
+            testExpense(name = "Rent", price = 500.0, date = thisMonth.minusYears(1), category = housing),
+            testExpense(name = "Later", price = 999.0, date = thisMonth.minusYears(1).plusMonths(1), category = housing),
+        )
+
+        assertThat(viewModel.uiState.value.spending.first().change).isEqualTo(SpendingChange.Percent(0.2))
+    }
+
+    @Test
+    fun annual_pastYears_compareWholeYears() = runTest {
+        collectState()
+        viewModel.setMonthShown(false)
+
+        expensesLocalRepository.sendExpenses(
+            testExpense(name = "Rent", price = 600.0, date = LocalDate.of(thisYear - 1, 12, 1), category = housing),
+            testExpense(name = "Rent", price = 500.0, date = LocalDate.of(thisYear - 2, 12, 1), category = housing),
+        )
+        viewModel.previous()
+
+        val state = viewModel.uiState.value
+        assertThat(state.year).isEqualTo(thisYear - 1)
+        assertThat(state.total).isEqualTo(600.0)
+        assertThat(state.spending.first().change).isEqualTo(SpendingChange.Percent(0.2))
+    }
+
+    @Test
+    fun annual_previousIsEnabledUntilTheEarliestExpenseYear_andNextUntilTheCurrentYear() = runTest {
+        collectState()
+        viewModel.setMonthShown(false)
+        expensesLocalRepository.sendExpenses(testExpense(date = thisMonth.minusYears(2)))
+
+        assertThat(viewModel.uiState.value.isPreviousEnabled).isTrue()
+        assertThat(viewModel.uiState.value.isNextEnabled).isFalse()
+
+        viewModel.previous()
+        viewModel.previous()
+        assertThat(viewModel.uiState.value.year).isEqualTo(thisYear - 2)
+        assertThat(viewModel.uiState.value.isPreviousEnabled).isFalse()
+        assertThat(viewModel.uiState.value.isNextEnabled).isTrue()
+
+        viewModel.next()
+        assertThat(viewModel.uiState.value.year).isEqualTo(thisYear - 1)
+        viewModel.goToCurrent()
+        viewModel.next()
+        assertThat(viewModel.uiState.value.year).isEqualTo(thisYear)
+    }
+
+    @Test
+    fun switchingMode_returnsWhereEachModeWas() = runTest {
+        collectState()
+        expensesLocalRepository.sendExpenses(emptyList())
+
+        viewModel.previous()
+        viewModel.setMonthShown(false)
+        viewModel.previous()
+        assertThat(viewModel.uiState.value.year).isEqualTo(thisYear - 1)
+
+        viewModel.setMonthShown(true)
+        assertThat(viewModel.uiState.value.monthShown).isTrue()
+        assertThat(viewModel.uiState.value.month).isEqualTo(thisMonth.minusMonths(1))
+
+        viewModel.setMonthShown(false)
+        assertThat(viewModel.uiState.value.year).isEqualTo(thisYear - 1)
     }
 
     @Test

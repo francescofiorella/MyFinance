@@ -52,6 +52,13 @@ interface ExpenseDao : BaseDao<Expense> {
             "GROUP BY category")
     fun getCategorySumsOfMonth(year: Int, month: Int): Flow<List<CategorySum>>
 
+    @Query("SELECT category, SUM(price) AS total " +
+            "FROM expense " +
+            "WHERE (year * 100 + month) >= (:startYear * 100 + :startMonth) " +
+            "  AND (year * 100 + month) < (:endYear * 100 + :endMonth) " +
+            "GROUP BY category")
+    fun getCategorySumsBetween(startYear: Int, startMonth: Int, endYear: Int, endMonth: Int): Flow<List<CategorySum>>
+
     @Query("SELECT year, month FROM expense ORDER BY year ASC, month ASC LIMIT 1")
     fun getEarliestYearMonth(): Flow<DatePoint?>
 

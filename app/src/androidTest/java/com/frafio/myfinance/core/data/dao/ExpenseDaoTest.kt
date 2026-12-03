@@ -397,6 +397,21 @@ internal class ExpenseDaoTest : DatabaseTest() {
     }
 
     @Test
+    fun getCategorySumsBetween_isStartInclusiveEndExclusive_acrossAYear() = runTest {
+        expenseDao.insertAll(
+            testExpense(name = "A", price = 1.0, date = LocalDate.of(2023, 11, 1), category = 0),
+            testExpense(name = "B", price = 2.0, date = LocalDate.of(2024, 1, 31), category = 0),
+            testExpense(name = "C", price = 4.0, date = LocalDate.of(2023, 12, 15), category = 5),
+            testExpense(name = "D", price = 8.0, date = LocalDate.of(2024, 2, 1), category = 0),
+            testExpense(name = "E", price = 16.0, date = LocalDate.of(2023, 10, 31), category = 5),
+        )
+
+        val sums = expenseDao.getCategorySumsBetween(2023, 11, 2024, 2).first()
+
+        assertThat(sums).containsExactly(CategorySum(0, 3.0), CategorySum(5, 4.0))
+    }
+
+    @Test
     fun getExpensesOfCategory_isStartInclusiveEndExclusive_acrossAYear_newestFirst() = runTest {
         val nov = testExpense(name = "Nov", price = 1.0, date = LocalDate.of(2023, 11, 30), category = 5)
         val jan = testExpense(name = "Jan", price = 2.0, date = LocalDate.of(2024, 1, 2), category = 5)

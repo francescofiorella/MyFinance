@@ -64,9 +64,10 @@ fun CategoriesScreen(
         state = state,
         onBackClick = onBackClick,
         onManageClick = onManageClick,
-        onPreviousMonth = viewModel::previousMonth,
-        onNextMonth = viewModel::nextMonth,
-        onCurrentMonth = viewModel::goToCurrentMonth,
+        onMonthShownChange = viewModel::setMonthShown,
+        onPrevious = viewModel::previous,
+        onNext = viewModel::next,
+        onCurrent = viewModel::goToCurrent,
         onCategoryClick = { onCategoryClick(it, state.month) },
         snackbarHost = { SwipeableSnackbarHost(hostState = appState.snackbarHostState) }
     )
@@ -78,9 +79,10 @@ fun CategoriesContent(
     state: CategoriesUiState,
     onBackClick: () -> Unit,
     onManageClick: () -> Unit,
-    onPreviousMonth: () -> Unit,
-    onNextMonth: () -> Unit,
-    onCurrentMonth: () -> Unit,
+    onMonthShownChange: (Boolean) -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onCurrent: () -> Unit,
     onCategoryClick: (categoryId: Int) -> Unit,
     snackbarHost: @Composable () -> Unit = {}
 ) {
@@ -123,12 +125,13 @@ fun CategoriesContent(
                     .align(Alignment.CenterHorizontally),
                 contentPadding = PaddingValues(bottom = 16.dp)
             ) {
-                item(key = "month_header") {
-                    MonthHeader(
+                item(key = "period_header") {
+                    PeriodHeader(
                         state = state,
-                        onPreviousMonth = onPreviousMonth,
-                        onNextMonth = onNextMonth,
-                        onCurrentMonth = onCurrentMonth
+                        onMonthShownChange = onMonthShownChange,
+                        onPrevious = onPrevious,
+                        onNext = onNext,
+                        onCurrent = onCurrent
                     )
                 }
 
@@ -145,7 +148,9 @@ fun CategoriesContent(
                     item(key = "no_spending_label") {
                         Text(
                             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
-                            text = stringResource(id = R.string.no_spending_this_month),
+                            text = stringResource(
+                                id = if (state.monthShown) R.string.no_spending_this_month else R.string.no_spending_this_year
+                            ),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -167,11 +172,12 @@ fun CategoriesContent(
 }
 
 @Composable
-private fun MonthHeader(
+private fun PeriodHeader(
     state: CategoriesUiState,
-    onPreviousMonth: () -> Unit,
-    onNextMonth: () -> Unit,
-    onCurrentMonth: () -> Unit
+    onMonthShownChange: (Boolean) -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onCurrent: () -> Unit
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -183,7 +189,7 @@ private fun MonthHeader(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = monthToString(state.month),
+                    text = if (state.monthShown) monthToString(state.month) else state.year.toString(),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -194,18 +200,18 @@ private fun MonthHeader(
                 )
             }
             PeriodStepper(
-                onPrevious = onPreviousMonth,
-                onNext = onNextMonth,
-                onToday = onCurrentMonth,
-                previousDescription = stringResource(R.string.previous_month),
-                nextDescription = stringResource(R.string.next_month),
-                todayDescription = stringResource(R.string.current_month),
+                onPrevious = onPrevious,
+                onNext = onNext,
+                onToday = onCurrent,
+                previousDescription = stringResource(if (state.monthShown) R.string.previous_month else R.string.previous_year),
+                nextDescription = stringResource(if (state.monthShown) R.string.next_month else R.string.next_year),
+                todayDescription = stringResource(if (state.monthShown) R.string.current_month else R.string.current_year),
                 isPreviousEnabled = state.isPreviousEnabled,
                 isNextEnabled = state.isNextEnabled
             )
         }
         val totals = state.spending.associate { it.category.id to it.total }
-        // No animation while the first month loads, like the rows; only later month changes animate.
+        // No animation while the first period loads, like the rows; only later changes animate.
         var hasLoaded by remember { mutableStateOf(false) }
         LaunchedEffect(state.spending.isNotEmpty()) {
             if (state.spending.isNotEmpty()) hasLoaded = true
@@ -213,16 +219,14 @@ private fun MonthHeader(
         val isDark = isSystemInDarkTheme()
         ShareBar(
             modifier = Modifier.padding(top = 12.dp, end = 8.dp),
-            // Fixed category order, so each segment grows or shrinks in place when the month changes.
+            // Fixed category order, so each segment grows or shrinks in place when the period changes.
             items = ExpenseCategories.all.map { ShareBarItem(value = totals[it.id] ?: 0.0, color = it.colors.container(isDark)) },
             animationSpec = if (hasLoaded) ShareBarDefaults.AnimationSpec else snap()
         )
-        // Visual only for now: not wired to the ViewModel yet.
-        var monthShown by remember { mutableStateOf(true) }
         MonthlyAnnualToggle(
             modifier = Modifier.padding(top = 16.dp, bottom = 16.dp),
-            monthShown = monthShown,
-            onMonthShownChange = { monthShown = it }
+            monthShown = state.monthShown,
+            onMonthShownChange = onMonthShownChange
         )
     }
 }
@@ -252,8 +256,9 @@ private fun CategorySpendingItem(
 }
 
 /** Fixed sample data for previews and screenshots. */
-fun sampleCategoriesUiState(month: LocalDate): CategoriesUiState = CategoriesUiState(
+fun sampleCategoriesUiState(month: LocalDate, monthShown: Boolean = true): CategoriesUiState = CategoriesUiState(
     month = month.withDayOfMonth(1),
+    monthShown = monthShown,
     spending = buildCategorySpending(
         current = listOf(
             CategorySum(0, 450.0), CategorySum(1, 210.0), CategorySum(5, 320.0),
@@ -276,9 +281,10 @@ fun CategoriesPreview() {
             state = sampleCategoriesUiState(LocalDate.of(2024, 5, 1)),
             onBackClick = {},
             onManageClick = {},
-            onPreviousMonth = {},
-            onNextMonth = {},
-            onCurrentMonth = {},
+            onMonthShownChange = {},
+            onPrevious = {},
+            onNext = {},
+            onCurrent = {},
             onCategoryClick = {}
         )
     }

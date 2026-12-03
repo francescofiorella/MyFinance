@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.frafio.myfinance.core.data.repository.ExpensesLocalRepository
 import com.frafio.myfinance.core.di.Dispatcher
 import com.frafio.myfinance.core.di.MyFinanceDispatchers.Default
+import com.frafio.myfinance.core.utils.lastMonthOfYear
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,7 +24,10 @@ import javax.inject.Inject
 data class CategoriesUiState(
     /** The first day of the selected month. */
     val month: LocalDate,
-    /** Empty until the month's data has loaded. */
+    /** The selected year, shown when [monthShown] is false. */
+    val year: Int = month.year,
+    val monthShown: Boolean = true,
+    /** Empty until the period's data has loaded. */
     val spending: List<CategorySpending> = emptyList(),
     val isPreviousEnabled: Boolean = false,
     val isNextEnabled: Boolean = false
@@ -38,43 +42,75 @@ class CategoriesViewModel @Inject constructor(
     @Dispatcher(Default) private val defaultDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
+    private data class Period(val monthShown: Boolean, val month: LocalDate, val year: Int)
+
     private val currentMonth: LocalDate = LocalDate.now().withDayOfMonth(1)
 
+    private val monthShown = MutableStateFlow(true)
+
+    // Kept apart, so switching mode returns to where each one was.
     private val selectedMonth = MutableStateFlow(currentMonth)
+    private val selectedYear = MutableStateFlow(currentMonth.year)
 
     private val earliestMonth = expensesLocalRepository.getEarliestYearMonth()
         .map { it?.let { point -> LocalDate.of(point.year, point.month, 1) } }
 
-    private val spending = selectedMonth.flatMapLatest { month ->
-        val previous = month.minusMonths(1)
-        combine(
-            expensesLocalRepository.getCategorySumsOfMonth(month.year, month.monthValue),
-            expensesLocalRepository.getCategorySumsOfMonth(previous.year, previous.monthValue)
-        ) { current, before ->
-            month to buildCategorySpending(current, before)
+    private val spending = combine(monthShown, selectedMonth, selectedYear, ::Period).flatMapLatest { period ->
+        combine(currentSums(period), previousSums(period)) { current, before ->
+            period to buildCategorySpending(current, before)
         }
     }
 
-    val uiState: StateFlow<CategoriesUiState> = combine(spending, earliestMonth) { (month, spending), earliest ->
+    val uiState: StateFlow<CategoriesUiState> = combine(spending, earliestMonth) { (period, spending), earliest ->
         CategoriesUiState(
-            month = month,
+            month = period.month,
+            year = period.year,
+            monthShown = period.monthShown,
             spending = spending,
-            isPreviousEnabled = earliest != null && month.isAfter(earliest),
-            isNextEnabled = month.isBefore(currentMonth)
+            isPreviousEnabled = earliest != null &&
+                if (period.monthShown) period.month.isAfter(earliest) else period.year > earliest.year,
+            isNextEnabled = if (period.monthShown) period.month.isBefore(currentMonth) else period.year < currentMonth.year
         )
     }
         .flowOn(defaultDispatcher)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CategoriesUiState(month = currentMonth))
 
-    fun previousMonth() {
-        selectedMonth.update { it.minusMonths(1) }
+    private fun currentSums(period: Period) = if (period.monthShown) {
+        expensesLocalRepository.getCategorySumsOfMonth(period.month.year, period.month.monthValue)
+    } else {
+        val end = yearEnd(period.year)
+        expensesLocalRepository.getCategorySumsBetween(period.year, 1, end.year, end.monthValue)
     }
 
-    fun nextMonth() {
-        selectedMonth.update { minOf(it.plusMonths(1), currentMonth) }
+    // The month before, or the same months of the year before.
+    private fun previousSums(period: Period) = if (period.monthShown) {
+        val previous = period.month.minusMonths(1)
+        expensesLocalRepository.getCategorySumsOfMonth(previous.year, previous.monthValue)
+    } else {
+        val end = yearEnd(period.year).minusYears(1)
+        expensesLocalRepository.getCategorySumsBetween(period.year - 1, 1, end.year, end.monthValue)
     }
 
-    fun goToCurrentMonth() {
-        selectedMonth.value = currentMonth
+    // The exclusive end of the year's months that can have data.
+    private fun yearEnd(year: Int): LocalDate = lastMonthOfYear(year, currentMonth).plusMonths(1)
+
+    fun setMonthShown(shown: Boolean) {
+        monthShown.value = shown
+    }
+
+    fun previous() {
+        if (monthShown.value) selectedMonth.update { it.minusMonths(1) } else selectedYear.update { it - 1 }
+    }
+
+    fun next() {
+        if (monthShown.value) {
+            selectedMonth.update { minOf(it.plusMonths(1), currentMonth) }
+        } else {
+            selectedYear.update { minOf(it + 1, currentMonth.year) }
+        }
+    }
+
+    fun goToCurrent() {
+        if (monthShown.value) selectedMonth.value = currentMonth else selectedYear.value = currentMonth.year
     }
 }

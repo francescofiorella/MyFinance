@@ -168,6 +168,7 @@
     <string name="category_month_spending">Monthly total</string>
     <string name="category_month_spending_description">Last 12 months</string>
     <string name="no_spending_this_month">No spending this month</string>
+    <string name="no_spending_this_year">No spending this year</string>
     <string name="new_category_spending">-</string>
     <string name="none_category_spending">-</string>
     <string name="spending_up_percent">Up %1$s from last month</string>

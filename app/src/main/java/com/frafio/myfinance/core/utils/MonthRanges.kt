@@ -25,6 +25,10 @@ fun trackingStart(earliest: DatePoint?, lastMonth: LocalDate): LocalDate {
     return minOf(start, lastMonth)
 }
 
+/** The first day of the last month of [year] that can have data: [currentMonth]'s while the year is running, December's before. */
+fun lastMonthOfYear(year: Int, currentMonth: LocalDate): LocalDate =
+    if (year >= currentMonth.year) currentMonth.withDayOfMonth(1) else LocalDate.of(year, 12, 1)
+
 /** Months from [trackingStart] to [lastMonth], both included; at least one. */
 fun trackedMonths(trackingStart: LocalDate, lastMonth: LocalDate): Int =
     (ChronoUnit.MONTHS.between(trackingStart, lastMonth) + 1).toInt().coerceAtLeast(1)

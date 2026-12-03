@@ -77,6 +77,16 @@ class TestExpensesLocalRepository : ExpensesLocalRepository {
                 .map { (category, group) -> CategorySum(category, group.sumOf { it.price }) }
         }
 
+    override fun getCategorySumsBetween(startYear: Int, startMonth: Int, endYear: Int, endMonth: Int): Flow<List<CategorySum>> =
+        expensesFlow.map { expenses ->
+            val start = startYear * 100 + startMonth
+            val end = endYear * 100 + endMonth
+            expenses
+                .filter { (it.year * 100 + it.month) in start until end }
+                .groupBy { it.category }
+                .map { (category, group) -> CategorySum(category, group.sumOf { it.price }) }
+        }
+
     override fun getPriceSumAfterAndBefore(
         startYear: Int,
         startMonth: Int,

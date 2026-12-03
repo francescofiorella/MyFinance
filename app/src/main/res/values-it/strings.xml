@@ -169,6 +169,7 @@
     <string name="category_month_spending">Totale mese</string>
     <string name="category_month_spending_description">Ultimi 12 mesi</string>
     <string name="no_spending_this_month">Nessuna spesa questo mese</string>
+    <string name="no_spending_this_year">Nessuna spesa quest\'anno</string>
     <string name="new_category_spending">-</string>
     <string name="none_category_spending">-</string>
     <string name="spending_up_percent">In aumento del %1$s rispetto al mese scorso</string>

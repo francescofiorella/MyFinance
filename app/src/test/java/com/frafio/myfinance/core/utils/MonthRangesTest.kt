@@ -26,6 +26,14 @@ class MonthRangesTest {
     private val may2024 = LocalDate.of(2024, 5, 1)
 
     @Test
+    fun lastMonthOfYear_isTheCurrentMonthWhileTheYearRuns_andDecemberBefore() {
+        val now = LocalDate.of(2026, 3, 17)
+
+        assertThat(lastMonthOfYear(2026, now)).isEqualTo(LocalDate.of(2026, 3, 1))
+        assertThat(lastMonthOfYear(2025, now)).isEqualTo(LocalDate.of(2025, 12, 1))
+    }
+
+    @Test
     fun trackingStart_isTheEarliestExpensesMonth() {
         assertThat(trackingStart(DatePoint(2023, 11), lastMonth = may2024)).isEqualTo(LocalDate.of(2023, 11, 1))
     }

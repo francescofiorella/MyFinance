@@ -34,6 +34,9 @@ class ExpensesLocalRepositoryImpl @Inject constructor(
     override fun getCategorySumsOfMonth(year: Int, month: Int): Flow<List<CategorySum>> =
         expenseDao.getCategorySumsOfMonth(year, month)
 
+    override fun getCategorySumsBetween(startYear: Int, startMonth: Int, endYear: Int, endMonth: Int): Flow<List<CategorySum>> =
+        expenseDao.getCategorySumsBetween(startYear, startMonth, endYear, endMonth)
+
     override fun getPriceSumAfterAndBefore(
         startYear: Int,
         startMonth: Int,

@@ -42,9 +42,10 @@ class CategoriesScreenTest {
                 state = state,
                 onBackClick = { events += "back" },
                 onManageClick = { events += "manage" },
-                onPreviousMonth = { events += "previous" },
-                onNextMonth = { events += "next" },
-                onCurrentMonth = { events += "current" },
+                onMonthShownChange = { events += "monthShown:$it" },
+                onPrevious = { events += "previous" },
+                onNext = { events += "next" },
+                onCurrent = { events += "current" },
                 onCategoryClick = { events += "category:$it" }
             )
         }
@@ -100,6 +101,29 @@ class CategoriesScreenTest {
         composeTestRule.onNodeWithContentDescription(string(R.string.previous_month)).assertIsEnabled().performClick()
 
         assertThat(events).containsExactly("previous")
+    }
+
+    @Test
+    fun annual_showsTheYear_withYearControls_andTheYearsNoSpendingLabel() {
+        setScreen(sampleCategoriesUiState(LocalDate.of(2024, 5, 1), monthShown = false))
+
+        composeTestRule.onNodeWithText("2024").assertIsDisplayed()
+        composeTestRule.onNodeWithText("May 2024").assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription(string(R.string.next_year)).assertIsNotEnabled()
+        composeTestRule.onNodeWithContentDescription(string(R.string.previous_year)).assertIsEnabled().performClick()
+        composeTestRule.onNodeWithTag("categories_scroll").performScrollToNode(hasText(string(R.string.no_spending_this_year)))
+        composeTestRule.onNodeWithText(string(R.string.no_spending_this_year)).assertIsDisplayed()
+
+        assertThat(events).containsExactly("previous")
+    }
+
+    @Test
+    fun toggle_reportsTheChosenMode() {
+        setScreen()
+
+        composeTestRule.onNodeWithText(string(R.string.annual)).performClick()
+
+        assertThat(events).containsExactly("monthShown:false")
     }
 
     @Test

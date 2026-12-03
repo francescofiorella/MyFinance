@@ -34,6 +34,13 @@ class CategoriesScreenScreenshotTests {
     }
 
     @Test
+    fun categories_annual() {
+        composeTestRule.captureForDevice(DefaultTestDevices.PHONE.spec, "CategoriesScreenAnnual", deviceName = "phone") {
+            Categories(sampleCategoriesUiState(screenshotToday, monthShown = false))
+        }
+    }
+
+    @Test
     fun categories_noSpending() {
         composeTestRule.captureForDevice(DefaultTestDevices.PHONE.spec, "CategoriesScreenNoSpending", deviceName = "phone") {
             Categories(
@@ -51,9 +58,10 @@ class CategoriesScreenScreenshotTests {
             state = state,
             onBackClick = {},
             onManageClick = {},
-            onPreviousMonth = {},
-            onNextMonth = {},
-            onCurrentMonth = {},
+            onMonthShownChange = {},
+            onPrevious = {},
+            onNext = {},
+            onCurrent = {},
             onCategoryClick = {}
         )
     }

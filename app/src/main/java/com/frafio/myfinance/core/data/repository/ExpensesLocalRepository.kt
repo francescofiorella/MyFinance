@@ -22,6 +22,9 @@ interface ExpensesLocalRepository {
 
     fun getCategorySumsOfMonth(year: Int, month: Int): Flow<List<CategorySum>>
 
+    /** Category sums from startYear/startMonth (inclusive) to endYear/endMonth (exclusive). */
+    fun getCategorySumsBetween(startYear: Int, startMonth: Int, endYear: Int, endMonth: Int): Flow<List<CategorySum>>
+
     fun getPriceSumAfterAndBefore(
         startYear: Int,
         startMonth: Int,

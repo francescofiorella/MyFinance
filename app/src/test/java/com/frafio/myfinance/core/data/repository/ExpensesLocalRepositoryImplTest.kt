@@ -70,6 +70,8 @@ class ExpensesLocalRepositoryImplTest {
         override fun getPriceSumOfMonth(year: Int, month: Int): Flow<Double?> = flowOf(null)
         override fun getPriceSumOfYear(year: Int): Flow<Double?> = flowOf(null)
         override fun getCategorySumsOfMonth(year: Int, month: Int): Flow<List<CategorySum>> = flowOf(emptyList())
+        override fun getCategorySumsBetween(startYear: Int, startMonth: Int, endYear: Int, endMonth: Int): Flow<List<CategorySum>> =
+            flowOf(emptyList())
         override fun getEarliestYearMonth(): Flow<DatePoint?> = flowOf(null)
         override fun getPriceSumAfterAndBefore(
             startYear: Int,
