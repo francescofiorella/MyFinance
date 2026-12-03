@@ -96,7 +96,8 @@ fun LabelsContent(
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_edit_outline),
-                            contentDescription = stringResource(id = R.string.manage_labels)
+                            contentDescription = stringResource(id = R.string.manage_labels),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

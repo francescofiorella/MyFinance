@@ -105,7 +105,8 @@ fun CategoriesContent(
                     ) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_info_outline),
-                            contentDescription = stringResource(id = R.string.manage_categories)
+                            contentDescription = stringResource(id = R.string.manage_categories),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
