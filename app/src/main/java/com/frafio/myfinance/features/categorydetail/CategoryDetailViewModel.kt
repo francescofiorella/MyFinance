@@ -55,7 +55,7 @@ class CategoryDetailViewModel @AssistedInject constructor(
     val month: LocalDate = LocalDate.of(navKey.year, navKey.month, 1)
 
     /** The first month of the [TREND_MONTHS] window ending with [month]. */
-    val windowStart: LocalDate = month.minusMonths(TREND_MONTHS - 1L)
+    private val windowStart: LocalDate = month.minusMonths(TREND_MONTHS - 1L)
 
     /** Null until loaded. */
     val stats: StateFlow<CategoryDetailStats?> = run {

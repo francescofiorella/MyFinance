@@ -127,7 +127,7 @@ class CategoryDetailScreenTest {
         setScreen()
         val biggest = stats.topExpenses.first()
 
-        // The first match is the expense row; the name also appears under Most frequent.
+        // The first match is the expense row.
         composeTestRule.onAllNodesWithText(biggest.name)[0]
             .performScrollTo()
             .assert(hasNoClickAction() and !hasAnyAncestor(hasClickAction()))

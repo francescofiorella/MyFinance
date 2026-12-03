@@ -67,7 +67,8 @@ class CategoryDetailViewModelTest {
         assertThat(stats.monthTotal).isEqualTo(30.0)
         assertThat(stats.share).isEqualTo(0.25)
         assertThat(stats.trend.sumOf { it.value }).isEqualTo(50.0)
-        assertThat(stats.frequent).containsExactly(FrequentExpense("Sushi", 2, 50.0))
+        // Frequent expenses only count the month, where Sushi appears once.
+        assertThat(stats.frequent).isEmpty()
     }
 
     @Test

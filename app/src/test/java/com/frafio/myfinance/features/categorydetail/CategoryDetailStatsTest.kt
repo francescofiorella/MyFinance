@@ -104,6 +104,23 @@ class CategoryDetailStatsTest {
         assertThat(stats.topExpenses.map { it.name }).containsExactly("E7", "E6", "E5", "E4", "E3").inOrder()
     }
 
+    @Test
+    fun buildCategoryDetail_frequent_onlyCountsTheMonth() {
+        val stats = buildCategoryDetail(
+            month = may2024,
+            windowExpenses = listOf(
+                expense("Sushi", 10.0, 2024, 5, day = 2),
+                expense("Sushi", 15.0, 2024, 5, day = 20),
+                expense("Pizza", 12.0, 2024, 5),
+                expense("Pizza", 12.0, 2024, 4),
+                expense("Sushi", 99.0, 2024, 3),
+            ).newestFirst(),
+            monthTotalAll = 0.0
+        )
+
+        assertThat(stats.frequent).containsExactly(FrequentExpense("Sushi", 2, 25.0))
+    }
+
     // endregion
 
     // region frequentExpenses

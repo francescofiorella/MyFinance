@@ -104,8 +104,8 @@ fun CategoryDetailScreen(
                     RootKey.FrequentExpenses.Scope.NameInCategory(
                         name = frequent.name,
                         categoryId = viewModel.category.id,
-                        fromYear = viewModel.windowStart.year,
-                        fromMonth = viewModel.windowStart.monthValue,
+                        fromYear = viewModel.month.year,
+                        fromMonth = viewModel.month.monthValue,
                         toYear = viewModel.month.year,
                         toMonth = viewModel.month.monthValue
                     )
@@ -394,11 +394,19 @@ fun sampleCategoryDetailStats(month: LocalDate): CategoryDetailStats {
             listOf(
                 sampleExpense(
                     "Sushi Bar",
-                    total * 0.4,
+                    total * 0.2,
                     date,
                     dining.id,
                     listOf("Dinner"),
                     "s$index"
+                ),
+                sampleExpense(
+                    "Sushi Bar",
+                    total * 0.2,
+                    date.plusDays(12),
+                    dining.id,
+                    listOf("Dinner"),
+                    "t$index"
                 ),
                 sampleExpense(
                     "Pizzeria Da Mario",

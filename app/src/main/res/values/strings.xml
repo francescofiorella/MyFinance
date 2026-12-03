@@ -185,10 +185,10 @@
         <item quantity="many">average over %1$d months</item>
         <item quantity="other">average over %1$d months</item>
     </plurals>
-    <string name="biggest_expenses">Biggest expenses (monthly)</string>
-    <string name="most_frequent">Most frequent (yearly)</string>
+    <string name="biggest_expenses">Biggest expenses</string>
+    <string name="most_frequent">Most frequent</string>
     <string name="frequent_expenses_title">Most frequent</string>
-    <string name="by_label">By label (month)</string>
+    <string name="by_label">By label</string>
     <string name="see_all_expenses">See all expenses</string>
     <plurals name="frequent_expense_times">
         <item quantity="one">%1$d time</item>

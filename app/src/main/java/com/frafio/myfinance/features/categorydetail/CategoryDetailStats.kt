@@ -8,7 +8,7 @@ import com.frafio.myfinance.core.utils.expenseNameKey
 import com.frafio.myfinance.core.utils.fillMonthlyGaps
 import java.time.LocalDate
 
-/** Months covered by a category's stats (monthly average, frequent expenses), ending with the selected month. */
+/** Months covered by a category's monthly average and trend stats, ending with the selected month. */
 const val TREND_MONTHS = 12
 const val TOP_EXPENSES_COUNT = 5
 const val FREQUENT_EXPENSES_COUNT = 3
@@ -60,7 +60,7 @@ fun buildCategoryDetail(month: LocalDate, windowExpenses: List<Expense>, monthTo
         share = if (monthTotalAll > 0.0) monthTotal / monthTotalAll else 0.0,
         trend = trend,
         topExpenses = monthExpenses.sortedByDescending { it.price }.take(TOP_EXPENSES_COUNT),
-        frequent = frequentExpenses(windowExpenses),
+        frequent = frequentExpenses(monthExpenses),
         labels = labelSpending(monthExpenses)
     )
 }
