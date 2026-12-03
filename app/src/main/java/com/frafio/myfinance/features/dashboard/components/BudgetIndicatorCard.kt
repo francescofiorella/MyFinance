@@ -2,7 +2,6 @@ package com.frafio.myfinance.features.dashboard.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,14 +10,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.ButtonGroup
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -30,10 +26,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.frafio.myfinance.R
+import com.frafio.myfinance.core.components.MonthlyAnnualToggle
 import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.core.utils.doubleToPrice
 
@@ -120,54 +116,11 @@ fun BudgetIndicatorCard(
                     )
                 }
 
-                ButtonGroup(
-                    modifier = Modifier
-                        .padding(top = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-                    overflowIndicator = { menuState ->
-                        ButtonGroupDefaults.OverflowIndicator(menuState = menuState)
-                    }
-                ) {
-                    customItem(
-                        {
-                            ToggleButton(
-                                shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
-                                checked = monthShown,
-                                onCheckedChange = {
-                                    onToggleMonthShown(true)
-                                }
-                            ) {
-                                Text(
-                                    text = stringResource(id = R.string.monthly),
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Visible
-                                )
-                            }
-                        },
-                        {}
-                    )
-                    customItem(
-                        {
-                            ToggleButton(
-                                shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
-                                checked = !monthShown,
-                                onCheckedChange = {
-                                    onToggleMonthShown(false)
-                                }
-                            ) {
-                                Text(
-                                    text = stringResource(id = R.string.annual),
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Visible
-                                )
-                            }
-                        },
-                        {}
-                    )
-                }
+                MonthlyAnnualToggle(
+                    modifier = Modifier.padding(top = 16.dp),
+                    monthShown = monthShown,
+                    onMonthShownChange = onToggleMonthShown
+                )
             } else {
                 Text(
                     modifier = Modifier.fillMaxWidth(),

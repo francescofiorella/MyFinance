@@ -6,12 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ButtonGroup
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalToggleButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -24,12 +21,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.frafio.charts.PieChart
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.data.model.Expense
+import com.frafio.myfinance.core.components.MonthlyAnnualToggle
 import com.frafio.myfinance.core.components.PeriodStepper
 import com.frafio.myfinance.core.components.categoryPieChartItem
 import com.frafio.myfinance.core.data.model.ExpenseCategories
@@ -109,53 +106,11 @@ fun ExpensesByCategoryCard(
                 )
             }
 
-            ButtonGroup(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-                overflowIndicator = { menuState ->
-                    ButtonGroupDefaults.OverflowIndicator(menuState = menuState)
-                }
-            ) {
-                customItem(
-                    {
-                        FilledTonalToggleButton(
-                            checked = monthlyShown,
-                            onCheckedChange = {
-                                onSwitchData(true)
-                            },
-                            shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
-                            content = {
-                                Text(
-                                    text = stringResource(id = R.string.monthly),
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Visible
-                                )
-                            })
-                    },
-                    {}
-                )
-                customItem(
-                    {
-                        FilledTonalToggleButton(
-                            checked = !monthlyShown,
-                            onCheckedChange = {
-                                onSwitchData(false)
-                            },
-                            shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
-                            content = {
-                                Text(
-                                    text = stringResource(id = R.string.annual),
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Visible
-                                )
-                            }
-                        )
-                    },
-                    {}
-                )
-            }
+            MonthlyAnnualToggle(
+                monthShown = monthlyShown,
+                onMonthShownChange = onSwitchData,
+                tonal = true
+            )
 
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val chartItems = ExpenseCategories.all.mapIndexed { index, category ->

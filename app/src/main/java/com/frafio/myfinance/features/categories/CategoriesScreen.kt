@@ -39,6 +39,7 @@ import com.frafio.charts.ShareBarItem
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.AppTopBar
 import com.frafio.myfinance.core.components.CategoryShareItem
+import com.frafio.myfinance.core.components.MonthlyAnnualToggle
 import com.frafio.myfinance.core.components.PeriodStepper
 import com.frafio.myfinance.core.components.SpendingChangeChip
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
@@ -172,8 +173,14 @@ private fun MonthHeader(
     onNextMonth: () -> Unit,
     onCurrentMonth: () -> Unit
 ) {
-    Column(modifier = Modifier.padding(start = 32.dp, end = 24.dp, bottom = 16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.padding(start = 32.dp, end = 24.dp, bottom = 16.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(top = 8.dp)
+        ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = monthToString(state.month),
@@ -209,6 +216,13 @@ private fun MonthHeader(
             // Fixed category order, so each segment grows or shrinks in place when the month changes.
             items = ExpenseCategories.all.map { ShareBarItem(value = totals[it.id] ?: 0.0, color = it.colors.container(isDark)) },
             animationSpec = if (hasLoaded) ShareBarDefaults.AnimationSpec else snap()
+        )
+        // Visual only for now: not wired to the ViewModel yet.
+        var monthShown by remember { mutableStateOf(true) }
+        MonthlyAnnualToggle(
+            modifier = Modifier.padding(top = 16.dp, bottom = 16.dp),
+            monthShown = monthShown,
+            onMonthShownChange = { monthShown = it }
         )
     }
 }
