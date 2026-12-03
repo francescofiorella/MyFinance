@@ -77,13 +77,41 @@ class CategoryDetailScreenTest {
     fun stats_showTheMonthAverageYearToDateAndShare() {
         setScreen()
 
-        composeTestRule.onNodeWithText(doubleToPrice(stats.monthTotal)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(doubleToPrice(stats.total)).assertIsDisplayed()
         // The trend chart's average covers the same twelve months; the stat card comes first.
         composeTestRule.onAllNodesWithText(doubleToPrice(stats.average)).onFirst().assertIsDisplayed()
-        composeTestRule.onNodeWithText(doubleToPrice(stats.yearToDate)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(doubleToPrice(stats.yearToDate!!)).assertIsDisplayed()
         composeTestRule.onNodeWithText("2024").assertIsDisplayed()
         // 320 of 1140.
         composeTestRule.onNodeWithText("28%").assertIsDisplayed()
+    }
+
+    @Test
+    fun annual_showsTheYear_andTheYearsCards() {
+        // Dining from January to May 2024: 250 + 310 + 285 + 0 + 320, tracked since June 2023.
+        composeTestRule.setThemedContent {
+            CategoryDetailContent(
+                category = dining,
+                month = month,
+                annual = true,
+                stats = sampleAnnualCategoryDetailStats(month),
+                onBackClick = {},
+                onSeeAllExpenses = {},
+                onFrequentExpenseClick = {},
+                onLabelClick = {}
+            )
+        }
+
+        composeTestRule.onNodeWithText("2024").assertIsDisplayed()
+        composeTestRule.onNodeWithText("May 2024").assertDoesNotExist()
+        composeTestRule.onNodeWithText(string(R.string.category_year_spending)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(doubleToPrice(1165.0)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(quantityString(R.plurals.average_over_months, 5)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.peak_month)).assertIsDisplayed()
+        composeTestRule.onNodeWithText("May").assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.share_of_year)).assertIsDisplayed()
+        composeTestRule.onNodeWithText("25%").assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.year_to_date)).assertDoesNotExist()
     }
 
     @Test
@@ -221,8 +249,10 @@ class CategoryDetailScreenTest {
         composeTestRule.onNodeWithText(doubleToPrice(160.0)).assertIsDisplayed()
     }
 
-    private fun averageLabel(months: Int) =
-        ApplicationProvider.getApplicationContext<Context>().resources.getQuantityString(R.plurals.trend_average_months, months, months)
+    private fun averageLabel(months: Int) = quantityString(R.plurals.trend_average_months, months)
+
+    private fun quantityString(id: Int, count: Int) =
+        ApplicationProvider.getApplicationContext<Context>().resources.getQuantityString(id, count, count)
 
     private fun setTrend(shownCount: () -> Int) {
         composeTestRule.setThemedContent {

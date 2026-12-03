@@ -2,6 +2,7 @@ package com.frafio.myfinance.features.categorydetail
 
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums.CATEGORIES
 import com.frafio.myfinance.core.data.model.Expense
+import com.frafio.myfinance.core.data.model.MonthlyTotal
 import com.frafio.myfinance.core.data.model.SpendingChange
 import com.frafio.myfinance.testing.data.testExpense
 import com.google.common.truth.Truth.assertThat
@@ -78,7 +79,7 @@ class CategoryDetailStatsTest {
             monthTotalAll = 200.0
         )
 
-        assertThat(stats.monthTotal).isEqualTo(50.0)
+        assertThat(stats.total).isEqualTo(50.0)
         assertThat(stats.share).isEqualTo(0.25)
         assertThat(stats.change).isEqualTo(SpendingChange.Percent(0.25))
     }
@@ -102,6 +103,79 @@ class CategoryDetailStatsTest {
         )
 
         assertThat(stats.topExpenses.map { it.name }).containsExactly("E7", "E6", "E5", "E4", "E3").inOrder()
+    }
+
+    @Test
+    fun buildAnnualCategoryDetail_sumsTheYear_andComparesWithTheSameMonthsOfTheYearBefore() {
+        val stats = buildAnnualCategoryDetail(
+            lastMonth = may2024,
+            expenses = listOf(
+                expense("A", 100.0, 2024, 5),
+                expense("B", 50.0, 2024, 1),
+                expense("C", 100.0, 2023, 5),
+                expense("D", 20.0, 2023, 2),
+                // After May: not part of the comparison.
+                expense("Later", 999.0, 2023, 6),
+            ).newestFirst(),
+            yearTotalAll = 600.0,
+            trackingStart = LocalDate.of(2020, 1, 1)
+        )
+
+        assertThat(stats.total).isEqualTo(150.0)
+        assertThat(stats.change).isEqualTo(SpendingChange.Percent(0.25))
+        assertThat(stats.share).isEqualTo(0.25)
+        assertThat(stats.yearToDate).isNull()
+    }
+
+    @Test
+    fun buildAnnualCategoryDetail_average_dividesByTheMonthsSinceJanuary_orSinceTrackingStarted() {
+        val expenses = listOf(expense("A", 100.0, 2024, 5), expense("B", 50.0, 2024, 3)).newestFirst()
+
+        val sinceJanuary = buildAnnualCategoryDetail(may2024, expenses, 0.0, trackingStart = LocalDate.of(2020, 1, 1))
+        val sinceMarch = buildAnnualCategoryDetail(may2024, expenses, 0.0, trackingStart = LocalDate.of(2024, 3, 1))
+
+        assertThat(sinceJanuary.averageMonths).isEqualTo(5)
+        assertThat(sinceJanuary.average).isEqualTo(30.0)
+        assertThat(sinceMarch.averageMonths).isEqualTo(3)
+        assertThat(sinceMarch.average).isEqualTo(50.0)
+    }
+
+    @Test
+    fun buildAnnualCategoryDetail_peakMonth_isTheYearsHighestMonth_andNullWithoutSpending() {
+        val stats = buildAnnualCategoryDetail(
+            lastMonth = may2024,
+            expenses = listOf(
+                expense("A", 30.0, 2024, 2, day = 3),
+                expense("B", 40.0, 2024, 2, day = 20),
+                expense("C", 60.0, 2024, 4),
+                expense("Old", 500.0, 2023, 12),
+            ).newestFirst(),
+            yearTotalAll = 0.0,
+            trackingStart = LocalDate.of(2020, 1, 1)
+        )
+        val empty = buildAnnualCategoryDetail(may2024, emptyList(), 0.0, trackingStart = LocalDate.of(2020, 1, 1))
+
+        assertThat(stats.peakMonth).isEqualTo(MonthlyTotal(70.0, 2024, 2))
+        assertThat(empty.peakMonth).isNull()
+        assertThat(empty.change).isEqualTo(SpendingChange.None)
+    }
+
+    @Test
+    fun buildAnnualCategoryDetail_biggestFrequentAndLabels_coverTheYearOnly() {
+        val stats = buildAnnualCategoryDetail(
+            lastMonth = may2024,
+            expenses = listOf(
+                expense("Sushi", 10.0, 2024, 1, labels = listOf("Dinner")),
+                expense("Sushi", 15.0, 2024, 4, labels = listOf("Dinner")),
+                expense("Sushi", 99.0, 2023, 3, labels = listOf("Dinner")),
+            ).newestFirst(),
+            yearTotalAll = 0.0,
+            trackingStart = LocalDate.of(2020, 1, 1)
+        )
+
+        assertThat(stats.topExpenses.map { it.price }).containsExactly(15.0, 10.0).inOrder()
+        assertThat(stats.frequent).containsExactly(FrequentExpense("Sushi", 2, 25.0))
+        assertThat(stats.labels).containsExactly(LabelSpending("Dinner", 25.0))
     }
 
     @Test

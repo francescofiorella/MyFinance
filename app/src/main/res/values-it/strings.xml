@@ -167,6 +167,14 @@
     <string name="next_period">Periodo successivo</string>
     <string name="current_period">Periodo corrente</string>
     <string name="category_month_spending">Totale mese</string>
+    <string name="category_year_spending">Totale anno</string>
+    <string name="share_of_year">Quota dell\'anno</string>
+    <string name="peak_month">Mese più alto</string>
+    <plurals name="average_over_months">
+        <item quantity="one">Su %1$d mese</item>
+        <item quantity="many">Su %1$d mesi</item>
+        <item quantity="other">Su %1$d mesi</item>
+    </plurals>
     <string name="category_month_spending_description">Ultimi 12 mesi</string>
     <string name="no_spending_this_month">Nessuna spesa questo mese</string>
     <string name="no_spending_this_year">Nessuna spesa quest\'anno</string>

@@ -57,7 +57,8 @@ fun CategoriesScreen(
     viewModel: CategoriesViewModel,
     onBackClick: () -> Unit,
     onManageClick: () -> Unit,
-    onCategoryClick: (categoryId: Int, month: LocalDate) -> Unit
+    // In annual mode, [period] is January of the selected year.
+    onCategoryClick: (categoryId: Int, period: LocalDate, annual: Boolean) -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     CategoriesContent(
@@ -68,7 +69,13 @@ fun CategoriesScreen(
         onPrevious = viewModel::previous,
         onNext = viewModel::next,
         onCurrent = viewModel::goToCurrent,
-        onCategoryClick = { onCategoryClick(it, state.month) },
+        onCategoryClick = {
+            if (state.monthShown) {
+                onCategoryClick(it, state.month, false)
+            } else {
+                onCategoryClick(it, LocalDate.of(state.year, 1, 1), true)
+            }
+        },
         snackbarHost = { SwipeableSnackbarHost(hostState = appState.snackbarHostState) }
     )
 }

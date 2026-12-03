@@ -2,6 +2,7 @@ package com.frafio.myfinance.features.categorydetail
 
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums.CATEGORIES
 import com.frafio.myfinance.core.data.model.ExpenseCategories
+import com.frafio.myfinance.core.data.model.SpendingChange
 import com.frafio.myfinance.core.data.repository.PendingExpensesFilter
 import com.frafio.myfinance.core.navigation.RootKey
 import com.frafio.myfinance.testing.data.testExpense
@@ -64,11 +65,42 @@ class CategoryDetailViewModelTest {
         )
 
         val stats = viewModel.stats.value!!
-        assertThat(stats.monthTotal).isEqualTo(30.0)
+        assertThat(stats.total).isEqualTo(30.0)
         assertThat(stats.share).isEqualTo(0.25)
         assertThat(stats.trend.sumOf { it.value }).isEqualTo(50.0)
         // Frequent expenses only count the month, where Sushi appears once.
         assertThat(stats.frequent).isEmpty()
+    }
+
+    @Test
+    fun annual_pastYear_coversJanuaryToDecember_andComparesWithTheYearBefore() = runTest {
+        viewModel = CategoryDetailViewModel(
+            expensesLocalRepository,
+            pendingExpensesFilter,
+            UnconfinedTestDispatcher(),
+            RootKey.CategoryDetail(categoryId = dining, year = 2023, month = 1, annual = true)
+        )
+        assertThat(viewModel.annual).isTrue()
+        assertThat(viewModel.month).isEqualTo(LocalDate.of(2023, 12, 1))
+        assertThat(viewModel.periodStart).isEqualTo(LocalDate.of(2023, 1, 1))
+        collectStats()
+
+        expensesLocalRepository.sendExpenses(
+            testExpense(name = "Sushi", price = 30.0, date = LocalDate.of(2023, 12, 20), category = dining),
+            testExpense(name = "Sushi", price = 20.0, date = LocalDate.of(2023, 2, 3), category = dining),
+            testExpense(name = "Old", price = 40.0, date = LocalDate.of(2022, 2, 3), category = dining),
+            testExpense(name = "Next", price = 999.0, date = LocalDate.of(2024, 1, 3), category = dining),
+            // Another category: only counts toward the year's total.
+            testExpense(name = "Market", price = 50.0, date = LocalDate.of(2023, 6, 3), category = groceries),
+        )
+
+        val stats = viewModel.stats.value!!
+        assertThat(stats.total).isEqualTo(50.0)
+        assertThat(stats.change).isEqualTo(SpendingChange.Percent(0.25))
+        assertThat(stats.share).isEqualTo(0.5)
+        // Tracking started in 2022, so the whole year counts.
+        assertThat(stats.averageMonths).isEqualTo(12)
+        assertThat(stats.frequent).containsExactly(FrequentExpense("Sushi", 2, 50.0))
     }
 
     @Test

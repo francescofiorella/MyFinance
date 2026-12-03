@@ -6,6 +6,7 @@ import com.frafio.myfinance.core.data.model.SpendingChange
 import com.frafio.myfinance.core.data.model.spendingChange
 import com.frafio.myfinance.core.utils.expenseNameKey
 import com.frafio.myfinance.core.utils.fillMonthlyGaps
+import com.frafio.myfinance.core.utils.trackedMonths
 import java.time.LocalDate
 
 /** Months covered by a category's monthly average and trend stats, ending with the selected month. */
@@ -25,12 +26,18 @@ data class LabelSpending(
 )
 
 data class CategoryDetailStats(
-    val monthTotal: Double,
+    /** What was spent in the period: the month, or the year up to its last month. */
+    val total: Double,
+    /** Against the month before, or the same months of the year before. */
     val change: SpendingChange,
-    /** The [TREND_MONTHS] window's total divided by [TREND_MONTHS]. */
+    /** The monthly average over [averageMonths] months. */
     val average: Double,
-    val yearToDate: Double,
-    /** Fraction of everything spent in the month, from 0 to 1. */
+    val averageMonths: Int,
+    /** Monthly only: the year's spending up to the month. */
+    val yearToDate: Double?,
+    /** Annual only: the year's highest month, null when nothing was spent. */
+    val peakMonth: MonthlyTotal?,
+    /** Fraction of everything spent in the period, from 0 to 1. */
     val share: Double,
     /** [TREND_MONTHS] entries, oldest first; the trend chart loads its own, longer run of months. */
     val trend: List<MonthlyTotal>,
@@ -40,7 +47,7 @@ data class CategoryDetailStats(
 )
 
 /**
- * Statistics for one category.
+ * Statistics for one category in a month.
  *
  * @param month the selected month; any day of it.
  * @param windowExpenses the category's expenses in the [TREND_MONTHS] months ending with [month], newest first.
@@ -53,15 +60,54 @@ fun buildCategoryDetail(month: LocalDate, windowExpenses: List<Expense>, monthTo
     val monthExpenses = windowExpenses.filter { it.year == month.year && it.month == month.monthValue }
 
     return CategoryDetailStats(
-        monthTotal = monthTotal,
+        total = monthTotal,
         change = spendingChange(monthTotal, previousTotal),
         average = trend.sumOf { it.value } / TREND_MONTHS,
+        averageMonths = TREND_MONTHS,
         yearToDate = trend.filter { it.year == month.year }.sumOf { it.value },
+        peakMonth = null,
         share = if (monthTotalAll > 0.0) monthTotal / monthTotalAll else 0.0,
         trend = trend,
         topExpenses = monthExpenses.sortedByDescending { it.price }.take(TOP_EXPENSES_COUNT),
         frequent = frequentExpenses(monthExpenses),
         labels = labelSpending(monthExpenses)
+    )
+}
+
+/**
+ * Statistics for one category in a year, from January to [lastMonth].
+ *
+ * @param lastMonth the year's last month with data: December, or the current month while the year runs.
+ * @param expenses the category's expenses from January of the year before to [lastMonth], newest first.
+ * @param yearTotalAll everything spent in the same months across all categories.
+ * @param trackingStart the first month with data of any category; the average leaves out the months before it.
+ */
+fun buildAnnualCategoryDetail(
+    lastMonth: LocalDate,
+    expenses: List<Expense>,
+    yearTotalAll: Double,
+    trackingStart: LocalDate
+): CategoryDetailStats {
+    val year = lastMonth.year
+    val months = monthlyTotals(expenses, lastMonth = lastMonth, count = lastMonth.monthValue)
+    val yearExpenses = expenses.filter { it.year == year && it.month <= lastMonth.monthValue }
+    val total = months.sumOf { it.value }
+    // The same months of the year before.
+    val previousTotal = expenses.filter { it.year == year - 1 && it.month <= lastMonth.monthValue }.sumOf { it.price }
+    val averageMonths = trackedMonths(maxOf(LocalDate.of(year, 1, 1), trackingStart), lastMonth)
+
+    return CategoryDetailStats(
+        total = total,
+        change = spendingChange(total, previousTotal),
+        average = total / averageMonths,
+        averageMonths = averageMonths,
+        yearToDate = null,
+        peakMonth = months.maxBy { it.value }.takeIf { it.value > 0.0 },
+        share = if (yearTotalAll > 0.0) total / yearTotalAll else 0.0,
+        trend = monthlyTotals(expenses, lastMonth = lastMonth, count = TREND_MONTHS),
+        topExpenses = yearExpenses.sortedByDescending { it.price }.take(TOP_EXPENSES_COUNT),
+        frequent = frequentExpenses(yearExpenses),
+        labels = labelSpending(yearExpenses)
     )
 }
 

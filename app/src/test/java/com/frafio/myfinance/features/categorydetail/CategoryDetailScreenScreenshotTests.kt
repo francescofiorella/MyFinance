@@ -41,6 +41,13 @@ class CategoryDetailScreenScreenshotTests {
     }
 
     @Test
+    fun detail_annual() {
+        composeTestRule.captureForDevice(DefaultTestDevices.PHONE.spec, "CategoryDetailScreenAnnual", deviceName = "phone") {
+            Detail(sampleAnnualCategoryDetailStats(month), annual = true)
+        }
+    }
+
+    @Test
     fun detail_loading() {
         composeTestRule.captureForDevice(DefaultTestDevices.PHONE.spec, "CategoryDetailScreenLoading", deviceName = "phone") {
             Detail(null)
@@ -62,11 +69,13 @@ class CategoryDetailScreenScreenshotTests {
         stats: CategoryDetailStats?,
         shownCount: Int = stats?.trend.orEmpty().size,
         availableRanges: List<Int> = ALL_MONTH_RANGES,
-        trackingStart: LocalDate? = null
+        trackingStart: LocalDate? = null,
+        annual: Boolean = false
     ) {
         CategoryDetailContent(
             category = ExpenseCategories.get(CATEGORIES.DINING.value),
             month = month,
+            annual = annual,
             stats = stats,
             onBackClick = {},
             onSeeAllExpenses = {},

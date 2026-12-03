@@ -59,6 +59,12 @@ fun monthToString(month: LocalDate): String =
         if (it.isLowerCase()) it.titlecase() else it.toString()
     }
 
+// The month alone in the device language, capitalized, e.g. "May".
+fun monthNameToString(month: LocalDate): String =
+    month.format(DateTimeFormatter.ofPattern("MMMM")).replaceFirstChar {
+        if (it.isLowerCase()) it.titlecase() else it.toString()
+    }
+
 // Two months as a short range in the device language, e.g. "Jun 2023 – May 2024".
 fun monthRangeToString(from: LocalDate, to: LocalDate): String {
     val formatter = DateTimeFormatter.ofPattern("MMM uuuu")

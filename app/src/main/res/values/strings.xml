@@ -166,6 +166,14 @@
     <string name="full_name_updated">User full name updated</string>
     <string name="expense_deleted">Expense deleted</string>
     <string name="category_month_spending">Monthly total</string>
+    <string name="category_year_spending">Annual total</string>
+    <string name="share_of_year">Share of the year</string>
+    <string name="peak_month">Peak month</string>
+    <plurals name="average_over_months">
+        <item quantity="one">Over %1$d month</item>
+        <item quantity="many">Over %1$d months</item>
+        <item quantity="other">Over %1$d months</item>
+    </plurals>
     <string name="category_month_spending_description">Last 12 months</string>
     <string name="no_spending_this_month">No spending this month</string>
     <string name="no_spending_this_year">No spending this year</string>

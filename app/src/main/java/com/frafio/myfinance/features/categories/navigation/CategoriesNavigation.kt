@@ -21,8 +21,8 @@ fun EntryProviderScope<NavKey>.categoriesEntry(
             viewModel = viewModel,
             onBackClick = onBackClick,
             onManageClick = onManageClick,
-            onCategoryClick = { categoryId, month ->
-                onCategoryClick(RootKey.CategoryDetail(categoryId, month.year, month.monthValue))
+            onCategoryClick = { categoryId, period, annual ->
+                onCategoryClick(RootKey.CategoryDetail(categoryId, period.year, period.monthValue, annual))
             }
         )
     }

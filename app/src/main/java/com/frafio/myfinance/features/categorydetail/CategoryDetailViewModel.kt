@@ -14,6 +14,7 @@ import com.frafio.myfinance.core.navigation.RootKey
 import com.frafio.myfinance.core.utils.ALL_MONTH_RANGES
 import com.frafio.myfinance.core.utils.MONTH_RANGE_COUNTS
 import com.frafio.myfinance.core.utils.availableMonthRanges
+import com.frafio.myfinance.core.utils.lastMonthOfYear
 import com.frafio.myfinance.core.utils.monthRangeCount
 import com.frafio.myfinance.core.utils.monthsToLoad
 import com.frafio.myfinance.core.utils.shownMonthRange
@@ -51,25 +52,42 @@ class CategoryDetailViewModel @AssistedInject constructor(
 
     val category: ExpenseCategory = ExpenseCategories.get(navKey.categoryId)
 
-    /** The first day of the month the overview was showing. */
-    val month: LocalDate = LocalDate.of(navKey.year, navKey.month, 1)
+    /** Whether the stats cover the year rather than the month. */
+    val annual: Boolean = navKey.annual
 
-    /** The first month of the [TREND_MONTHS] window ending with [month]. */
-    private val windowStart: LocalDate = month.minusMonths(TREND_MONTHS - 1L)
+    /** The first day of the month the overview was showing; in [annual] mode, the year's last month with data. */
+    val month: LocalDate =
+        if (annual) lastMonthOfYear(navKey.year, LocalDate.now()) else LocalDate.of(navKey.year, navKey.month, 1)
+
+    /** The first day of the period: [month], or January in [annual] mode. */
+    val periodStart: LocalDate = if (annual) LocalDate.of(navKey.year, 1, 1) else month
 
     /** Null until loaded. */
     val stats: StateFlow<CategoryDetailStats?> = run {
-        val windowEnd = month.plusMonths(1)
-        combine(
-            expensesLocalRepository.getExpensesOfCategory(
-                category.id,
-                windowStart.year, windowStart.monthValue,
-                windowEnd.year, windowEnd.monthValue
-            ),
-            expensesLocalRepository.getCategorySumsOfMonth(month.year, month.monthValue)
-        ) { expenses, monthSums ->
-            buildCategoryDetail(month, expenses, monthSums.categoriesTotal())
+        val end = month.plusMonths(1)
+        val flow = if (annual) {
+            // From January of the year before, for the comparison with its same months.
+            combine(
+                expensesLocalRepository.getExpensesOfCategory(category.id, month.year - 1, 1, end.year, end.monthValue),
+                expensesLocalRepository.getCategorySumsBetween(month.year, 1, end.year, end.monthValue),
+                expensesLocalRepository.getEarliestYearMonth()
+            ) { expenses, yearSums, earliest ->
+                buildAnnualCategoryDetail(month, expenses, yearSums.categoriesTotal(), trackingStart(earliest, month))
+            }
+        } else {
+            val windowStart = month.minusMonths(TREND_MONTHS - 1L)
+            combine(
+                expensesLocalRepository.getExpensesOfCategory(
+                    category.id,
+                    windowStart.year, windowStart.monthValue,
+                    end.year, end.monthValue
+                ),
+                expensesLocalRepository.getCategorySumsOfMonth(month.year, month.monthValue)
+            ) { expenses, monthSums ->
+                buildCategoryDetail(month, expenses, monthSums.categoriesTotal())
+            }
         }
+        flow
             .flowOn(defaultDispatcher)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     }

@@ -64,6 +64,7 @@ import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.core.utils.ALL_MONTH_RANGES
 import com.frafio.myfinance.core.utils.doubleToPercent
 import com.frafio.myfinance.core.utils.doubleToPrice
+import com.frafio.myfinance.core.utils.monthNameToString
 import com.frafio.myfinance.core.utils.monthToString
 import java.time.LocalDate
 
@@ -85,6 +86,7 @@ fun CategoryDetailScreen(
     CategoryDetailContent(
         category = viewModel.category,
         month = viewModel.month,
+        annual = viewModel.annual,
         stats = stats,
         trend = trend,
         trendRange = trendRange,
@@ -104,8 +106,8 @@ fun CategoryDetailScreen(
                     RootKey.FrequentExpenses.Scope.NameInCategory(
                         name = frequent.name,
                         categoryId = viewModel.category.id,
-                        fromYear = viewModel.month.year,
-                        fromMonth = viewModel.month.monthValue,
+                        fromYear = viewModel.periodStart.year,
+                        fromMonth = viewModel.periodStart.monthValue,
                         toYear = viewModel.month.year,
                         toMonth = viewModel.month.monthValue
                     )
@@ -124,6 +126,7 @@ fun CategoryDetailContent(
     month: LocalDate,
     stats: CategoryDetailStats?,
     onBackClick: () -> Unit,
+    annual: Boolean = false,
     onSeeAllExpenses: () -> Unit,
     onFrequentExpenseClick: (FrequentExpense) -> Unit,
     onLabelClick: (String) -> Unit,
@@ -158,10 +161,10 @@ fun CategoryDetailContent(
                     .align(Alignment.CenterHorizontally)
                     .verticalScroll(rememberScrollState())
             ) {
-                Header(category = category, month = month)
+                Header(category = category, title = if (annual) month.year.toString() else monthToString(month))
 
                 if (stats != null) {
-                    StatsGrid(stats = stats, year = month.year)
+                    StatsGrid(stats = stats, year = month.year, annual = annual)
                     TrendCard(
                         colors = category.colors,
                         trend = trend,
@@ -242,7 +245,7 @@ fun CategoryDetailContent(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Header(category: ExpenseCategory, month: LocalDate) {
+private fun Header(category: ExpenseCategory, title: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -257,7 +260,7 @@ private fun Header(category: ExpenseCategory, month: LocalDate) {
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = monthToString(month),
+            text = title,
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface
         )
@@ -271,7 +274,7 @@ private fun Header(category: ExpenseCategory, month: LocalDate) {
 }
 
 @Composable
-private fun StatsGrid(stats: CategoryDetailStats, year: Int) {
+private fun StatsGrid(stats: CategoryDetailStats, year: Int, annual: Boolean) {
     Column(
         modifier = Modifier.padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -282,8 +285,8 @@ private fun StatsGrid(stats: CategoryDetailStats, year: Int) {
         ) {
             StatCard(
                 modifier = Modifier.weight(1f),
-                label = stringResource(id = R.string.category_month_spending),
-                value = doubleToPrice(stats.monthTotal),
+                label = stringResource(id = if (annual) R.string.category_year_spending else R.string.category_month_spending),
+                value = doubleToPrice(stats.total),
                 extra = {
                     SpendingChangeChip(
                         change = stats.change,
@@ -296,10 +299,12 @@ private fun StatsGrid(stats: CategoryDetailStats, year: Int) {
                 label = stringResource(id = R.string.monthly_average),
                 value = doubleToPrice(stats.average),
                 extra = {
-                    Text(
-                        text = stringResource(id = R.string.category_month_spending_description),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    StatExtra(
+                        text = if (annual) {
+                            pluralStringResource(R.plurals.average_over_months, stats.averageMonths, stats.averageMonths)
+                        } else {
+                            stringResource(id = R.string.category_month_spending_description)
+                        }
                     )
                 }
             )
@@ -308,32 +313,41 @@ private fun StatsGrid(stats: CategoryDetailStats, year: Int) {
             modifier = Modifier.height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            if (annual) {
+                val peak = stats.peakMonth
+                StatCard(
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(id = R.string.peak_month),
+                    value = doubleToPrice(peak?.value ?: 0.0),
+                    extra = {
+                        if (peak != null) StatExtra(text = monthNameToString(LocalDate.of(peak.year, peak.month, 1)))
+                    }
+                )
+            } else {
+                StatCard(
+                    modifier = Modifier.weight(1f),
+                    label = stringResource(id = R.string.year_to_date),
+                    value = doubleToPrice(stats.yearToDate ?: 0.0),
+                    extra = { StatExtra(text = year.toString()) }
+                )
+            }
             StatCard(
                 modifier = Modifier.weight(1f),
-                label = stringResource(id = R.string.year_to_date),
-                value = doubleToPrice(stats.yearToDate),
-                extra = {
-                    Text(
-                        text = year.toString(),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            )
-            StatCard(
-                modifier = Modifier.weight(1f),
-                label = stringResource(id = R.string.share_of_month),
+                label = stringResource(id = if (annual) R.string.share_of_year else R.string.share_of_month),
                 value = doubleToPercent(stats.share),
-                extra = {
-                    Text(
-                        text = stringResource(id = R.string.share_of_month_description),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                extra = { StatExtra(text = stringResource(id = R.string.share_of_month_description)) }
             )
         }
     }
+}
+
+@Composable
+private fun StatExtra(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -382,11 +396,24 @@ private fun TrendCard(
 }
 
 /** Fixed sample data for previews and screenshots: Dining over the year up to [month]. */
-fun sampleCategoryDetailStats(month: LocalDate): CategoryDetailStats {
+fun sampleCategoryDetailStats(month: LocalDate): CategoryDetailStats =
+    buildCategoryDetail(month, sampleDiningExpenses(month), monthTotalAll = 1140.0)
+
+/** Like [sampleCategoryDetailStats], for the year up to [month]; tracking starts with the sample's first month. */
+fun sampleAnnualCategoryDetailStats(month: LocalDate): CategoryDetailStats =
+    buildAnnualCategoryDetail(
+        lastMonth = month,
+        expenses = sampleDiningExpenses(month),
+        yearTotalAll = 4660.0,
+        trackingStart = month.minusMonths(11)
+    )
+
+// Twelve months up to [month], newest first.
+private fun sampleDiningExpenses(month: LocalDate): List<Expense> {
     val dining = ExpenseCategories.get(5)
     val monthlyTotals =
         listOf(180.0, 240.0, 210.0, 260.0, 300.0, 230.0, 270.0, 250.0, 310.0, 285.0, 0.0, 320.0)
-    val expenses = monthlyTotals.flatMapIndexed { index, total ->
+    return monthlyTotals.flatMapIndexed { index, total ->
         val date = month.minusMonths((monthlyTotals.size - 1 - index).toLong()).withDayOfMonth(10)
         if (total == 0.0) {
             emptyList()
@@ -428,7 +455,6 @@ fun sampleCategoryDetailStats(month: LocalDate): CategoryDetailStats {
         }
     }.sortedWith(compareByDescending<Expense> { it.year }.thenByDescending { it.month }
         .thenByDescending { it.day })
-    return buildCategoryDetail(month, expenses, monthTotalAll = 1140.0)
 }
 
 private fun sampleExpense(
@@ -459,6 +485,24 @@ fun CategoryDetailPreview() {
             category = ExpenseCategories.get(5),
             month = month,
             stats = sampleCategoryDetailStats(month),
+            onBackClick = {},
+            onSeeAllExpenses = {},
+            onFrequentExpenseClick = {},
+            onLabelClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CategoryDetailAnnualPreview() {
+    MyFinanceTheme {
+        val month = LocalDate.of(2024, 5, 1)
+        CategoryDetailContent(
+            category = ExpenseCategories.get(5),
+            month = month,
+            annual = true,
+            stats = sampleAnnualCategoryDetailStats(month),
             onBackClick = {},
             onSeeAllExpenses = {},
             onFrequentExpenseClick = {},
