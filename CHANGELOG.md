@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 5.2.8
+
 - Categories screen can switch between monthly and annual spending, with a Monthly / Annual toggle under the share bar
 - Annual categories compare each category with the same months of the previous year
 - Category Details opened from the annual view shows the year: annual total, monthly average over the tracked months, peak month, share of the year, biggest, most frequent and by label
