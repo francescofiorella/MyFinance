@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Categories screen can switch between monthly and annual spending, with a Monthly / Annual toggle under the share bar
+- Annual categories compare each category with the same months of the previous year
+- Category Details opened from the annual view shows the year: annual total, monthly average over the tracked months, peak month, share of the year, biggest, most frequent and by label
+- Category Details most frequent expenses refer to the selected month
+- Section titles in Category Details no longer repeat the period
+- "See all expenses" also filters the selected month or year, in addition to the category
+- Categories and Labels top bar icons tinted like the other secondary icons
+
 ## 5.2.7
 
 - Categories info can be reached from Categories stats screen
