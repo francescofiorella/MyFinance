@@ -436,8 +436,9 @@ after a Gradle sync the editor picks up a changed rule.
 
 ## Continuous integration
 
-GitHub Actions runs everything above on every push to `main`, every pull request, and on demand
-(Actions → CI → Run workflow). `.github/workflows/ci.yml` has two jobs:
+GitHub Actions runs everything above on every push to `main` and `develop`, every pull request, and on
+demand (Actions → CI → Run workflow). `.github/workflows/ci.yml` has two check jobs; on `main` the release
+jobs follow them ([releasing.md](releasing.md)):
 
 - **checks** (~15 min) — `lintDebug` and the custom-rule tests, the debug APK, and the JVM suite
   with the screenshot goldens verified. On failure it uploads `jvm-test-reports`, `lint-reports`
