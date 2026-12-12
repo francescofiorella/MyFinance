@@ -11,6 +11,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.MethodSorters
+import java.time.YearMonth
+import java.time.temporal.ChronoUnit
+
+// The test account's data: in this month the category below, Entertainment, has an expense repeated twice, so its
+// detail lists a most frequent one. The Categories screen steps back to the month and opens that category.
+private val TEST_DATA_MONTH: YearMonth = YearMonth.of(2026, 9)
+private const val TEST_DATA_CATEGORY_ID = 3
 
 /**
  * Generates the Baseline Profile. See README.md for the command, what to expect on screen, and
@@ -147,7 +154,7 @@ class BaselineProfileGenerator {
     }
 
     /**
-     * The Categories overview, the detail page of its first category, then Manage categories. "See all expenses"
+     * The Categories overview, the detail page of the test data's category, then Manage categories. "See all expenses"
      * is left untouched: it would replace the Expenses filters the rest of the journey relies on.
      */
     private fun MacrobenchmarkScope.categoriesJourney() {
@@ -161,8 +168,9 @@ class BaselineProfileGenerator {
         }
         device.awaitGone("expenses_list", 5_000)
         device.settle()
+        stepBackToTestDataMonth()
 
-        if (device.tap("category_item")) {
+        if (device.scrollToAndTap("categories_scroll", "category_item_$TEST_DATA_CATEGORY_ID")) {
             log("Category detail.")
             if (device.awaitTag("category_detail_scroll", 10_000)) {
                 device.awaitGone("categories_scroll", 5_000)
@@ -175,13 +183,26 @@ class BaselineProfileGenerator {
             device.pressBack()
             confirmBack("categories_scroll", "category_detail_scroll")
         } else {
-            log("No category row ('category_item'), skipping the detail.")
+            log("No row 'category_item_$TEST_DATA_CATEGORY_ID', skipping the detail.")
         }
 
         manageCategoriesJourney()
 
         device.pressBack()
         confirmBack("expenses_list", "categories_scroll")
+    }
+
+    // The Categories screen opens on the current month; the test data stays in TEST_DATA_MONTH.
+    private fun MacrobenchmarkScope.stepBackToTestDataMonth() {
+        val months = ChronoUnit.MONTHS.between(TEST_DATA_MONTH, YearMonth.now()).toInt()
+        if (months <= 0) return
+        log("Stepping back $months month(s) to $TEST_DATA_MONTH.")
+        repeat(months) {
+            if (!device.tap("period_stepper_previous")) {
+                log("'period_stepper_previous' not found, staying $it month(s) back.")
+                return
+            }
+        }
     }
 
     /**

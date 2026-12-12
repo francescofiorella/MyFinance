@@ -2,6 +2,7 @@ package com.frafio.myfinance.features.categories
 
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -246,20 +247,23 @@ private fun CategorySpendingItem(
     count: Int,
     onClick: () -> Unit
 ) {
-    CategoryShareItem(
-        category = spending.category,
-        total = spending.total,
-        share = spending.share,
-        index = index,
-        count = count,
-        onClick = onClick,
-        modifier = modifier.testTag("category_item"),
-        trailing = {
-            if (spending.total > 0.0) {
-                SpendingChangeChip(change = spending.change)
+    // The id tag lets the baseline profile journey open a given category.
+    Box(modifier = modifier.testTag("category_item_${spending.category.id}")) {
+        CategoryShareItem(
+            category = spending.category,
+            total = spending.total,
+            share = spending.share,
+            index = index,
+            count = count,
+            onClick = onClick,
+            modifier = Modifier.testTag("category_item"),
+            trailing = {
+                if (spending.total > 0.0) {
+                    SpendingChangeChip(change = spending.change)
+                }
             }
-        }
-    )
+        )
+    }
 }
 
 /** Fixed sample data for previews and screenshots. */
