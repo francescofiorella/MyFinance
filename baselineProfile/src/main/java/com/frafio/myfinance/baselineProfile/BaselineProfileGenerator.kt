@@ -286,6 +286,10 @@ class BaselineProfileGenerator {
      * (in the category's month, or among all the label's expenses), or a label's category.
      */
     private fun MacrobenchmarkScope.expensesListJourney(detailScroll: String, rowTag: String) {
+        // Right after a scroll the detail is still settling, and on the CI emulator a row found then goes stale.
+        if (!device.awaitStable(detailScroll)) {
+            log("'$detailScroll' kept changing.")
+        }
         if (!device.scrollToAndTap(detailScroll, rowTag)) {
             log("No row '$rowTag', skipping.")
             return
