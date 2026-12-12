@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## 5.3.0
+
+### Features
+
+- Add the credits screen, reachable from the profile
+- List the open source licences with AboutLibraries
+
+### Bug fixes
+
+- Keep sheet header texts on one line
 
 ## 5.2.8
 
