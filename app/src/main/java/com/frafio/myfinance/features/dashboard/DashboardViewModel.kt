@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Clock
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 import javax.inject.Inject
@@ -50,10 +51,11 @@ class DashboardViewModel @Inject constructor(
     private val expensesLocalRepository: ExpensesLocalRepository,
     private val incomesLocalRepository: IncomesLocalRepository,
     userPreferencesRepository: UserPreferencesRepository,
-    loadingRepository: LoadingRepository
+    loadingRepository: LoadingRepository,
+    clock: Clock
 ) : ViewModel() {
 
-    val today: LocalDate = LocalDate.now()
+    val today: LocalDate = LocalDate.now(clock)
 
     private val thisMonth: LocalDate = today.with(TemporalAdjusters.firstDayOfMonth())
 

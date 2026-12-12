@@ -25,7 +25,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w411dp-h891dp")
@@ -43,13 +46,14 @@ class DashboardScreenTest {
     private val loadingRepository = LoadingRepository()
     private lateinit var viewModel: DashboardViewModel
 
-    private val today: LocalDate = LocalDate.now()
+    private val clock = Clock.fixed(Instant.parse("2024-06-20T12:00:00Z"), ZoneOffset.UTC)
+    private val today: LocalDate = LocalDate.of(2024, 6, 20)
 
     @Before
     fun setup() {
         activeCurrencyCode = "EUR"
         userPreferencesRepository.setMonthlyBudget(300.0)
-        viewModel = DashboardViewModel(expensesLocalRepository, incomesLocalRepository, userPreferencesRepository, loadingRepository)
+        viewModel = DashboardViewModel(expensesLocalRepository, incomesLocalRepository, userPreferencesRepository, loadingRepository, clock)
     }
 
     @After

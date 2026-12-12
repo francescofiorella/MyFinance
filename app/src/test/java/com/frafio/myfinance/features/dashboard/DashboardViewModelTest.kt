@@ -20,14 +20,17 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.time.temporal.TemporalAdjusters
 
 /**
  * To learn more about how this test handles Flows created with stateIn, see
  * https://developer.android.com/kotlin/flow/test#statein
  *
- * The ViewModel captures LocalDate.now() at construction, so every date here is relative to it.
+ * The clock is fixed on 20 June 2024, so today is mid-month and mid-year.
  */
 class DashboardViewModelTest {
 
@@ -40,7 +43,8 @@ class DashboardViewModelTest {
     private val loadingRepository = LoadingRepository()
     private lateinit var viewModel: DashboardViewModel
 
-    private val today: LocalDate = LocalDate.now()
+    private val clock = Clock.fixed(Instant.parse("2024-06-20T12:00:00Z"), ZoneOffset.UTC)
+    private val today: LocalDate = LocalDate.of(2024, 6, 20)
     private val thisMonth: LocalDate = today.with(TemporalAdjusters.firstDayOfMonth())
 
     @Before
@@ -51,6 +55,7 @@ class DashboardViewModelTest {
             incomesLocalRepository,
             userPreferencesRepository,
             loadingRepository,
+            clock,
         )
     }
 
@@ -61,7 +66,7 @@ class DashboardViewModelTest {
         assertThat(viewModel.isListEmpty.value).isNull()
 
         loadingRepository.stopFirstSync()
-        val later = DashboardViewModel(expensesLocalRepository, incomesLocalRepository, userPreferencesRepository, loadingRepository)
+        val later = DashboardViewModel(expensesLocalRepository, incomesLocalRepository, userPreferencesRepository, loadingRepository, clock)
         assertThat(later.isListEmpty.value).isFalse()
     }
 
@@ -93,9 +98,7 @@ class DashboardViewModelTest {
     @Test
     fun sums_coverTodayThisMonthAndThisYear() = runTest {
         collect(viewModel.todaySum, viewModel.thisMonthSum, viewModel.thisYearSum)
-        // Use the 15th so "a different day this month" always exists.
-        val anchor = thisMonth.plusDays(14)
-        val otherDay = if (today == anchor) anchor.minusDays(1) else anchor
+        val otherDay = today.minusDays(5)
         val lastYear = today.minusYears(1)
 
         expensesLocalRepository.sendExpenses(
@@ -459,8 +462,7 @@ class DashboardViewModelTest {
     fun pieChartExpenses_switchBetweenMonthAndYear() = runTest {
         collect(viewModel.pieChartExpenses)
         val thisMonthExpense = testExpense(name = "M", date = today)
-        val otherMonth = if (today.monthValue == 1) today.plusMonths(1) else today.minusMonths(1)
-        val thisYearExpense = testExpense(name = "Y", date = otherMonth)
+        val thisYearExpense = testExpense(name = "Y", date = today.minusMonths(1))
         expensesLocalRepository.sendExpenses(thisMonthExpense, thisYearExpense)
 
         assertThat(viewModel.pieChartExpenses.value).containsExactly(thisMonthExpense)
@@ -539,8 +541,9 @@ class DashboardViewModelTest {
         viewModel.previousPieChartDate()
         assertThat(viewModel.isPreviousPieChartDateEnabled.value).isFalse()
 
+        // The earliest expense, last month, is in this year: there is no year before.
         viewModel.switchPieChartData(setMonthly = false)
-        assertThat(viewModel.isPreviousPieChartDateEnabled.value).isEqualTo(today.minusMonths(1).year < today.year)
+        assertThat(viewModel.isPreviousPieChartDateEnabled.value).isFalse()
     }
 
     // endregion
