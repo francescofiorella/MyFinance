@@ -241,7 +241,7 @@ class BaselineProfileGenerator {
 
     /**
      * The expenses list opened by a detail row: a most frequent expense, which needs the same name at least twice
-     * (within the category's 12 months shown, or the label), or a label's category.
+     * (in the category's month, or among all the label's expenses), or a label's category.
      */
     private fun MacrobenchmarkScope.expensesListJourney(detailScroll: String, rowTag: String) {
         if (!device.scrollToAndTap(detailScroll, rowTag)) {
