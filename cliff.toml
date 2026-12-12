@@ -1,14 +1,46 @@
 # git-cliff configuration: the release workflow reads the commits since the last release with it to compute
-# the next version (docs/releasing.md).
+# the next version and write the release notes (docs/releasing.md).
+
+[changelog]
+# The release notes, in Markdown: breaking changes first, then the user-facing sections. The workflow adds
+# the version heading for CHANGELOG.md; GitHub and Telegram show the version elsewhere. < and > are escaped,
+# or GitHub would take them for HTML tags.
+body = """
+{%- set breaking = commits | filter(attribute="breaking", value=true) -%}
+{%- if breaking | length > 0 %}
+### Breaking changes
+
+{% for commit in breaking -%}
+- {{ commit.breaking_description | split(pat="\n") | first | trim | upper_first | replace(from="<", to="&lt;") | replace(from=">", to="&gt;") }}
+{% endfor -%}
+{% endif -%}
+{%- for group, group_commits in commits | filter(attribute="breaking", value=false) | group_by(attribute="group") -%}
+{%- if group != "hidden" %}
+### {{ group | striptags | trim }}
+
+{% for commit in group_commits -%}
+- {{ commit.message | split(pat="\n") | first | trim | upper_first | replace(from="<", to="&lt;") | replace(from=">", to="&gt;") }}
+{% endfor -%}
+{% endif -%}
+{%- endfor -%}
+"""
+trim = true
 
 [git]
 conventional_commits = true
+# Breaking changes are listed whatever their type.
+protect_breaking_commits = true
 # Only release tags count: dry-run tags (vX.Y.Z-dry.N) never do.
 tag_pattern = "^v[0-9]+\\.[0-9]+\\.[0-9]+$"
 sort_commits = "oldest"
+# The comments only order the sections. Other types are kept, so they still bump the patch, but never shown.
 commit_parsers = [
     { message = "^Merge ", skip = true },
     { message = "^chore\\(release\\)", skip = true },
+    { message = "^feat", group = "<!-- 1 -->Features" },
+    { message = "^fix", group = "<!-- 2 -->Bug fixes" },
+    { message = "^perf", group = "<!-- 3 -->Performance" },
+    { message = ".*", group = "hidden" },
 ]
 
 [bump]
