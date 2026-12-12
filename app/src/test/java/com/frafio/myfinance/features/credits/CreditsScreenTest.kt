@@ -27,11 +27,16 @@ class CreditsScreenTest {
     val composeTestRule = createComposeRule()
 
     private var backClicks = 0
+    private var licensesClicks = 0
     private val openedLinks = mutableListOf<String>()
 
     private fun setScreen() {
         composeTestRule.setThemedContent {
-            CreditsContent(onBackClick = { backClicks++ }, onOpenLink = { openedLinks += it })
+            CreditsContent(
+                onBackClick = { backClicks++ },
+                onOpenLink = { openedLinks += it },
+                onOpenSourceLicenses = { licensesClicks++ }
+            )
         }
     }
 
@@ -103,6 +108,19 @@ class CreditsScreenTest {
     }
 
     @Test
+    fun openSourceLicenses_isListedUnderSoftware_andOpensTheLicenses() {
+        setScreen()
+
+        scrollTo("credits_open_source_licenses")
+        composeTestRule.onNodeWithText(string(R.string.credits_software)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.open_source_licenses_description)).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("credits_open_source_licenses").performClick()
+
+        assertThat(licensesClicks).isEqualTo(1)
+        assertThat(openedLinks).isEmpty()
+    }
+
+    @Test
     fun back_invokesTheCallback() {
         setScreen()
 
@@ -110,5 +128,6 @@ class CreditsScreenTest {
 
         assertThat(backClicks).isEqualTo(1)
         assertThat(openedLinks).isEmpty()
+        assertThat(licensesClicks).isEqualTo(0)
     }
 }

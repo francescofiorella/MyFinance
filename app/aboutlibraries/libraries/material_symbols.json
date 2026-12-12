@@ -1,0 +1,15 @@
+{
+  "uniqueId": "com.google.fonts:material-symbols",
+  "name": "Material Symbols",
+  "description": "The icons used throughout the app.",
+  "website": "https://github.com/google/material-design-icons",
+  "developers": [
+    {
+      "name": "Google",
+      "organisationUrl": "https://fonts.google.com/icons"
+    }
+  ],
+  "licenses": [
+    "Apache-2.0"
+  ]
+}

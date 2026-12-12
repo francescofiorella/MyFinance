@@ -306,12 +306,61 @@ class BaselineProfileGenerator {
             device.settle()
         }
 
-        // Its rows open external links, so none is tapped.
-        openAndClose("profile_scroll", "profile_credits", "credits_list")
+        creditsJourney()
 
         device.withObject("profile_scroll", 5_000) {
             it.setGestureMargin(device.displayWidth / 10)
             it.scroll(Direction.UP, 1.0f)
+        }
+        device.settle()
+    }
+
+    /** Credits, then its open source licences, whose list scrolls and whose first licence text opens in its sheet. Link rows leave the app, so none is tapped. */
+    private fun MacrobenchmarkScope.creditsJourney() {
+        if (!device.scrollToAndTap("profile_scroll", "profile_credits")) {
+            log("Entry 'profile_credits' not found, skipping.")
+            return
+        }
+        log("Credits.")
+        if (!device.awaitTag("credits_list", 10_000)) {
+            log("'credits_list' never appeared.")
+        }
+        device.awaitGone("profile_scroll", 5_000)
+        device.settle()
+
+        if (device.scrollToAndTap("credits_list", "credits_open_source_licenses")) {
+            log("Open source licences.")
+            if (device.awaitTag("open_source_licenses_list", 10_000)) {
+                device.awaitGone("credits_list", 5_000)
+                device.settle()
+                device.scrollBothWays("open_source_licenses_list")
+                licenseSheetJourney()
+            } else {
+                log("'open_source_licenses_list' never appeared.")
+            }
+            device.pressBack()
+            confirmBack("credits_list", "open_source_licenses_list")
+        } else {
+            log("Entry 'credits_open_source_licenses' not found, skipping the licences.")
+        }
+
+        device.pressBack()
+        confirmBack("profile_scroll", "credits_list")
+    }
+
+    // Only rows with a licence text: the link-only ones open the browser.
+    private fun MacrobenchmarkScope.licenseSheetJourney() {
+        if (!device.tap("open_source_license_item")) {
+            log("No library row with a licence text ('open_source_license_item'), skipping the sheet.")
+            return
+        }
+        log("Licence sheet.")
+        if (device.awaitTag("license_sheet_text", 10_000)) {
+            device.settle()
+            device.pressBack()
+            device.awaitGone("license_sheet_text", 5_000)
+        } else {
+            log("'license_sheet_text' never appeared.")
         }
         device.settle()
     }

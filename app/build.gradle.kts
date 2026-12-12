@@ -15,6 +15,7 @@ plugins {
     id("kotlin-parcelize")
     alias(libs.plugins.baselineprofile)
     alias(libs.plugins.roborazzi)
+    alias(libs.plugins.aboutlibraries.android)
 }
 
 // MAJOR.MINOR.PATCH from version.properties; the code is MAJOR * 1_000_000 + MINOR * 1_000 + PATCH.
@@ -115,6 +116,14 @@ baselineProfile {
     mergeIntoMain = true
 }
 
+// Generates R.raw.aboutlibraries for the open source licences screen.
+aboutLibraries {
+    collect {
+        // Custom entries for what Gradle does not see: the bundled font and icons.
+        configPath = file("aboutlibraries")
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_17
@@ -182,6 +191,9 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.kotlinx.serialization.json)
+
+    // Open source licences
+    implementation(libs.aboutlibraries.compose.m3)
 
     // Testing
     testImplementation(libs.junit)

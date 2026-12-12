@@ -34,6 +34,9 @@ sealed interface RootKey : NavKey {
     data object Credits : RootKey
 
     @Serializable
+    data object OpenSourceLicenses : RootKey
+
+    @Serializable
     // With [annual], the stats cover the year and [month] is ignored.
     data class CategoryDetail(val categoryId: Int, val year: Int, val month: Int, val annual: Boolean = false) : RootKey
 

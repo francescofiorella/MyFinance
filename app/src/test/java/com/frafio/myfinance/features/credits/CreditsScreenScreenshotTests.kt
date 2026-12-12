@@ -22,14 +22,14 @@ class CreditsScreenScreenshotTests {
     @Test
     fun credits() {
         composeTestRule.captureMultiDevice("CreditsScreen") {
-            CreditsContent(onBackClick = {}, onOpenLink = {})
+            CreditsContent(onBackClick = {}, onOpenLink = {}, onOpenSourceLicenses = {})
         }
     }
 
     @Test
     fun credits_dark() {
         composeTestRule.capturePhoneDark("CreditsScreen") {
-            CreditsContent(onBackClick = {}, onOpenLink = {})
+            CreditsContent(onBackClick = {}, onOpenLink = {}, onOpenSourceLicenses = {})
         }
     }
 }

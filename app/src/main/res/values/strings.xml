@@ -285,4 +285,7 @@
     <string name="credits_google_sans_flex_description">Typeface</string>
     <string name="credits_material_symbols" translatable="false">Material Symbols</string>
     <string name="credits_material_symbols_description">Icons</string>
+    <string name="credits_software">Software</string>
+    <string name="open_source_licenses">Open source licenses</string>
+    <string name="open_source_licenses_description">The libraries MyFinance is built with</string>
 </resources>

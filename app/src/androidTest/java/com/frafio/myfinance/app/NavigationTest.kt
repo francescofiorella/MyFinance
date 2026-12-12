@@ -156,6 +156,21 @@ class NavigationTest {
     }
 
     @Test
+    fun credits_openSourceLicenses_opensTheLicenses_andBackReturnsToCredits() {
+        composeTestRule.onNodeWithTag("tab_profile").performClick()
+        composeTestRule.onNodeWithTag("profile_scroll").performScrollToNode(hasTestTag("profile_credits"))
+        composeTestRule.onNodeWithTag("profile_credits").performClick()
+        composeTestRule.onNodeWithTag("credits_list").performScrollToNode(hasTestTag("credits_open_source_licenses"))
+        composeTestRule.onNodeWithTag("credits_open_source_licenses").performClick()
+        composeTestRule.onNodeWithTag("open_source_licenses_list").assertExists()
+
+        Espresso.pressBack()
+
+        composeTestRule.onNodeWithTag("open_source_licenses_list").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("credits_list").assertExists()
+    }
+
+    @Test
     fun expenses_labels_opensLabels_andBackReturns() {
         assertExpensesSubScreen(entry = "expenses_labels", content = "labels_list")
     }

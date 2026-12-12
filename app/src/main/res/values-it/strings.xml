@@ -282,4 +282,7 @@
     <string name="credits_storyset_description">Illustrazioni di Storyset</string>
     <string name="credits_google_sans_flex_description">Carattere tipografico</string>
     <string name="credits_material_symbols_description">Icone</string>
+    <string name="credits_software">Software</string>
+    <string name="open_source_licenses">Licenze open source</string>
+    <string name="open_source_licenses_description">Le librerie con cui è costruita MyFinance</string>
 </resources>

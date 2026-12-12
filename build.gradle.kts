@@ -10,6 +10,7 @@ plugins {
     alias(libs.plugins.android.test) apply false
     alias(libs.plugins.baselineprofile) apply false
     alias(libs.plugins.roborazzi) apply false
+    alias(libs.plugins.aboutlibraries.android) apply false
     alias(libs.plugins.sonarqube)
 }
 

@@ -82,11 +82,12 @@ internal val designCredits = listOf(
 )
 
 @Composable
-fun CreditsScreen(appState: MyFinanceAppState, onBackClick: () -> Unit) {
+fun CreditsScreen(appState: MyFinanceAppState, onBackClick: () -> Unit, onOpenSourceLicenses: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     CreditsContent(
         onBackClick = onBackClick,
         onOpenLink = { uriHandler.openUri(it) },
+        onOpenSourceLicenses = onOpenSourceLicenses,
         snackbarHost = { SwipeableSnackbarHost(hostState = appState.snackbarHostState) }
     )
 }
@@ -96,6 +97,7 @@ fun CreditsScreen(appState: MyFinanceAppState, onBackClick: () -> Unit) {
 fun CreditsContent(
     onBackClick: () -> Unit,
     onOpenLink: (String) -> Unit,
+    onOpenSourceLicenses: () -> Unit,
     snackbarHost: @Composable () -> Unit = {}
 ) {
     Scaffold(
@@ -130,6 +132,22 @@ fun CreditsContent(
                 }
                 itemsIndexed(designCredits, key = { _, credit -> credit.tag }) { index, credit ->
                     LinkCreditRow(credit = credit, index = index, count = designCredits.size, onOpenLink = onOpenLink)
+                }
+
+                item(key = "software_header") {
+                    SectionHeader(textRes = R.string.credits_software, modifier = Modifier.padding(top = 16.dp))
+                }
+                item(key = "credits_open_source_licenses") {
+                    CreditRow(
+                        tag = "credits_open_source_licenses",
+                        iconRes = R.drawable.ic_license_filled,
+                        title = stringResource(id = R.string.open_source_licenses),
+                        description = stringResource(id = R.string.open_source_licenses_description),
+                        trailingIconRes = R.drawable.ic_keyboard_arrow_right_filled,
+                        index = 0,
+                        count = 1,
+                        onClick = onOpenSourceLicenses
+                    )
                 }
             }
         }
@@ -235,6 +253,6 @@ private fun CreditRow(
 @Composable
 fun CreditsPreview() {
     MyFinanceTheme {
-        CreditsContent(onBackClick = {}, onOpenLink = {})
+        CreditsContent(onBackClick = {}, onOpenLink = {}, onOpenSourceLicenses = {})
     }
 }
