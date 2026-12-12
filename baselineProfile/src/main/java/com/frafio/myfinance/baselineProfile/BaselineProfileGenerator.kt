@@ -169,6 +169,10 @@ class BaselineProfileGenerator {
         device.awaitGone("expenses_list", 5_000)
         device.settle()
         stepBackToTestDataMonth()
+        // Each month reloads the rows, which change category in place and animate: wait for the last one.
+        if (!device.awaitStable("categories_scroll")) {
+            log("'categories_scroll' kept changing.")
+        }
 
         if (device.scrollToAndTap("categories_scroll", "category_item_$TEST_DATA_CATEGORY_ID")) {
             log("Category detail.")

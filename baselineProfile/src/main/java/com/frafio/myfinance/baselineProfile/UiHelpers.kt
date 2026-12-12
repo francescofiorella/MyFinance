@@ -21,6 +21,8 @@ private const val FRAME_MS = 120L
 private const val FIND_MS = 2_000L
 private const val MAX_SCROLL_STEPS = 10
 private const val STALE_ATTEMPTS = 3
+private const val STABLE_MS = 5_000L
+private const val STABLE_POLL_MS = 250L
 
 /** Read from the `bpEmail` / `bpPassword` instrumentation arguments; never hardcoded. */
 internal object Credentials {
@@ -145,6 +147,27 @@ internal fun UiDevice.scrollToAndTap(containerTag: String, testTag: String): Boo
 }
 
 private enum class ScrollStep { VISIBLE, SCROLLED, STUCK }
+
+/**
+ * Waits until the rows of [containerTag] stay the same, in tags and bounds, across two looks: after new data
+ * reloads a list whose rows move and animate, a node found too early is replaced right after. False if they
+ * still change after [timeoutMs].
+ */
+internal fun UiDevice.awaitStable(containerTag: String, timeoutMs: Long = STABLE_MS): Boolean {
+    val end = SystemClock.uptimeMillis() + timeoutMs
+    var previous: List<String>? = null
+    while (SystemClock.uptimeMillis() < end) {
+        val current = try {
+            findObject(res(containerTag))?.children?.map { "${it.resourceName}@${it.visibleBounds.flattenToString()}" }
+        } catch (e: StaleObjectException) {
+            null
+        }
+        if (current != null && current == previous) return true
+        previous = current
+        SystemClock.sleep(STABLE_POLL_MS)
+    }
+    return false
+}
 
 // Where the children sit: unchanged after a swipe means the end was reached.
 private fun UiObject2.childBounds(): List<String> = children.map { it.visibleBounds.flattenToString() }
