@@ -6,6 +6,7 @@ import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.UiDevice
 import org.junit.FixMethodOrder
 import org.junit.Rule
 import org.junit.Test
@@ -18,6 +19,7 @@ import java.time.temporal.ChronoUnit
 // detail lists a most frequent one. The Categories screen steps back to the month and opens that category.
 private val TEST_DATA_MONTH: YearMonth = YearMonth.of(2026, 9)
 private const val TEST_DATA_CATEGORY_ID = 3
+private const val STEP_MS = 10_000L
 
 /**
  * Generates the Baseline Profile. See README.md for the command, what to expect on screen, and
@@ -169,7 +171,7 @@ class BaselineProfileGenerator {
         device.awaitGone("expenses_list", 5_000)
         device.settle()
         stepBackToTestDataMonth()
-        // Each month reloads the rows, which change category in place and animate: wait for the last one.
+        // Each month reloads the rows in place; on the CI emulator their nodes stay stale for a while after.
         if (!device.awaitStable("categories_scroll")) {
             log("'categories_scroll' kept changing.")
         }
@@ -202,12 +204,27 @@ class BaselineProfileGenerator {
         if (months <= 0) return
         log("Stepping back $months month(s) to $TEST_DATA_MONTH.")
         repeat(months) {
-            if (!device.tap("period_stepper_previous")) {
-                log("'period_stepper_previous' not found, staying $it month(s) back.")
+            if (!device.stepBackOneMonth()) {
+                log("The month didn't change, staying $it month(s) back.")
                 return
             }
         }
+        log("Showing '${device.periodLabel()}'.")
     }
+
+    // The button ignores taps until the month's data has loaded, so each tap is confirmed by the label.
+    private fun UiDevice.stepBackOneMonth(): Boolean {
+        val before = periodLabel() ?: return false
+        if (!pollUntil(STEP_MS) { isPreviousEnabled() }) log("'period_stepper_previous' stayed disabled.")
+        if (!tap("period_stepper_previous")) return false
+        return pollUntil(STEP_MS) { periodLabel().let { it != null && it != before } }
+    }
+
+    private fun UiDevice.periodLabel(): String? =
+        retryIfStale("categories_period") { findObject(res("categories_period"))?.text }
+
+    private fun UiDevice.isPreviousEnabled(): Boolean =
+        retryIfStale("period_stepper_previous") { findObject(res("period_stepper_previous"))?.isEnabled == true }
 
     /**
      * The Labels screen, the detail page of its first label, then Manage labels. "See all expenses" is left

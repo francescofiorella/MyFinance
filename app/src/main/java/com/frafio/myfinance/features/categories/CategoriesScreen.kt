@@ -197,6 +197,7 @@ private fun PeriodHeader(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
+                    modifier = Modifier.testTag("categories_period"),
                     text = if (state.monthShown) monthToString(state.month) else state.year.toString(),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

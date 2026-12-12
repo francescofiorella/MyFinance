@@ -12,6 +12,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import java.io.File
+import java.util.regex.Pattern
 
 internal const val PACKAGE_NAME = "com.frafio.myfinance"
 internal const val TAG = "MyFinanceBP"
@@ -20,9 +21,11 @@ private const val IDLE_BUDGET_MS = 600L
 private const val FRAME_MS = 120L
 private const val FIND_MS = 2_000L
 private const val MAX_SCROLL_STEPS = 10
-private const val STALE_ATTEMPTS = 3
-private const val STABLE_MS = 5_000L
+private const val STALE_ATTEMPTS = 5
+private const val STABLE_MS = 30_000L
+private const val QUIET_MS = 2_000L
 private const val STABLE_POLL_MS = 250L
+private val ANY_TEXT: Pattern = Pattern.compile(".+", Pattern.DOTALL)
 
 /** Read from the `bpEmail` / `bpPassword` instrumentation arguments; never hardcoded. */
 internal object Credentials {
@@ -64,13 +67,16 @@ internal fun UiDevice.await(testTag: String, timeoutMs: Long): UiObject2? =
 internal fun UiDevice.awaitTag(testTag: String, timeoutMs: Long): Boolean =
     wait(Until.hasObject(res(testTag)), timeoutMs)
 
-internal fun UiDevice.waitForAny(timeoutMs: Long, vararg testTags: String): Boolean {
+internal fun UiDevice.waitForAny(timeoutMs: Long, vararg testTags: String): Boolean =
+    pollUntil(timeoutMs) { testTags.any { hasObject(res(it)) } }
+
+internal fun pollUntil(timeoutMs: Long, condition: () -> Boolean): Boolean {
     val deadline = SystemClock.uptimeMillis() + timeoutMs
     while (SystemClock.uptimeMillis() < deadline) {
-        if (testTags.any { hasObject(res(it)) }) return true
+        if (condition()) return true
         SystemClock.sleep(100)
     }
-    return false
+    return condition()
 }
 
 /** waitForIdle alone can return mid-animation; the short sleep covers the last frame. */
@@ -149,24 +155,36 @@ internal fun UiDevice.scrollToAndTap(containerTag: String, testTag: String): Boo
 private enum class ScrollStep { VISIBLE, SCROLLED, STUCK }
 
 /**
- * Waits until the rows of [containerTag] stay the same, in tags and bounds, across two looks: after new data
- * reloads a list whose rows move and animate, a node found too early is replaced right after. False if they
- * still change after [timeoutMs].
+ * Waits until [containerTag] shows the same rows, in tags and bounds, and the same texts for [quietMs]: new data,
+ * such as a period change, rewrites rows in place, and a node found before it settles goes stale.
+ * False if it still changes after [timeoutMs].
  */
-internal fun UiDevice.awaitStable(containerTag: String, timeoutMs: Long = STABLE_MS): Boolean {
+internal fun UiDevice.awaitStable(containerTag: String, quietMs: Long = QUIET_MS, timeoutMs: Long = STABLE_MS): Boolean {
     val end = SystemClock.uptimeMillis() + timeoutMs
     var previous: List<String>? = null
+    var since = SystemClock.uptimeMillis()
     while (SystemClock.uptimeMillis() < end) {
-        val current = try {
-            findObject(res(containerTag))?.children?.map { "${it.resourceName}@${it.visibleBounds.flattenToString()}" }
-        } catch (e: StaleObjectException) {
-            null
+        val current = contentOf(containerTag)
+        val now = SystemClock.uptimeMillis()
+        if (current == null || current != previous) {
+            previous = current
+            since = now
+        } else if (now - since >= quietMs) {
+            return true
         }
-        if (current != null && current == previous) return true
-        previous = current
         SystemClock.sleep(STABLE_POLL_MS)
     }
     return false
+}
+
+// A total's text changes even when no row moves.
+private fun UiDevice.contentOf(containerTag: String): List<String>? = try {
+    findObject(res(containerTag))?.let { container ->
+        container.children.map { "${it.resourceName}@${it.visibleBounds.flattenToString()}" } +
+            container.findObjects(By.text(ANY_TEXT)).map { "${it.text}@${it.visibleBounds.flattenToString()}" }
+    }
+} catch (e: StaleObjectException) {
+    null
 }
 
 // Where the children sit: unchanged after a swipe means the end was reached.
