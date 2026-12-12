@@ -11,13 +11,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 
-/** The ViewModel starts on the real current month, so every date here is relative to it. */
+/** The clock is fixed in June, mid-year, so the running year has months still to come. */
 class CategoriesViewModelTest {
 
     @get:Rule
@@ -26,14 +28,15 @@ class CategoriesViewModelTest {
     private val expensesLocalRepository = TestExpensesLocalRepository()
     private lateinit var viewModel: CategoriesViewModel
 
-    private val thisMonth: LocalDate = LocalDate.now().withDayOfMonth(1)
+    private val clock = Clock.fixed(Instant.parse("2024-06-15T12:00:00Z"), ZoneOffset.UTC)
+    private val thisMonth: LocalDate = LocalDate.of(2024, 6, 1)
     private val thisYear: Int = thisMonth.year
     private val housing = CATEGORIES.HOUSING.value
     private val dining = CATEGORIES.DINING.value
 
     @Before
     fun setup() {
-        viewModel = CategoriesViewModel(expensesLocalRepository, UnconfinedTestDispatcher())
+        viewModel = CategoriesViewModel(expensesLocalRepository, UnconfinedTestDispatcher(), clock)
     }
 
     @Test
@@ -122,8 +125,6 @@ class CategoriesViewModelTest {
 
     @Test
     fun annual_whileTheYearRuns_leavesTheRestOfLastYearOutOfTheComparison() = runTest {
-        // In December the running year is already whole.
-        assumeTrue(thisMonth.monthValue < 12)
         collectState()
         viewModel.setMonthShown(false)
 

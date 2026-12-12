@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
 
@@ -39,12 +40,13 @@ data class CategoriesUiState(
 @HiltViewModel
 class CategoriesViewModel @Inject constructor(
     private val expensesLocalRepository: ExpensesLocalRepository,
-    @Dispatcher(Default) private val defaultDispatcher: CoroutineDispatcher
+    @Dispatcher(Default) private val defaultDispatcher: CoroutineDispatcher,
+    clock: Clock
 ) : ViewModel() {
 
     private data class Period(val monthShown: Boolean, val month: LocalDate, val year: Int)
 
-    private val currentMonth: LocalDate = LocalDate.now().withDayOfMonth(1)
+    private val currentMonth: LocalDate = LocalDate.now(clock).withDayOfMonth(1)
 
     private val monthShown = MutableStateFlow(true)
 
