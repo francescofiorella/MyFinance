@@ -18,8 +18,12 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 
+/** The clock is fixed in June 2024, so the annual stats of 2024 are still running. */
 class CategoryDetailViewModelTest {
 
     @get:Rule
@@ -31,6 +35,7 @@ class CategoryDetailViewModelTest {
     private val dining = CATEGORIES.DINING.value
     private val groceries = CATEGORIES.GROCERIES.value
     private val may2024 = LocalDate.of(2024, 5, 1)
+    private val clock = Clock.fixed(Instant.parse("2024-06-15T12:00:00Z"), ZoneOffset.UTC)
 
     private lateinit var viewModel: CategoryDetailViewModel
 
@@ -40,6 +45,7 @@ class CategoryDetailViewModelTest {
             expensesLocalRepository,
             pendingExpensesFilter,
             UnconfinedTestDispatcher(),
+            clock,
             RootKey.CategoryDetail(categoryId = dining, year = 2024, month = 5)
         )
     }
@@ -78,6 +84,7 @@ class CategoryDetailViewModelTest {
             expensesLocalRepository,
             pendingExpensesFilter,
             UnconfinedTestDispatcher(),
+            clock,
             RootKey.CategoryDetail(categoryId = dining, year = 2023, month = 1, annual = true)
         )
         assertThat(viewModel.annual).isTrue()
@@ -104,6 +111,20 @@ class CategoryDetailViewModelTest {
     }
 
     @Test
+    fun annual_thisYear_endsWithTheCurrentMonth() {
+        viewModel = CategoryDetailViewModel(
+            expensesLocalRepository,
+            pendingExpensesFilter,
+            UnconfinedTestDispatcher(),
+            clock,
+            RootKey.CategoryDetail(categoryId = dining, year = 2024, month = 1, annual = true)
+        )
+
+        assertThat(viewModel.month).isEqualTo(LocalDate.of(2024, 6, 1))
+        assertThat(viewModel.periodStart).isEqualTo(LocalDate.of(2024, 1, 1))
+    }
+
+    @Test
     fun onSeeAllExpenses_requestsTheCategoryFilter() {
         viewModel.onSeeAllExpenses()
 
@@ -117,6 +138,7 @@ class CategoryDetailViewModelTest {
             expensesLocalRepository,
             pendingExpensesFilter,
             UnconfinedTestDispatcher(),
+            clock,
             RootKey.CategoryDetail(categoryId = dining, year = 2023, month = 1, annual = true)
         )
 

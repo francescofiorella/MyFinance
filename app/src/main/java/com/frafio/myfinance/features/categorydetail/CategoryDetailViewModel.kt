@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import java.time.Clock
 import java.time.LocalDate
 
 @HiltViewModel(assistedFactory = CategoryDetailViewModel.Factory::class)
@@ -42,6 +43,7 @@ class CategoryDetailViewModel @AssistedInject constructor(
     expensesLocalRepository: ExpensesLocalRepository,
     private val pendingExpensesFilter: PendingExpensesFilter,
     @Dispatcher(Default) defaultDispatcher: CoroutineDispatcher,
+    clock: Clock,
     @Assisted navKey: RootKey.CategoryDetail
 ) : ViewModel() {
 
@@ -57,7 +59,7 @@ class CategoryDetailViewModel @AssistedInject constructor(
 
     /** The first day of the month the overview was showing; in [annual] mode, the year's last month with data. */
     val month: LocalDate =
-        if (annual) lastMonthOfYear(navKey.year, LocalDate.now()) else LocalDate.of(navKey.year, navKey.month, 1)
+        if (annual) lastMonthOfYear(navKey.year, LocalDate.now(clock)) else LocalDate.of(navKey.year, navKey.month, 1)
 
     /** The first day of the period: [month], or January in [annual] mode. */
     val periodStart: LocalDate = if (annual) LocalDate.of(navKey.year, 1, 1) else month
