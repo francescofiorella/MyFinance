@@ -64,7 +64,8 @@ fun ProfileScreen(
     initialProfilePicture: Bitmap? = null,
     onManageLabels: () -> Unit,
     onManageCategories: () -> Unit,
-    onChangePassword: () -> Unit
+    onChangePassword: () -> Unit,
+    onCredits: () -> Unit
 ) {
     val userState by viewModel.user.collectAsStateWithLifecycle()
     val profilePictureState by viewModel.profilePicture.collectAsStateWithLifecycle()
@@ -150,6 +151,7 @@ fun ProfileScreen(
         onManageCategories = onManageCategories,
         onSelectCurrency = { showCurrencySheet = true },
         onChangePasswordClick = onChangePassword,
+        onCredits = onCredits,
         currencyCode = currencyCode
     )
 }
@@ -171,6 +173,7 @@ internal fun ProfileContent(
     onManageCategories: () -> Unit,
     onSelectCurrency: () -> Unit,
     onChangePasswordClick: () -> Unit,
+    onCredits: () -> Unit,
     currencyCode: String
 ) {
     Column(
@@ -198,6 +201,7 @@ internal fun ProfileContent(
             onManageCategories = onManageCategories,
             onSelectCurrency = onSelectCurrency,
             onChangePasswordClick = onChangePasswordClick,
+            onCredits = onCredits,
             currencyCode = currencyCode
         )
     }
@@ -245,6 +249,7 @@ private fun ProfileCards(
     onManageCategories: () -> Unit,
     onSelectCurrency: () -> Unit,
     onChangePasswordClick: () -> Unit,
+    onCredits: () -> Unit,
     currencyCode: String
 ) {
     val colors = ListItemDefaults.colors(
@@ -581,7 +586,7 @@ private fun ProfileCards(
         color = MaterialTheme.colorScheme.onSurface
     )
 
-    val myFinanceItemCount = (if (isDynamicColorAvailable) 1 else 0) + 4
+    val myFinanceItemCount = (if (isDynamicColorAvailable) 1 else 0) + 5
 
     SegmentedListItem(
         onClick = onManageCategories,
@@ -778,10 +783,60 @@ private fun ProfileCards(
     }
 
     SegmentedListItem(
-        onClick = {},
+        onClick = onCredits,
         colors = colors,
         shapes = ListItemDefaults.segmentedShapes(
             index = if (isDynamicColorAvailable) 4 else 3,
+            count = myFinanceItemCount,
+            defaultShapes = ListItemDefaults.shapes()
+        ),
+        leadingContent = {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_book_2_filled),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
+        },
+        content = {
+            Text(
+                text = stringResource(id = R.string.credits),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        },
+        trailingContent = {
+            Box(
+                modifier = Modifier
+                    .width(32.dp)
+                    .height(40.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_keyboard_arrow_right_filled),
+                    contentDescription = null,
+                )
+            }
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("profile_credits")
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 2.dp),
+    )
+
+    SegmentedListItem(
+        onClick = {},
+        colors = colors,
+        shapes = ListItemDefaults.segmentedShapes(
+            index = if (isDynamicColorAvailable) 5 else 4,
             count = myFinanceItemCount,
             defaultShapes = ListItemDefaults.shapes()
         ),
@@ -843,6 +898,7 @@ fun ProfilePreview() {
             onManageCategories = {},
             onSelectCurrency = {},
             onChangePasswordClick = {},
+            onCredits = {},
             currencyCode = "EUR"
         )
     }

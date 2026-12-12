@@ -63,6 +63,7 @@ class ProfileScreenTest {
                 onManageLabels = { navigation += "labels" },
                 onManageCategories = { navigation += "categories" },
                 onChangePassword = { navigation += "password" },
+                onCredits = { navigation += "credits" },
             )
         }
     }
@@ -118,8 +119,10 @@ class ProfileScreenTest {
         composeTestRule.onNodeWithTag("profile_edit_profile").performClick()
         scrollTo("profile_change_password")
         composeTestRule.onNodeWithTag("profile_change_password").performClick()
+        scrollTo("profile_credits")
+        composeTestRule.onNodeWithTag("profile_credits").performClick()
 
-        assertThat(navigation).containsExactly("labels", "categories", "password").inOrder()
+        assertThat(navigation).containsExactly("labels", "categories", "password", "credits").inOrder()
     }
 
     @Test

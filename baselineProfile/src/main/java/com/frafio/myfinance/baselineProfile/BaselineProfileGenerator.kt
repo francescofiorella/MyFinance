@@ -306,6 +306,9 @@ class BaselineProfileGenerator {
             device.settle()
         }
 
+        // Its rows open external links, so none is tapped.
+        openAndClose("profile_scroll", "profile_credits", "credits_list")
+
         device.withObject("profile_scroll", 5_000) {
             it.setGestureMargin(device.displayWidth / 10)
             it.scroll(Direction.UP, 1.0f)

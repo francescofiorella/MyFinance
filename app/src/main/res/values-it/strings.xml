@@ -275,4 +275,11 @@
     <string name="password_updated">Password aggiornata con successo</string>
     <string name="password_not_updated">Password non aggiornata</string>
     <string name="error_wrong_current_password">La password non è corretta</string>
+
+    <string name="credits">Riconoscimenti</string>
+    <string name="credits_author_description">Autore</string>
+    <string name="credits_design">Design</string>
+    <string name="credits_storyset_description">Illustrazioni di Storyset</string>
+    <string name="credits_google_sans_flex_description">Carattere tipografico</string>
+    <string name="credits_material_symbols_description">Icone</string>
 </resources>

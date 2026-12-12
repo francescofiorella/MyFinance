@@ -202,7 +202,8 @@ fun HomeScreen(
                         profilePicture = profilePicture,
                         onManageLabels = { onNavigateToRoot(RootKey.ManageLabels) },
                         onManageCategories = { onNavigateToRoot(RootKey.ManageCategories) },
-                        onChangePassword = { onNavigateToRoot(RootKey.ChangePassword) }
+                        onChangePassword = { onNavigateToRoot(RootKey.ChangePassword) },
+                        onCredits = { onNavigateToRoot(RootKey.Credits) }
                     )
                 }
             )

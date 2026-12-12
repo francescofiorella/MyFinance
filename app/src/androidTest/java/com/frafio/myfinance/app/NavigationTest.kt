@@ -151,6 +151,11 @@ class NavigationTest {
     }
 
     @Test
+    fun profile_credits_opensCredits_andBackReturns() {
+        assertProfileSubScreen(entry = "profile_credits", content = "credits_list")
+    }
+
+    @Test
     fun expenses_labels_opensLabels_andBackReturns() {
         assertExpensesSubScreen(entry = "expenses_labels", content = "labels_list")
     }

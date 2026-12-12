@@ -274,4 +274,15 @@
     <string name="password_updated">Password updated successfully</string>
     <string name="password_not_updated">Password not updated</string>
     <string name="error_wrong_current_password">The password is incorrect</string>
+
+    <string name="credits">Credits</string>
+    <string name="credits_author" translatable="false">Francesco Fiorella</string>
+    <string name="credits_author_description">Author</string>
+    <string name="credits_design">Design</string>
+    <string name="credits_storyset" translatable="false">Storyset</string>
+    <string name="credits_storyset_description">Illustrations by Storyset</string>
+    <string name="credits_google_sans_flex" translatable="false">Google Sans Flex</string>
+    <string name="credits_google_sans_flex_description">Typeface</string>
+    <string name="credits_material_symbols" translatable="false">Material Symbols</string>
+    <string name="credits_material_symbols_description">Icons</string>
 </resources>

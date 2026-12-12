@@ -23,7 +23,8 @@ fun EntryProviderScope<NavKey>.profileEntry(
     profilePicture: Bitmap? = null,
     onManageLabels: () -> Unit,
     onManageCategories: () -> Unit,
-    onChangePassword: () -> Unit
+    onChangePassword: () -> Unit,
+    onCredits: () -> Unit
 ) {
     entry<HomeTabKey.Profile> {
         val viewModel: ProfileViewModel = hiltViewModel()
@@ -76,7 +77,8 @@ fun EntryProviderScope<NavKey>.profileEntry(
             initialProfilePicture = profilePicture,
             onManageLabels = onManageLabels,
             onManageCategories = onManageCategories,
-            onChangePassword = onChangePassword
+            onChangePassword = onChangePassword,
+            onCredits = onCredits
         )
     }
 }

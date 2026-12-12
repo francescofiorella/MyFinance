@@ -53,6 +53,7 @@ import com.frafio.myfinance.features.add.navigation.addEntry
 import com.frafio.myfinance.features.auth.navigation.authEntry
 import com.frafio.myfinance.features.categories.navigation.categoriesEntry
 import com.frafio.myfinance.features.categorydetail.navigation.categoryDetailEntry
+import com.frafio.myfinance.features.credits.navigation.creditsEntry
 import com.frafio.myfinance.features.frequentexpenses.navigation.frequentExpensesEntry
 import com.frafio.myfinance.features.home.HomeScreen
 import com.frafio.myfinance.features.labeldetail.navigation.labelDetailEntry
@@ -211,6 +212,10 @@ class MainActivity : ComponentActivity() {
                             onBackClick = { rootBackStack.removeAt(rootBackStack.size - 1) }
                         )
                         manageCategoriesEntry(
+                            appState = appState,
+                            onBackClick = { rootBackStack.removeAt(rootBackStack.size - 1) }
+                        )
+                        creditsEntry(
                             appState = appState,
                             onBackClick = { rootBackStack.removeAt(rootBackStack.size - 1) }
                         )
