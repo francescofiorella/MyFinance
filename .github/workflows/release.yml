@@ -1,18 +1,14 @@
 name: Release
 
-# Started by hand: gh workflow run release.yml -f version=X.Y.Z (docs/releasing.md).
-# Takes the release notes from CHANGELOG.md's Unreleased section and generates the baseline profile on
-# an emulator. Commits the profile, the version and the changelog (Unreleased renamed to X.Y.Z) as
-# "Release X.Y.Z", tags that commit, builds the signed APK, publishes the GitHub Release and posts it
-# to Telegram. A dry run does the same on a throwaway branch, tag and pre-release, without the
-# Telegram post.
+# Started by hand: gh workflow run release.yml (docs/releasing.md).
+# Computes the version from the conventional commits since the last release, takes the release notes
+# from CHANGELOG.md's Unreleased section and generates the baseline profile on an emulator. Commits the
+# profile, the version and the changelog (Unreleased renamed to X.Y.Z) as "chore(release): X.Y.Z", tags
+# that commit, builds the signed APK, publishes the GitHub Release and posts it to Telegram. A dry run
+# does the same on a throwaway branch, tag and pre-release, without the Telegram post.
 on:
   workflow_dispatch:
     inputs:
-      version:
-        description: Version to release, MAJOR.MINOR.PATCH
-        required: true
-        type: string
       dry_run:
         description: Publish to a throwaway branch and pre-release, leaving main alone
         type: boolean
@@ -46,10 +42,22 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Pinned like the actions: a fixed version, checked against the digest GitHub shows for the asset.
+      - name: Install git-cliff
+        env:
+          GIT_CLIFF_VERSION: 2.14.2
+          GIT_CLIFF_SHA256: 24f397c733add5390fdceee3a2088588ab0d5f944ce00d34cb7029b888cf2db4
+        run: |
+          archive="$RUNNER_TEMP/git-cliff.tar.gz"
+          curl -fsSL -o "$archive" "https://github.com/orhun/git-cliff/releases/download/v$GIT_CLIFF_VERSION/git-cliff-$GIT_CLIFF_VERSION-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$GIT_CLIFF_SHA256  $archive" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/git-cliff"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/git-cliff" --strip-components=1
+          echo "$RUNNER_TEMP/git-cliff" >> "$GITHUB_PATH"
+
       - name: Check the version
         id: check
         env:
-          VERSION: ${{ inputs.version }}
           DRY_RUN: ${{ inputs.dry_run }}
           RUN_NUMBER: ${{ github.run_number }}
         run: |
@@ -57,6 +65,23 @@ jobs:
             echo "::error::A release runs from main, not $GITHUB_REF."
             exit 1
           fi
+          # Only release tags count: dry-run tags never do.
+          previous_tag=$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
+          commits=$(git log --no-merges --format='%h %s' "${previous_tag:+$previous_tag..}HEAD")
+          if [ -z "$commits" ]; then
+            echo "::error::Nothing to release: no commits since ${previous_tag:-the start}."
+            exit 1
+          fi
+          # Conventional Commits: type, optional (scope), optional !, then ": " and the description.
+          unconventional=$(grep -vE '^[0-9a-f]+ [a-z]+(\([^()]+\))?!?: .+' <<< "$commits" || true)
+          if [ -n "$unconventional" ]; then
+            echo "::error::These commits since ${previous_tag:-the start} are not conventional, so the version can't be computed:"
+            printf '%s\n' "$unconventional"
+            exit 1
+          fi
+          # SemVer from the commits (cliff.toml): breaking change -> major, feat -> minor, anything else -> patch.
+          VERSION=$(git cliff --unreleased --bumped-version)
+          VERSION=${VERSION#v}
           if ! [[ "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
             echo "::error::The version must be MAJOR.MINOR.PATCH, was '$VERSION'."
             exit 1
@@ -69,8 +94,6 @@ jobs:
             echo "::error::v$VERSION already exists."
             exit 1
           fi
-          # Only release tags count: dry-run tags never block a real release.
-          previous_tag=$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
           if [ -n "$previous_tag" ] && [ "$(printf '%s\n%s\n' "${previous_tag#v}" "$VERSION" | sort -V | tail -n 1)" != "$VERSION" ]; then
             echo "::error::$VERSION is not newer than the last release, $previous_tag."
             exit 1
@@ -313,7 +336,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app/version.properties app/src/main/generated/baselineProfiles CHANGELOG.md
-          git commit -m "Release $VERSION"
+          git commit -m "chore(release): $VERSION"
           git tag -a "$TAG" -m "MyFinance $VERSION"
 
       - name: Build the signed APK
