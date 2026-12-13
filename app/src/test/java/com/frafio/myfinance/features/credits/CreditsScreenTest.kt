@@ -33,6 +33,7 @@ class CreditsScreenTest {
     private fun setScreen() {
         composeTestRule.setThemedContent {
             CreditsContent(
+                versionName = "1.2.3",
                 onBackClick = { backClicks++ },
                 onOpenLink = { openedLinks += it },
                 onOpenSourceLicenses = { licensesClicks++ }

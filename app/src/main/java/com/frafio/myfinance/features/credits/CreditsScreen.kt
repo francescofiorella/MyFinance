@@ -35,6 +35,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.frafio.myfinance.BuildConfig
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.AppTopBar
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
@@ -101,6 +102,7 @@ internal val designCredits = listOf(
 fun CreditsScreen(appState: MyFinanceAppState, onBackClick: () -> Unit, onOpenSourceLicenses: () -> Unit) {
     val uriHandler = LocalUriHandler.current
     CreditsContent(
+        versionName = BuildConfig.VERSION_NAME,
         onBackClick = onBackClick,
         onOpenLink = { uriHandler.openUri(it) },
         onOpenSourceLicenses = onOpenSourceLicenses,
@@ -111,6 +113,7 @@ fun CreditsScreen(appState: MyFinanceAppState, onBackClick: () -> Unit, onOpenSo
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreditsContent(
+    versionName: String,
     onBackClick: () -> Unit,
     onOpenLink: (String) -> Unit,
     onOpenSourceLicenses: () -> Unit,
@@ -138,20 +141,20 @@ fun CreditsContent(
                     .align(Alignment.CenterHorizontally),
                 contentPadding = PaddingValues(bottom = 16.dp)
             ) {
-                item(key = "app_header") { SectionHeader(textRes = R.string.app_name) }
+                item(key = "app_header") { SectionHeader(text = stringResource(id = R.string.app_name)) }
                 itemsIndexed(appCredits, key = { _, credit -> credit.tag }) { index, credit ->
                     LinkCreditRow(credit = credit, index = index, count = appCredits.size, onOpenLink = onOpenLink)
                 }
 
                 item(key = "design_header") {
-                    SectionHeader(textRes = R.string.credits_design, modifier = Modifier.padding(top = 16.dp))
+                    SectionHeader(text = stringResource(id = R.string.credits_design), modifier = Modifier.padding(top = 16.dp))
                 }
                 itemsIndexed(designCredits, key = { _, credit -> credit.tag }) { index, credit ->
                     LinkCreditRow(credit = credit, index = index, count = designCredits.size, onOpenLink = onOpenLink)
                 }
 
                 item(key = "software_header") {
-                    SectionHeader(textRes = R.string.credits_software, modifier = Modifier.padding(top = 16.dp))
+                    SectionHeader(text = stringResource(id = R.string.credits_software), modifier = Modifier.padding(top = 16.dp))
                 }
                 item(key = "credits_open_source_licenses") {
                     CreditRow(
@@ -163,6 +166,15 @@ fun CreditsContent(
                         index = 0,
                         count = 1,
                         onClick = onOpenSourceLicenses
+                    )
+                }
+
+                item(key = "credits_version") {
+                    SectionHeader(
+                        text = stringResource(id = R.string.credits_version, versionName),
+                        modifier = Modifier
+                            .testTag("credits_version")
+                            .padding(top = 16.dp)
                     )
                 }
             }
@@ -185,12 +197,12 @@ private fun LinkCreditRow(credit: LinkCredit, index: Int, count: Int, onOpenLink
 }
 
 @Composable
-private fun SectionHeader(@StringRes textRes: Int, modifier: Modifier = Modifier) {
+private fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     Text(
         modifier = modifier
             .fillMaxWidth()
             .padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
-        text = stringResource(id = textRes),
+        text = text,
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurface
     )
@@ -269,6 +281,6 @@ private fun CreditRow(
 @Composable
 fun CreditsPreview() {
     MyFinanceTheme {
-        CreditsContent(onBackClick = {}, onOpenLink = {}, onOpenSourceLicenses = {})
+        CreditsContent(versionName = "1.0.0", onBackClick = {}, onOpenLink = {}, onOpenSourceLicenses = {})
     }
 }
