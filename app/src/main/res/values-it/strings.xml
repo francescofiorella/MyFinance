@@ -278,6 +278,10 @@
 
     <string name="credits">Riconoscimenti</string>
     <string name="credits_author_description">Autore</string>
+    <string name="credits_source_code">Codice sorgente</string>
+    <string name="credits_source_code_description">Il repository GitHub dell\'app</string>
+    <string name="credits_report_issue">Segnala un problema</string>
+    <string name="credits_report_issue_description">Bug e suggerimenti</string>
     <string name="credits_design">Design</string>
     <string name="credits_storyset_description">Illustrazioni di Storyset</string>
     <string name="credits_google_sans_flex_description">Carattere tipografico</string>

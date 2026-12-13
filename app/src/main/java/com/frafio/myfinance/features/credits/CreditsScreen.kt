@@ -49,12 +49,28 @@ internal data class LinkCredit(
     val url: String
 )
 
-internal val authorCredit = LinkCredit(
-    tag = "credits_author",
-    iconRes = R.drawable.ic_article_person_filled,
-    titleRes = R.string.credits_author,
-    descriptionRes = R.string.credits_author_description,
-    url = "https://github.com/francescofiorella"
+internal val appCredits = listOf(
+    LinkCredit(
+        tag = "credits_author",
+        iconRes = R.drawable.ic_article_person_filled,
+        titleRes = R.string.credits_author,
+        descriptionRes = R.string.credits_author_description,
+        url = "https://github.com/francescofiorella"
+    ),
+    LinkCredit(
+        tag = "credits_source_code",
+        iconRes = R.drawable.ic_code_xml_filled,
+        titleRes = R.string.credits_source_code,
+        descriptionRes = R.string.credits_source_code_description,
+        url = "https://github.com/francescofiorella/MyFinance"
+    ),
+    LinkCredit(
+        tag = "credits_report_issue",
+        iconRes = R.drawable.ic_bug_report_filled,
+        titleRes = R.string.credits_report_issue,
+        descriptionRes = R.string.credits_report_issue_description,
+        url = "https://github.com/francescofiorella/MyFinance/issues"
+    )
 )
 
 internal val designCredits = listOf(
@@ -123,8 +139,8 @@ fun CreditsContent(
                 contentPadding = PaddingValues(bottom = 16.dp)
             ) {
                 item(key = "app_header") { SectionHeader(textRes = R.string.app_name) }
-                item(key = authorCredit.tag) {
-                    LinkCreditRow(credit = authorCredit, index = 0, count = 1, onOpenLink = onOpenLink)
+                itemsIndexed(appCredits, key = { _, credit -> credit.tag }) { index, credit ->
+                    LinkCreditRow(credit = credit, index = index, count = appCredits.size, onOpenLink = onOpenLink)
                 }
 
                 item(key = "design_header") {

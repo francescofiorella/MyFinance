@@ -278,6 +278,10 @@
     <string name="credits">Credits</string>
     <string name="credits_author" translatable="false">Francesco Fiorella</string>
     <string name="credits_author_description">Author</string>
+    <string name="credits_source_code">Source code</string>
+    <string name="credits_source_code_description">The app\'s GitHub repository</string>
+    <string name="credits_report_issue">Report an issue</string>
+    <string name="credits_report_issue_description">Bugs and suggestions</string>
     <string name="credits_design">Design</string>
     <string name="credits_storyset" translatable="false">Storyset</string>
     <string name="credits_storyset_description">Illustrations by Storyset</string>

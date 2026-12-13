@@ -62,6 +62,28 @@ class CreditsScreenTest {
     }
 
     @Test
+    fun sourceCode_isListedUnderTheAppName_andOpensTheRepository() {
+        setScreen()
+
+        composeTestRule.onNodeWithText(string(R.string.credits_source_code)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.credits_source_code_description)).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("credits_source_code").performClick()
+
+        assertThat(openedLinks).containsExactly("https://github.com/francescofiorella/MyFinance")
+    }
+
+    @Test
+    fun reportAnIssue_isListedUnderTheAppName_andOpensTheRepositoryIssues() {
+        setScreen()
+
+        composeTestRule.onNodeWithText(string(R.string.credits_report_issue)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.credits_report_issue_description)).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("credits_report_issue").performClick()
+
+        assertThat(openedLinks).containsExactly("https://github.com/francescofiorella/MyFinance/issues")
+    }
+
+    @Test
     fun listsTheDesignCredits() {
         setScreen()
 
