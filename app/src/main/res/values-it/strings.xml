@@ -289,5 +289,5 @@
     <string name="credits_software">Software</string>
     <string name="credits_version">Versione %1$s</string>
     <string name="open_source_licenses">Licenze open source</string>
-    <string name="open_source_licenses_description">Le librerie con cui è costruita MyFinance</string>
+    <string name="open_source_licenses_description">Librerie usate dall\'app</string>
 </resources>

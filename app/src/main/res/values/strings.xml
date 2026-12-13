@@ -292,5 +292,5 @@
     <string name="credits_software">Software</string>
     <string name="credits_version">Version %1$s</string>
     <string name="open_source_licenses">Open source licenses</string>
-    <string name="open_source_licenses_description">The libraries MyFinance is built with</string>
+    <string name="open_source_licenses_description">Libraries used by the app</string>
 </resources>

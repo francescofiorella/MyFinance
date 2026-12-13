@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.frafio.myfinance.R
@@ -272,6 +273,7 @@ private fun ProfileCards(
 
     val expandState = stringResource(id = if (expanded) R.string.expanded else R.string.collapsed)
     SegmentedListItem(
+        verticalAlignment = Alignment.CenterVertically,
         onClick = { expanded = !expanded },
         colors = colors,
         shapes = ListItemDefaults.segmentedShapes(
@@ -298,7 +300,9 @@ private fun ProfileCards(
             Text(
                 text = stringResource(id = R.string.edit_profile),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         },
         trailingContent = {
@@ -340,6 +344,7 @@ private fun ProfileCards(
     ) {
         Column {
             SegmentedListItem(
+                verticalAlignment = Alignment.CenterVertically,
                 onClick = onSelectProPic,
                 colors = colors,
                 shapes = ListItemDefaults.segmentedShapes(
@@ -366,7 +371,9 @@ private fun ProfileCards(
                     Text(
                         text = stringResource(id = R.string.edit_propic),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 trailingContent = {
@@ -389,6 +396,7 @@ private fun ProfileCards(
             )
 
             SegmentedListItem(
+                verticalAlignment = Alignment.CenterVertically,
                 onClick = onEditFullName,
                 colors = colors,
                 shapes = ListItemDefaults.segmentedShapes(
@@ -415,7 +423,9 @@ private fun ProfileCards(
                     Text(
                         text = stringResource(id = R.string.edit_full_name),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 trailingContent = {
@@ -438,6 +448,7 @@ private fun ProfileCards(
             )
 
             SegmentedListItem(
+                verticalAlignment = Alignment.CenterVertically,
                 onClick = onChangePasswordClick,
                 colors = colors,
                 shapes = ListItemDefaults.segmentedShapes(
@@ -464,7 +475,9 @@ private fun ProfileCards(
                     Text(
                         text = stringResource(id = R.string.change_password),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 trailingContent = {
@@ -491,6 +504,7 @@ private fun ProfileCards(
 
     // Provider Card
     SegmentedListItem(
+        verticalAlignment = Alignment.CenterVertically,
         onClick = {},
         colors = colors,
         shapes = ListItemDefaults.segmentedShapes(
@@ -529,7 +543,9 @@ private fun ProfileCards(
                     }
                 ),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         },
         modifier = Modifier
@@ -539,6 +555,7 @@ private fun ProfileCards(
     )
 
     SegmentedListItem(
+        verticalAlignment = Alignment.CenterVertically,
         onClick = {},
         colors = colors,
         shapes = ListItemDefaults.segmentedShapes(
@@ -568,7 +585,9 @@ private fun ProfileCards(
                     user?.getCreationDataString() ?: ""
                 ),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         },
         modifier = Modifier
@@ -589,6 +608,7 @@ private fun ProfileCards(
     val myFinanceItemCount = (if (isDynamicColorAvailable) 1 else 0) + 5
 
     SegmentedListItem(
+        verticalAlignment = Alignment.CenterVertically,
         onClick = onManageCategories,
         colors = colors,
         shapes = ListItemDefaults.segmentedShapes(
@@ -615,7 +635,9 @@ private fun ProfileCards(
             Text(
                 text = stringResource(id = R.string.manage_categories),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         },
         trailingContent = {
@@ -639,6 +661,7 @@ private fun ProfileCards(
     )
 
     SegmentedListItem(
+        verticalAlignment = Alignment.CenterVertically,
         onClick = onManageLabels,
         colors = colors,
         shapes = ListItemDefaults.segmentedShapes(
@@ -665,7 +688,9 @@ private fun ProfileCards(
             Text(
                 text = stringResource(id = R.string.manage_labels),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         },
         trailingContent = {
@@ -689,6 +714,7 @@ private fun ProfileCards(
     )
 
     SegmentedListItem(
+        verticalAlignment = Alignment.CenterVertically,
         onClick = onSelectCurrency,
         colors = colors,
         shapes = ListItemDefaults.segmentedShapes(
@@ -715,7 +741,9 @@ private fun ProfileCards(
             Text(
                 text = stringResource(id = R.string.change_currency),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         },
         trailingContent = {
@@ -740,6 +768,7 @@ private fun ProfileCards(
 
     if (isDynamicColorAvailable) {
         SegmentedListItem(
+            verticalAlignment = Alignment.CenterVertically,
             onClick = {},
             colors = colors,
             shapes = ListItemDefaults.segmentedShapes(
@@ -766,7 +795,9 @@ private fun ProfileCards(
                 Text(
                     text = stringResource(id = R.string.use_dynamic_color),
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             },
             trailingContent = {
@@ -783,6 +814,7 @@ private fun ProfileCards(
     }
 
     SegmentedListItem(
+        verticalAlignment = Alignment.CenterVertically,
         onClick = onCredits,
         colors = colors,
         shapes = ListItemDefaults.segmentedShapes(
@@ -809,7 +841,9 @@ private fun ProfileCards(
             Text(
                 text = stringResource(id = R.string.credits),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         },
         trailingContent = {
@@ -833,6 +867,7 @@ private fun ProfileCards(
     )
 
     SegmentedListItem(
+        verticalAlignment = Alignment.CenterVertically,
         onClick = {},
         colors = colors,
         shapes = ListItemDefaults.segmentedShapes(
@@ -859,7 +894,9 @@ private fun ProfileCards(
             Text(
                 text = versionName,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         },
         modifier = Modifier
