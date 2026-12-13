@@ -602,7 +602,7 @@ private fun ProfileCards(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
-        text = stringResource(id = R.string.app_name),
+        text = stringResource(id = R.string.manage),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurface
     )
@@ -611,7 +611,8 @@ private fun ProfileCards(
         runCatching { Currency.getInstance(currencyCode).displayName.capitalizeWords() }.getOrDefault(currencyCode)
     }
 
-    val myFinanceItemCount = (if (isDynamicColorAvailable) 1 else 0) + 5
+    val manageItemCount = 2
+    val preferencesItemCount = (if (isDynamicColorAvailable) 1 else 0) + 2
 
     SegmentedListItem(
         verticalAlignment = Alignment.CenterVertically,
@@ -619,7 +620,7 @@ private fun ProfileCards(
         colors = colors,
         shapes = ListItemDefaults.segmentedShapes(
             index = 0,
-            count = myFinanceItemCount,
+            count = manageItemCount,
             defaultShapes = ListItemDefaults.shapes()
         ),
         leadingContent = {
@@ -639,7 +640,7 @@ private fun ProfileCards(
         },
         content = {
             Text(
-                text = stringResource(id = R.string.manage_categories),
+                text = stringResource(id = R.string.categories),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -672,7 +673,7 @@ private fun ProfileCards(
         colors = colors,
         shapes = ListItemDefaults.segmentedShapes(
             index = 1,
-            count = myFinanceItemCount,
+            count = manageItemCount,
             defaultShapes = ListItemDefaults.shapes()
         ),
         leadingContent = {
@@ -692,7 +693,7 @@ private fun ProfileCards(
         },
         content = {
             Text(
-                text = stringResource(id = R.string.manage_labels),
+                text = stringResource(id = R.string.labels),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -719,13 +720,22 @@ private fun ProfileCards(
             .padding(bottom = 2.dp),
     )
 
+    Text(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
+        text = stringResource(id = R.string.preferences),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurface
+    )
+
     SegmentedListItem(
         verticalAlignment = Alignment.CenterVertically,
         onClick = onSelectCurrency,
         colors = colors,
         shapes = ListItemDefaults.segmentedShapes(
-            index = 2,
-            count = myFinanceItemCount,
+            index = 0,
+            count = preferencesItemCount,
             defaultShapes = ListItemDefaults.shapes()
         ),
         leadingContent = {
@@ -787,8 +797,8 @@ private fun ProfileCards(
             onClick = {},
             colors = colors,
             shapes = ListItemDefaults.segmentedShapes(
-                index = 3,
-                count = myFinanceItemCount,
+                index = 1,
+                count = preferencesItemCount,
                 defaultShapes = ListItemDefaults.shapes()
             ),
             leadingContent = {
@@ -833,8 +843,8 @@ private fun ProfileCards(
         onClick = onCredits,
         colors = colors,
         shapes = ListItemDefaults.segmentedShapes(
-            index = if (isDynamicColorAvailable) 4 else 3,
-            count = myFinanceItemCount,
+            index = if (isDynamicColorAvailable) 2 else 1,
+            count = preferencesItemCount,
             defaultShapes = ListItemDefaults.shapes()
         ),
         leadingContent = {
@@ -846,7 +856,7 @@ private fun ProfileCards(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    painter = painterResource(id = R.drawable.ic_book_2_filled),
+                    painter = painterResource(id = R.drawable.ic_info_filled),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer
                 )
@@ -854,9 +864,18 @@ private fun ProfileCards(
         },
         content = {
             Text(
-                text = stringResource(id = R.string.credits),
+                text = stringResource(id = R.string.about),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        supportingContent = {
+            Text(
+                text = versionName,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -877,46 +896,7 @@ private fun ProfileCards(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("profile_credits")
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 2.dp),
-    )
-
-    SegmentedListItem(
-        verticalAlignment = Alignment.CenterVertically,
-        onClick = {},
-        colors = colors,
-        shapes = ListItemDefaults.segmentedShapes(
-            index = if (isDynamicColorAvailable) 5 else 4,
-            count = myFinanceItemCount,
-            defaultShapes = ListItemDefaults.shapes()
-        ),
-        leadingContent = {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_android_filled),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            }
-        },
-        content = {
-            Text(
-                text = versionName,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 16.dp),
     )
 
     Spacer(modifier = Modifier.height(112.dp)) // Floating Action Button space

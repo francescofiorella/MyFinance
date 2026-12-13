@@ -130,7 +130,7 @@ fun CreditsContent(
                 .padding(paddingValues)
         ) {
             AppTopBar(
-                title = { Text(text = stringResource(id = R.string.credits), maxLines = 1) },
+                title = { Text(text = stringResource(id = R.string.about), maxLines = 1) },
                 onNavigationClick = onBackClick
             )
 

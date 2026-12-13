@@ -275,7 +275,9 @@
     <string name="password_not_updated">Password not updated</string>
     <string name="error_wrong_current_password">The password is incorrect</string>
 
-    <string name="credits">Credits</string>
+    <string name="about">About</string>
+    <string name="manage">Manage</string>
+    <string name="preferences">Preferences</string>
     <string name="credits_author" translatable="false">Francesco Fiorella</string>
     <string name="credits_author_description">Author</string>
     <string name="credits_source_code">Source code</string>

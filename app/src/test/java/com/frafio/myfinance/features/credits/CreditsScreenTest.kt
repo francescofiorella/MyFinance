@@ -44,10 +44,10 @@ class CreditsScreenTest {
     private fun scrollTo(tag: String) = composeTestRule.onNodeWithTag("credits_list").performScrollToNode(hasTestTag(tag))
 
     @Test
-    fun showsTheCreditsTitle() {
+    fun showsTheAboutTitle() {
         setScreen()
 
-        composeTestRule.onNodeWithText(string(R.string.credits)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.about)).assertIsDisplayed()
     }
 
     @Test
