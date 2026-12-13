@@ -52,6 +52,8 @@
     <string name="reset">Reimposta</string>
     <string name="password">Password</string>
     <string name="change_password">Cambia la tua password</string>
+    <string name="delete_account">Elimina il tuo account</string>
+    <string name="delete_account_confirmation">Eliminare definitivamente il tuo account e tutti i suoi dati? L\'operazione non può essere annullata.</string>
     <string name="current_password">Inserisci password attuale</string>
     <string name="reset_password">Reimposta password</string>
     <string name="or">oppure</string>

@@ -95,6 +95,16 @@ class ProfileScreenTest {
     }
 
     @Test
+    fun deleteAccount_asksForConfirmation() {
+        composeTestRule.onNodeWithTag("profile_edit_profile").performClick()
+        scrollTo("profile_delete_account")
+        composeTestRule.onNodeWithTag("profile_delete_account").performClick()
+
+        composeTestRule.onNodeWithText(string(R.string.delete_account_confirmation)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.delete_permanently)).assertIsDisplayed()
+    }
+
+    @Test
     fun changeCurrency_opensTheSheet_andSelects() {
         scrollTo("profile_change_currency")
         composeTestRule.onNodeWithTag("profile_change_currency").performClick()

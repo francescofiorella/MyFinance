@@ -52,6 +52,8 @@
     <string name="reset">Reset</string>
     <string name="password">Password</string>
     <string name="change_password">Change your password</string>
+    <string name="delete_account">Delete your account</string>
+    <string name="delete_account_confirmation">Permanently delete your account and all its data? This can\'t be undone.</string>
     <string name="current_password">Enter current password</string>
     <string name="reset_password">Reset password</string>
     <string name="or">or</string>

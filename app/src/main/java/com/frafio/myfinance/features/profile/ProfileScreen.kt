@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.frafio.myfinance.R
+import com.frafio.myfinance.core.components.ConfirmationSheetDialog
 import com.frafio.myfinance.core.data.model.User
 import com.frafio.myfinance.core.components.rememberProfilePicturePainter
 import com.frafio.myfinance.core.theme.MyFinanceTheme
@@ -95,6 +96,7 @@ fun ProfileScreen(
     var showEditFullNameSheet by remember { mutableStateOf(false) }
     var showSelectProPicSheet by remember { mutableStateOf(false) }
     var showCurrencySheet by remember { mutableStateOf(false) }
+    var showDeleteAccountSheet by remember { mutableStateOf(false) }
 
     EditFullNameSheet(
         show = showEditFullNameSheet,
@@ -120,6 +122,16 @@ fun ProfileScreen(
             viewModel.setProPicChoice(it)
             showSelectProPicSheet = false
         }
+    )
+
+    ConfirmationSheetDialog(
+        show = showDeleteAccountSheet,
+        onDismiss = { showDeleteAccountSheet = false },
+        headerText = R.string.delete_account_confirmation,
+        actionIcon = R.drawable.ic_delete_outline,
+        actionText = R.string.delete_permanently,
+        onActionClick = { showDeleteAccountSheet = false }, // Deletion not implemented yet
+        destructive = true
     )
 
     CurrencySheet(
@@ -154,6 +166,7 @@ fun ProfileScreen(
         onManageCategories = onManageCategories,
         onSelectCurrency = { showCurrencySheet = true },
         onChangePasswordClick = onChangePassword,
+        onDeleteAccount = { showDeleteAccountSheet = true },
         onCredits = onCredits,
         currencyCode = currencyCode
     )
@@ -176,6 +189,7 @@ internal fun ProfileContent(
     onManageCategories: () -> Unit,
     onSelectCurrency: () -> Unit,
     onChangePasswordClick: () -> Unit,
+    onDeleteAccount: () -> Unit,
     onCredits: () -> Unit,
     currencyCode: String
 ) {
@@ -204,6 +218,7 @@ internal fun ProfileContent(
             onManageCategories = onManageCategories,
             onSelectCurrency = onSelectCurrency,
             onChangePasswordClick = onChangePasswordClick,
+            onDeleteAccount = onDeleteAccount,
             onCredits = onCredits,
             currencyCode = currencyCode
         )
@@ -252,6 +267,7 @@ private fun ProfileCards(
     onManageCategories: () -> Unit,
     onSelectCurrency: () -> Unit,
     onChangePasswordClick: () -> Unit,
+    onDeleteAccount: () -> Unit,
     onCredits: () -> Unit,
     currencyCode: String
 ) {
@@ -280,7 +296,7 @@ private fun ProfileCards(
         colors = colors,
         shapes = ListItemDefaults.segmentedShapes(
             index = 0,
-            count = if (expanded) 4 else 3,
+            count = if (expanded) 5 else 3,
             defaultShapes = ListItemDefaults.shapes()
         ),
         leadingContent = {
@@ -351,7 +367,7 @@ private fun ProfileCards(
                 colors = colors,
                 shapes = ListItemDefaults.segmentedShapes(
                     index = 1,
-                    count = 4,
+                    count = 5,
                     defaultShapes = ListItemDefaults.shapes()
                 ),
                 leadingContent = {
@@ -403,7 +419,7 @@ private fun ProfileCards(
                 colors = colors,
                 shapes = ListItemDefaults.segmentedShapes(
                     index = 2,
-                    count = 4,
+                    count = 5,
                     defaultShapes = ListItemDefaults.shapes()
                 ),
                 leadingContent = {
@@ -455,7 +471,7 @@ private fun ProfileCards(
                 colors = colors,
                 shapes = ListItemDefaults.segmentedShapes(
                     index = 3,
-                    count = 4,
+                    count = 5,
                     defaultShapes = ListItemDefaults.shapes()
                 ),
                 leadingContent = {
@@ -498,6 +514,59 @@ private fun ProfileCards(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("profile_change_password")
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 2.dp),
+            )
+
+            SegmentedListItem(
+                verticalAlignment = Alignment.CenterVertically,
+                onClick = onDeleteAccount,
+                colors = colors,
+                shapes = ListItemDefaults.segmentedShapes(
+                    index = 4,
+                    count = 5,
+                    defaultShapes = ListItemDefaults.shapes()
+                ),
+                leadingContent = {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_person_remove_filled),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                },
+                content = {
+                    Text(
+                        text = stringResource(id = R.string.delete_account),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                trailingContent = {
+                    Box(
+                        modifier = Modifier
+                            .width(32.dp)
+                            .height(40.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_keyboard_arrow_right_filled),
+                            contentDescription = null,
+                        )
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("profile_delete_account")
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 16.dp),
             )
@@ -930,6 +999,7 @@ fun ProfilePreview() {
             onManageCategories = {},
             onSelectCurrency = {},
             onChangePasswordClick = {},
+            onDeleteAccount = {},
             onCredits = {},
             currencyCode = "EUR"
         )

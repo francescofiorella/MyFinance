@@ -25,7 +25,8 @@ import com.frafio.myfinance.core.theme.MyFinanceTheme
 fun ListSheetItem(
     item: MenuItem.Resource,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    destructive: Boolean = false
 ) {
     Surface(
         modifier = modifier
@@ -44,14 +45,14 @@ fun ListSheetItem(
             Icon(
                 painter = painterResource(id = item.iconRes),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(vertical = 16.dp)
             )
             Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = stringResource(id = item.textRes),
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
             )
         }
     }

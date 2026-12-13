@@ -151,6 +151,7 @@ internal fun ScreenshotProfile(user: User) {
         onManageCategories = {},
         onSelectCurrency = {},
         onChangePasswordClick = {},
+        onDeleteAccount = {},
         onCredits = {},
         currencyCode = "EUR",
     )

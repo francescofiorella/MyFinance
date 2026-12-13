@@ -339,7 +339,7 @@ class BaselineProfileGenerator {
         log("Profile.")
         if (!device.openTab("tab_profile", "profile_scroll")) return
 
-        // Change password is the last row of the edit section: open it while the section is expanded, then collapse it.
+        // Change password is inside the edit section: open it while the section is expanded, then collapse it. Delete account, below it, is never tapped.
         if (device.tap("profile_edit_profile")) {
             openAndClose("profile_scroll", "profile_change_password", "change_password_scroll")
             device.tap("profile_edit_profile")

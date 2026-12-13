@@ -29,7 +29,8 @@ fun ConfirmationSheetDialog(
     @StringRes actionText: Int,
     onActionClick: () -> Unit,
     show: Boolean,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    destructive: Boolean = false
 ) {
     AppBottomSheet(
         show = show,
@@ -54,7 +55,8 @@ fun ConfirmationSheetDialog(
                     textRes = actionText,
                     onClick = onActionClick
                 ),
-                onDismiss = onDismiss
+                onDismiss = onDismiss,
+                destructive = destructive
             )
         }
     }
