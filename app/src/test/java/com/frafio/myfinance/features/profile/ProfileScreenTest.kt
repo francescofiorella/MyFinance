@@ -26,6 +26,7 @@ import com.frafio.myfinance.testing.util.performClickAction
 import com.frafio.myfinance.testing.util.setThemedContent
 import com.frafio.myfinance.testing.util.string
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -101,6 +102,16 @@ class ProfileScreenTest {
         composeTestRule.onNodeWithText(Currency.getInstance("USD").displayName.capitalizeWords()).performClickAction()
 
         assertThat(expensesRepository.currencyCodeCalls).containsExactly("USD")
+    }
+
+    @Test
+    fun changeCurrency_showsTheSelectedCurrencyAsDescription() = runTest {
+        scrollTo("profile_change_currency")
+        composeTestRule.onNodeWithText(Currency.getInstance("EUR").displayName.capitalizeWords()).assertIsDisplayed()
+
+        userPreferencesRepository.updateCurrencyCode("USD")
+
+        composeTestRule.onNodeWithText(Currency.getInstance("USD").displayName.capitalizeWords()).assertIsDisplayed()
     }
 
     @Test

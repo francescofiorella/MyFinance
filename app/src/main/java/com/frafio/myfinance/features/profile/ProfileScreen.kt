@@ -51,11 +51,13 @@ import com.frafio.myfinance.R
 import com.frafio.myfinance.core.data.model.User
 import com.frafio.myfinance.core.components.rememberProfilePicturePainter
 import com.frafio.myfinance.core.theme.MyFinanceTheme
+import com.frafio.myfinance.core.utils.capitalizeWords
 import com.frafio.myfinance.core.utils.getCurrencyIcon
 import com.frafio.myfinance.features.profile.components.CurrencySheet
 import com.frafio.myfinance.features.profile.components.EditFullNameSheet
 import com.frafio.myfinance.features.profile.components.SelectProPicSheet
 import kotlinx.coroutines.flow.collectLatest
+import java.util.Currency
 
 @Composable
 fun ProfileScreen(
@@ -605,6 +607,10 @@ private fun ProfileCards(
         color = MaterialTheme.colorScheme.onSurface
     )
 
+    val currencyName = remember(currencyCode) {
+        runCatching { Currency.getInstance(currencyCode).displayName.capitalizeWords() }.getOrDefault(currencyCode)
+    }
+
     val myFinanceItemCount = (if (isDynamicColorAvailable) 1 else 0) + 5
 
     SegmentedListItem(
@@ -742,6 +748,15 @@ private fun ProfileCards(
                 text = stringResource(id = R.string.change_currency),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        supportingContent = {
+            Text(
+                text = currencyName,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
