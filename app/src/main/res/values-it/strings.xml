@@ -79,6 +79,7 @@
     <string name="avatar_position">Avatar %1$d di %2$d</string>
 
     <string name="use_dynamic_color">Colori dinamici</string>
+    <string name="use_dynamic_color_description">Usa i colori del dispositivo</string>
 
     <string name="sign_up_provider">Registrato con Google</string>
     <string name="sign_up_email">Registrato con email</string>

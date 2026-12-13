@@ -894,6 +894,15 @@ private fun ProfileCards(
                     overflow = TextOverflow.Ellipsis
                 )
             },
+            supportingContent = {
+                Text(
+                    text = stringResource(id = R.string.use_dynamic_color_description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
             trailingContent = {
                 Switch(
                     checked = isDynamicColorChecked,

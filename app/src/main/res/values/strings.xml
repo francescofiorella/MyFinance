@@ -79,6 +79,7 @@
     <string name="avatar_position">Avatar %1$d of %2$d</string>
 
     <string name="use_dynamic_color">Dynamic colors</string>
+    <string name="use_dynamic_color_description">Use your device\'s theme colors</string>
 
     <string name="sign_up_provider">Signed up with Google</string>
     <string name="sign_up_email">Signed up with email</string>
