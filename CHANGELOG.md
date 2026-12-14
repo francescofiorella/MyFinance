@@ -1,5 +1,20 @@
 # Changelog
 
+## 5.4.0
+
+### Features
+
+- Link the source code and issue tracker under the author
+- Show the app version at the bottom of the page
+- Show the selected currency under its row
+- Split the settings into Manage and Preferences, with an About row
+- Add a delete account entry under edit profile
+- Describe what the dynamic colors switch does
+
+### Bug fixes
+
+- Keep credits and profile rows on one line with centred icons
+
 ## 5.3.0
 
 ### Features
