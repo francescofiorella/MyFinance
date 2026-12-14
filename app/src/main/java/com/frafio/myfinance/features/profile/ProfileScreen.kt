@@ -60,6 +60,11 @@ import com.frafio.myfinance.features.profile.components.SelectProPicSheet
 import kotlinx.coroutines.flow.collectLatest
 import java.util.Currency
 
+// TODO: show it once account deletion is implemented: confirm the identity again (password or Google), delete
+//  purchases/{email} with its payments and incomes, then the Auth user and the local data; publish the deletion
+//  request page on GitHub Pages and bring back the confirmation test.
+private const val SHOW_DELETE_ACCOUNT = false
+
 @Composable
 fun ProfileScreen(
     modifier: Modifier = Modifier,
@@ -289,6 +294,7 @@ private fun ProfileCards(
     val googleLinked = user?.isGoogleLinked == true
     val emailLinked = user?.hasPassword == true
 
+    val editProfileCount = if (SHOW_DELETE_ACCOUNT) 5 else 4
     val expandState = stringResource(id = if (expanded) R.string.expanded else R.string.collapsed)
     SegmentedListItem(
         verticalAlignment = Alignment.CenterVertically,
@@ -296,7 +302,7 @@ private fun ProfileCards(
         colors = colors,
         shapes = ListItemDefaults.segmentedShapes(
             index = 0,
-            count = if (expanded) 5 else 3,
+            count = if (expanded) editProfileCount else 3,
             defaultShapes = ListItemDefaults.shapes()
         ),
         leadingContent = {
@@ -367,7 +373,7 @@ private fun ProfileCards(
                 colors = colors,
                 shapes = ListItemDefaults.segmentedShapes(
                     index = 1,
-                    count = 5,
+                    count = editProfileCount,
                     defaultShapes = ListItemDefaults.shapes()
                 ),
                 leadingContent = {
@@ -419,7 +425,7 @@ private fun ProfileCards(
                 colors = colors,
                 shapes = ListItemDefaults.segmentedShapes(
                     index = 2,
-                    count = 5,
+                    count = editProfileCount,
                     defaultShapes = ListItemDefaults.shapes()
                 ),
                 leadingContent = {
@@ -471,7 +477,7 @@ private fun ProfileCards(
                 colors = colors,
                 shapes = ListItemDefaults.segmentedShapes(
                     index = 3,
-                    count = 5,
+                    count = editProfileCount,
                     defaultShapes = ListItemDefaults.shapes()
                 ),
                 leadingContent = {
@@ -515,16 +521,16 @@ private fun ProfileCards(
                     .fillMaxWidth()
                     .testTag("profile_change_password")
                     .padding(horizontal = 16.dp)
-                    .padding(bottom = 2.dp),
+                    .padding(bottom = if (SHOW_DELETE_ACCOUNT) 2.dp else 16.dp),
             )
 
-            SegmentedListItem(
+            if (SHOW_DELETE_ACCOUNT) SegmentedListItem(
                 verticalAlignment = Alignment.CenterVertically,
                 onClick = onDeleteAccount,
                 colors = colors,
                 shapes = ListItemDefaults.segmentedShapes(
                     index = 4,
-                    count = 5,
+                    count = editProfileCount,
                     defaultShapes = ListItemDefaults.shapes()
                 ),
                 leadingContent = {

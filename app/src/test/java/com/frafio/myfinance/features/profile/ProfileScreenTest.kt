@@ -95,13 +95,11 @@ class ProfileScreenTest {
     }
 
     @Test
-    fun deleteAccount_asksForConfirmation() {
+    fun deleteAccount_isHiddenUntilImplemented() {
         composeTestRule.onNodeWithTag("profile_edit_profile").performClick()
-        scrollTo("profile_delete_account")
-        composeTestRule.onNodeWithTag("profile_delete_account").performClick()
+        scrollTo("profile_change_password")
 
-        composeTestRule.onNodeWithText(string(R.string.delete_account_confirmation)).assertIsDisplayed()
-        composeTestRule.onNodeWithText(string(R.string.delete_permanently)).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("profile_delete_account").assertDoesNotExist()
     }
 
     @Test
