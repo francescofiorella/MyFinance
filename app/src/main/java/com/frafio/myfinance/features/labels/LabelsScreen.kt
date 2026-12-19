@@ -61,7 +61,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -69,6 +71,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -76,6 +79,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.frafio.myfinance.R
@@ -84,13 +88,19 @@ import com.frafio.myfinance.core.components.ConfirmationSheetDialog
 import com.frafio.myfinance.core.components.EmptyStateTransition
 import com.frafio.myfinance.core.components.EmptyView
 import com.frafio.myfinance.core.components.SectionTitle
+import com.frafio.myfinance.core.components.animateScrollToEntry
 import com.frafio.myfinance.core.components.rememberImeTargetInsets
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
 import com.frafio.myfinance.core.navigation.MyFinanceAppState
 import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.core.utils.dateRangeToString
 import com.frafio.myfinance.core.utils.doubleToPrice
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
+import kotlin.time.Duration.Companion.milliseconds
+
+private const val KEYBOARD_CLOSE_TIMEOUT_MS = 500L
 
 /** With [startEditing] the screen opens in edit mode, and going back closes it instead of ending the edit mode. */
 @Composable
@@ -177,8 +187,12 @@ fun LabelsContent(
     BackHandler(enabled = renamingLabel != null, onBack = cancelRename)
     val focusRequester = remember { FocusRequester() }
     val listState = rememberLazyListState()
+    var addedLabel by remember { mutableStateOf<String?>(null) }
 
     val allLabels = remember(groups) { groups.orEmpty().flatMap { group -> group.summaries.map { it.label } } }
+
+    val labelKeys = remember { LabelKeys() }
+    val keys = remember(allLabels) { labelKeys.keysFor(allLabels) }
 
     // Leaving edit mode also discards a half-typed label.
     LaunchedEffect(isEditing) {
@@ -194,8 +208,26 @@ fun LabelsContent(
         }
     }
 
+    val imeInsets = rememberImeTargetInsets()
+    val imeBottom by rememberUpdatedState(imeInsets.getBottom(LocalDensity.current))
+
+    // The list keeps its position by key, so a label added above the visible rows would stay hidden.
+    LaunchedEffect(groups, addedLabel) {
+        val label = addedLabel ?: return@LaunchedEffect
+        // One null per section title.
+        val rows = groups.orEmpty().flatMap { group -> listOf(null) + group.summaries.map { it.label } }
+        val index = rows.indexOf(label)
+        if (index > 0) {
+            // The closing keyboard still shortens the list.
+            withTimeoutOrNull(KEYBOARD_CLOSE_TIMEOUT_MS.milliseconds) { snapshotFlow { imeBottom }.first { it == 0 } }
+            listState.animateScrollToEntry(index, headerIndex = rows.subList(0, index).lastIndexOf(null))
+            addedLabel = null
+        }
+    }
+
     val fadeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     val scaleSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
+    val slideSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntOffset>()
 
     val newLabel = newLabelState.text.trim().toString()
     val isLabelValid = groups != null && newLabel.isNotEmpty() && allLabels.none { it.equals(newLabel, ignoreCase = true) }
@@ -205,7 +237,7 @@ fun LabelsContent(
         snackbarHost = snackbarHost,
         containerColor = MaterialTheme.colorScheme.surface,
         // Edge-to-edge disables adjustResize: the list must make room for the keyboard itself.
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets.union(rememberImeTargetInsets())
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets.union(imeInsets)
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -249,6 +281,7 @@ fun LabelsContent(
                     state = newLabelState,
                     isValid = isLabelValid,
                     onConfirm = {
+                        addedLabel = newLabel
                         onAddLabel(newLabel)
                         newLabelState.clearText()
                         focusManager.clearFocus()
@@ -277,15 +310,17 @@ fun LabelsContent(
                         groups.orEmpty().forEach { group ->
                             item(key = "group_${group.year}") {
                                 SectionTitle(
-                                    text = group.year?.toString() ?: stringResource(id = R.string.no_expenses)
+                                    text = group.year?.toString() ?: stringResource(id = R.string.no_expenses),
+                                    modifier = Modifier.animateItem(fadeSpec, slideSpec, fadeSpec)
                                 )
                             }
                             itemsIndexed(
                                 items = group.summaries,
-                                key = { _, summary -> "label_${summary.label}" }
+                                key = { _, summary -> "label_${keys[summary.label]}" }
                             ) { index, summary ->
                                 val label = summary.label
                                 LabelItem(
+                                    modifier = Modifier.animateItem(fadeSpec, slideSpec, fadeSpec),
                                     summary = summary,
                                     allLabels = allLabels,
                                     isEditing = isEditing,
@@ -299,6 +334,7 @@ fun LabelsContent(
                                     onDeleteClick = { onDeleteLabel(label) },
                                     onConfirmEdit = {
                                         val newName = editLabelState.text.trim().toString()
+                                        labelKeys.onRename(label, newName)
                                         onEditLabel(label, newName)
                                         renamingLabel = null
                                     },
@@ -310,7 +346,7 @@ fun LabelsContent(
                             }
                         }
 
-                        item(key = "bottom_space") { Spacer(modifier = Modifier.height(16.dp)) }
+                        item(key = "bottom_space") { Spacer(modifier = Modifier.animateItem(fadeSpec, slideSpec, fadeSpec).height(16.dp)) }
                     }
                 }
             }

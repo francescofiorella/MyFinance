@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.utils.dateRangeToString
@@ -272,6 +273,72 @@ class LabelsContentTest {
 
         assertThat(events).containsExactly("add:Gift")
         composeTestRule.onNodeWithText(string(R.string.create_label)).assertIsDisplayed()
+    }
+
+    @Test
+    fun addLabel_fromTheBottomOfTheList_scrollsToIt() {
+        assertAddedLabelIsDisplayed(unusedGroup((1..20).map { "Label $it" }) + usedGroup())
+    }
+
+    @Test
+    fun addLabel_theFirstUnused_isDisplayed() {
+        assertAddedLabelIsDisplayed(listOf(usedGroup()), scrollToBottom = false)
+    }
+
+    @Test
+    fun addLabel_thatDoesNotFitBelowTheTitle_endsOnTop() {
+        setGrowingLabels(unusedGroup((10..40).map { "Beach $it" }) + usedGroup())
+
+        addGift()
+
+        assertThat(topOf("Gift")).isLessThan(topOfTheList() + 32.dp)
+    }
+
+    private fun topOf(text: String) = composeTestRule.onNodeWithText(text).getUnclippedBoundsInRoot().top
+    private fun topOfTheList() = composeTestRule.onNodeWithTag("labels_list").getUnclippedBoundsInRoot().top
+
+    private fun addGift() {
+        newLabelField().performTextInput("Gift")
+        confirm().performClick()
+        composeTestRule.waitForIdle()
+    }
+
+    private fun usedGroup(): LabelGroup {
+        val day = LocalDate.of(2025, 5, 10)
+        return LabelGroup(2025, (1..20).map { LabelSummary("Used $it", 10.0, 1, day, day) })
+    }
+
+    /** The screen in edit mode, with a list that receives the added labels. */
+    private fun setGrowingLabels(initial: List<LabelGroup>) {
+        var groups by mutableStateOf(initial)
+        composeTestRule.setThemedContent {
+            LabelsContent(
+                groups = groups,
+                isEditing = true,
+                onStartEditing = {},
+                onBackClick = {},
+                onLabelClick = {},
+                onAddLabel = { added ->
+                    val (unused, used) = groups.partition { it.year == null }
+                    groups = unusedGroup((unused.flatMap { group -> group.summaries.map { it.label } } + added).sorted()) + used
+                },
+                onDeleteLabel = {},
+                onEditLabel = { _, _ -> },
+                snackbarHost = {},
+            )
+        }
+    }
+
+    private fun assertAddedLabelIsDisplayed(initial: List<LabelGroup>, scrollToBottom: Boolean = true) {
+        setGrowingLabels(initial)
+        if (scrollToBottom) {
+            composeTestRule.onNodeWithTag("labels_list").performScrollToNode(hasText("Used 20"))
+        }
+
+        addGift()
+
+        composeTestRule.onNodeWithText("Gift").assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.no_expenses)).assertIsDisplayed()
     }
 
     @Test
