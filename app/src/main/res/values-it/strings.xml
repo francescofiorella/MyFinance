@@ -120,7 +120,9 @@
     <string name="miscellaneous">Varie</string>
 
     <string name="manage_labels">Gestisci etichette</string>
+    <string name="manage_labels_description">Crea, rinomina o elimina</string>
     <string name="manage_categories">Gestisci categorie</string>
+    <string name="manage_categories_description">Scopri quale categoria usare</string>
     <string name="categories">Categorie</string>
     <string name="housing_description">Gestisci le tue spese abitative, inclusi affitto o mutuo, tasse sulla proprietà, assicurazione sulla casa, utenze come acqua ed elettricità e manutenzione domestica.</string>
     <string name="groceries_description">Tieni traccia degli elementi essenziali quotidiani, inclusa la spesa alimentare e i prodotti per l\'igiene personale.</string>

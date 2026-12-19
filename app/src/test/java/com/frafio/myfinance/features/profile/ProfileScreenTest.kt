@@ -1,13 +1,16 @@
 package com.frafio.myfinance.features.profile
 
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performTextClearance
@@ -124,11 +127,15 @@ class ProfileScreenTest {
 
     @Test
     fun dynamicColourSwitch_reportsTheChange() {
-        scrollTo("profile_change_currency")
-
-        composeTestRule.onNode(isToggleable()).performClick()
+        composeTestRule.onNode(isToggleable()).performScrollTo().performClick()
 
         assertThat(expensesRepository.dynamicColorCalls).containsExactly(false)
+    }
+
+    @Test
+    fun manageEntries_describeWhatTheyOffer() {
+        composeTestRule.onNodeWithTag("profile_manage_categories").assert(hasText(string(R.string.manage_categories_description)))
+        composeTestRule.onNodeWithTag("profile_manage_labels").assert(hasText(string(R.string.manage_labels_description)))
     }
 
     @Test

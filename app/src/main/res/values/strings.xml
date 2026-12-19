@@ -117,7 +117,9 @@
     <string name="miscellaneous">Miscellaneous</string>
 
     <string name="manage_labels">Manage labels</string>
+    <string name="manage_labels_description">Create, rename or delete</string>
     <string name="manage_categories">Manage categories</string>
+    <string name="manage_categories_description">Learn which category to use</string>
     <string name="categories">Categories</string>
     <string name="housing_description">Manage your living expenses including rent or mortgage, property taxes, home insurance, utilities like water and electricity, and home maintenance.</string>
     <string name="groceries_description">Keep track of daily essentials, including food shopping and personal hygiene products.</string>

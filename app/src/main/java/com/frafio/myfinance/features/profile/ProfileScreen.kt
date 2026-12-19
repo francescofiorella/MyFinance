@@ -722,6 +722,15 @@ private fun ProfileCards(
                 overflow = TextOverflow.Ellipsis
             )
         },
+        supportingContent = {
+            Text(
+                text = stringResource(id = R.string.manage_categories_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
         trailingContent = {
             Box(
                 modifier = Modifier
@@ -771,6 +780,15 @@ private fun ProfileCards(
                 text = stringResource(id = R.string.labels),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        supportingContent = {
+            Text(
+                text = stringResource(id = R.string.manage_labels_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
