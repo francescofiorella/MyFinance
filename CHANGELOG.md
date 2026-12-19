@@ -8,7 +8,6 @@
 - Show the app version at the bottom of the page
 - Show the selected currency under its row
 - Split the settings into Manage and Preferences, with an About row
-- Add a delete account entry under edit profile
 - Describe what the dynamic colors switch does
 
 ### Bug fixes
