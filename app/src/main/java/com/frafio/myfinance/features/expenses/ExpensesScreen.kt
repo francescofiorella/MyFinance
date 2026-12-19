@@ -62,6 +62,7 @@ import com.frafio.myfinance.core.components.AppDateRangePickerDialog
 import com.frafio.myfinance.core.components.ConfirmationSheetDialog
 import com.frafio.myfinance.core.components.EditTransactionSheet
 import com.frafio.myfinance.core.components.EmptyListItem
+import com.frafio.myfinance.core.components.EmptyStateTransition
 import com.frafio.myfinance.core.components.EmptyView
 import com.frafio.myfinance.core.components.SearchBar
 import com.frafio.myfinance.core.components.TotalItem
@@ -309,8 +310,8 @@ fun ExpensesContent(
     getDateLabel: (LocalDate, LocalDate) -> String,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxSize()) {
-        when (isExpensesEmpty) {
+    EmptyStateTransition(isEmpty = isExpensesEmpty, modifier = modifier.fillMaxSize()) { isEmpty ->
+        when (isEmpty) {
             true -> {
                 EmptyView(
                     modifier = Modifier.fillMaxSize(),

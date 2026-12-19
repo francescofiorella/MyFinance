@@ -17,6 +17,7 @@ import com.frafio.myfinance.core.data.model.Expense
 import kotlinx.coroutines.flow.collectLatest
 import java.time.LocalDate
 import androidx.compose.ui.tooling.preview.Preview
+import com.frafio.myfinance.core.components.EmptyStateTransition
 import com.frafio.myfinance.core.components.EmptyView
 import com.frafio.myfinance.core.data.model.MonthlyTotal
 import com.frafio.myfinance.core.theme.MyFinanceTheme
@@ -43,8 +44,8 @@ fun DashboardScreen(
         }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
-        when (isListEmpty) {
+    EmptyStateTransition(isEmpty = isListEmpty, modifier = modifier.fillMaxSize()) { isEmpty ->
+        when (isEmpty) {
             true -> EmptyView(
                 modifier = Modifier.fillMaxSize(),
                 image = R.drawable.image_investment_data_cuate,

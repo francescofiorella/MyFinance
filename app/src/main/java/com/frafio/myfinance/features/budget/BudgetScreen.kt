@@ -225,6 +225,7 @@ fun BudgetContent(
             LoadingIndicator()
         }
     } else {
+        val fadeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
         LazyColumn(
             state = listState,
             modifier = modifier
@@ -245,9 +246,11 @@ fun BudgetContent(
             }
 
             if (isIncomesEmpty) {
-                item {
+                item(key = "empty_view") {
                     EmptyView(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .animateItem(fadeInSpec = fadeSpec, placementSpec = null, fadeOutSpec = fadeSpec)
+                            .fillMaxWidth(),
                         image = R.drawable.image_savings_cuate,
                         message = R.string.warning_budget,
                         contentAlignment = Alignment.TopCenter

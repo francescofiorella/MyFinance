@@ -111,6 +111,21 @@ class BudgetScreenTest {
     }
 
     @Test
+    fun theFirstIncome_replacesTheEmptyView_andDeletingItBringsItBack() {
+        loadingRepository.stopFirstSync()
+        incomesLocalRepository.sendIncomes(emptyList())
+        setScreen()
+
+        incomesLocalRepository.sendIncomes(salary)
+        composeTestRule.onNodeWithText("Salary").assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.warning_budget)).assertDoesNotExist()
+
+        incomesLocalRepository.sendIncomes(emptyList())
+        composeTestRule.onNodeWithText("Salary").assertDoesNotExist()
+        composeTestRule.onNodeWithText(string(R.string.warning_budget)).assertIsDisplayed()
+    }
+
+    @Test
     fun editBudget_opensTheSheet_andSavesTheNewValue() {
         populated()
 
