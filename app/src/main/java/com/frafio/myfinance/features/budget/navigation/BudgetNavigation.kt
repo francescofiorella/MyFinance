@@ -8,6 +8,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.frafio.myfinance.R
+import com.frafio.myfinance.core.components.ScrollRequest
 import com.frafio.myfinance.core.data.model.Income
 import com.frafio.myfinance.features.budget.BudgetScreen
 import com.frafio.myfinance.features.budget.BudgetUiEvent
@@ -19,7 +20,7 @@ import kotlinx.coroutines.launch
 
 fun EntryProviderScope<NavKey>.budgetEntry(
     appState: MyFinanceAppState,
-    parentScrollEvents: Flow<Pair<String, Boolean>?>,
+    parentScrollEvents: Flow<Pair<ScrollRequest, Boolean>?>,
     resetParentScrollEvents: () -> Unit,
     onEditIncome: (Income, Int) -> Unit,
     onDuplicateIncome: (Income) -> Unit
@@ -36,7 +37,7 @@ fun EntryProviderScope<NavKey>.budgetEntry(
         LaunchedEffect(appState.reselectEvent) {
             appState.reselectEvent.collect { key ->
                 if (key == HomeTabKey.Budget) {
-                    viewModel.scrollToId(null)
+                    viewModel.scrollTo(null)
                 }
             }
         }
@@ -44,9 +45,9 @@ fun EntryProviderScope<NavKey>.budgetEntry(
         LaunchedEffect(parentScrollEvents) {
             parentScrollEvents.collect { event ->
                 if (event != null) {
-                    val (id, isExpense) = event
+                    val (request, isExpense) = event
                     if (!isExpense) {
-                        viewModel.scrollToId(id)
+                        viewModel.scrollTo(request)
                         resetParentScrollEvents()
                     }
                 }

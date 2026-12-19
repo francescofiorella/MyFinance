@@ -7,6 +7,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.frafio.myfinance.R
+import com.frafio.myfinance.core.components.ScrollRequest
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.features.expenses.ExpensesScreen
 import com.frafio.myfinance.features.expenses.ExpensesUiEvent
@@ -18,7 +19,7 @@ import java.time.LocalDate
 
 fun EntryProviderScope<NavKey>.expensesEntry(
     appState: MyFinanceAppState,
-    parentScrollEvents: Flow<Pair<String, Boolean>?>,
+    parentScrollEvents: Flow<Pair<ScrollRequest, Boolean>?>,
     resetParentScrollEvents: () -> Unit,
     onEditExpense: (Expense, Int) -> Unit,
     onDuplicateExpense: (Expense) -> Unit,
@@ -38,7 +39,7 @@ fun EntryProviderScope<NavKey>.expensesEntry(
                 if (key == HomeTabKey.Expenses) {
                     val today = LocalDate.now()
                     val todayId = "total_${today.dayOfMonth}_${today.monthValue}_${today.year}"
-                    viewModel.scrollToId(todayId)
+                    viewModel.scrollTo(ScrollRequest(todayId))
                 }
             }
         }
@@ -46,9 +47,9 @@ fun EntryProviderScope<NavKey>.expensesEntry(
         LaunchedEffect(parentScrollEvents) {
             parentScrollEvents.collect { event ->
                 if (event != null) {
-                    val (id, isExpense) = event
+                    val (request, isExpense) = event
                     if (isExpense) {
-                        viewModel.scrollToId(id)
+                        viewModel.scrollTo(request)
                         resetParentScrollEvents()
                     }
                 }

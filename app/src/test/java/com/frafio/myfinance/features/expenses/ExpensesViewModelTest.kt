@@ -2,6 +2,7 @@ package com.frafio.myfinance.features.expenses
 
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.snapshots.Snapshot
+import com.frafio.myfinance.core.components.ScrollRequest
 import com.frafio.myfinance.core.data.enums.db.FinanceCode
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
 import com.frafio.myfinance.core.data.model.Expense
@@ -404,13 +405,13 @@ class ExpensesViewModelTest {
     }
 
     @Test
-    fun scrollToId_replaysToLateSubscribers() = runTest {
-        viewModel.scrollToId("total_1_1_2024")
+    fun scrollTo_waitsForALateSubscriber() = runTest {
+        viewModel.scrollTo(ScrollRequest("total_1_1_2024"))
 
-        val ids = mutableListOf<String?>()
-        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.scrollToId.toList(ids) }
+        val requests = mutableListOf<ScrollRequest?>()
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.scrollRequests.toList(requests) }
 
-        assertThat(ids).containsExactly("total_1_1_2024")
+        assertThat(requests).containsExactly(ScrollRequest("total_1_1_2024"))
     }
 
     // endregion

@@ -6,6 +6,7 @@ import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.frafio.myfinance.core.components.ScrollRequest
 import com.frafio.myfinance.core.data.enums.db.FinanceCode
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
 import com.frafio.myfinance.core.data.manager.BaseSyncManager.Companion.DEFAULT_LIMIT_EXPENSES
@@ -79,8 +80,8 @@ class ExpensesViewModel @Inject constructor(
     private val _limit = MutableStateFlow(DEFAULT_LIMIT_EXPENSES)
 
     // Kept until the list is shown, then consumed: coming back to the screen must not scroll again.
-    private val _scrollToId = Channel<String?>(Channel.CONFLATED)
-    val scrollToId: Flow<String?> = _scrollToId.receiveAsFlow()
+    private val _scrollRequests = Channel<ScrollRequest?>(Channel.CONFLATED)
+    val scrollRequests: Flow<ScrollRequest?> = _scrollRequests.receiveAsFlow()
 
     private val _editingExpense = MutableStateFlow<Expense?>(null)
     val editingExpense = _editingExpense.asStateFlow()
@@ -249,8 +250,9 @@ class ExpensesViewModel @Inject constructor(
         _limit.value += DEFAULT_LIMIT_EXPENSES
     }
 
-    fun scrollToId(id: String?) {
-        _scrollToId.trySend(id)
+    /** Null asks for the top of the list. */
+    fun scrollTo(request: ScrollRequest?) {
+        _scrollRequests.trySend(request)
     }
 
     fun setEditingExpense(expense: Expense?) {

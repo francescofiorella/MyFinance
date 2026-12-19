@@ -14,7 +14,7 @@ import com.frafio.myfinance.core.navigation.RootKey
 fun EntryProviderScope<NavKey>.addEntry(
     appState: MyFinanceAppState,
     onBackClick: () -> Unit,
-    onSaveSuccess: (Boolean, Int, Int, Int) -> Unit
+    onSaveSuccess: (AddUiEvent.Success) -> Unit
 ) {
     entry<RootKey.AddEditTransaction> { key ->
         val viewModel: AddViewModel = hiltViewModel(
@@ -29,7 +29,7 @@ fun EntryProviderScope<NavKey>.addEntry(
                 when (event) {
                     is AddUiEvent.Success -> {
                         appState.showSnackBar(resources.getString(event.result.messageRes))
-                        onSaveSuccess(event.isExpense, event.day, event.month, event.year)
+                        onSaveSuccess(event)
                     }
                     is AddUiEvent.Error -> {
                         viewModel.updateAddingState(true)

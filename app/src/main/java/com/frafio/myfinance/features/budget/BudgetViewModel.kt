@@ -3,6 +3,7 @@ package com.frafio.myfinance.features.budget
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.frafio.myfinance.core.components.ScrollRequest
 import com.frafio.myfinance.core.data.enums.db.FinanceCode
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
 import com.frafio.myfinance.core.data.manager.BaseSyncManager.Companion.DEFAULT_LIMIT_INCOMES
@@ -59,8 +60,8 @@ class BudgetViewModel @Inject constructor(
     private val _limit = MutableStateFlow(DEFAULT_LIMIT_INCOMES)
 
     // Kept until the list is shown, then consumed: coming back to the screen must not scroll again.
-    private val _scrollToId = Channel<String?>(Channel.CONFLATED)
-    val scrollToId: Flow<String?> = _scrollToId.receiveAsFlow()
+    private val _scrollRequests = Channel<ScrollRequest?>(Channel.CONFLATED)
+    val scrollRequests: Flow<ScrollRequest?> = _scrollRequests.receiveAsFlow()
 
     private val _uiEvents = MutableSharedFlow<BudgetUiEvent>()
     val uiEvents: SharedFlow<BudgetUiEvent> = _uiEvents.asSharedFlow()
@@ -135,8 +136,9 @@ class BudgetViewModel @Inject constructor(
         _limit.value += DEFAULT_LIMIT_INCOMES
     }
 
-    fun scrollToId(id: String?) {
-        _scrollToId.trySend(id)
+    /** Null asks for the top of the list. */
+    fun scrollTo(request: ScrollRequest?) {
+        _scrollRequests.trySend(request)
     }
 
     fun deleteMonthlyBudget() {

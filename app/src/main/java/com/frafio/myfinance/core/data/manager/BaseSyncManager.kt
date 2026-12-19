@@ -70,7 +70,7 @@ abstract class BaseSyncManager<T : Transaction>(
             }
             
             baseDao.upsert(itemWithTime)
-            FinanceResult(addSuccessCode)
+            FinanceResult(addSuccessCode, itemId = remoteId)
         } catch (e: Exception) {
             Log.e("BaseSyncManager", "Error adding item to $collectionName: ${e.localizedMessage}")
             FinanceResult(addFailureCode)
@@ -85,7 +85,7 @@ abstract class BaseSyncManager<T : Transaction>(
             remote.set(email, collectionName, itemWithTime.id, itemWithTime)
             
             baseDao.upsert(itemWithTime)
-            FinanceResult(editSuccessCode)
+            FinanceResult(editSuccessCode, itemId = itemWithTime.id)
         } catch (e: Exception) {
             Log.e("BaseSyncManager", "Error editing item in $collectionName: ${e.localizedMessage}")
             FinanceResult(editFailureCode)

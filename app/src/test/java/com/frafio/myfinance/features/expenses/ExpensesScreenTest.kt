@@ -7,6 +7,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
@@ -25,6 +26,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.SCROLL_TARGET_TIMEOUT_MS
+import com.frafio.myfinance.core.components.ScrollRequest
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums.CATEGORIES
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.ExpenseCategories
@@ -198,7 +200,7 @@ class ExpensesScreenTest {
         composeTestRule.onNodeWithText("Row 1").assertIsDisplayed()
 
         val added = testExpense(name = "Added", price = 5.0, date = today.minusDays(100), id = "added")
-        viewModel.scrollToId("total_${added.getTotalId()}")
+        viewModel.scrollTo(ScrollRequest("total_${added.getTotalId()}"))
         composeTestRule.waitForIdle()
         expensesLocalRepository.sendExpenses(rows + added)
         composeTestRule.waitForIdle()
@@ -211,7 +213,7 @@ class ExpensesScreenTest {
         manyExpenses()
         composeTestRule.onNodeWithTag("expenses_list").performScrollToNode(hasText("Row 30"))
 
-        viewModel.scrollToId("total_1_1_1990")
+        viewModel.scrollTo(ScrollRequest("total_1_1_1990"))
         composeTestRule.mainClock.advanceTimeBy(SCROLL_TARGET_TIMEOUT_MS + 100)
         composeTestRule.waitForIdle()
 
@@ -219,9 +221,27 @@ class ExpensesScreenTest {
     }
 
     @Test
+    fun scrollToAnExpense_movedToALongDay_waitsForIt_andPutsItOnTop() {
+        val rows = (1..40).map { testExpense(name = "Row $it", price = 100.0 - it, date = today, id = "row$it") }
+        val old = testExpense(name = "Moved", price = 70.5, date = today.minusDays(1), id = "moved")
+        loadingRepository.stopFirstSync()
+        expensesLocalRepository.sendExpenses(rows + old)
+        setScreen()
+
+        val moved = old.copy(year = today.year, month = today.monthValue, day = today.dayOfMonth)
+        viewModel.scrollTo(ScrollRequest("total_${moved.getTotalId()}", moved.id))
+        composeTestRule.waitForIdle()
+        expensesLocalRepository.sendExpenses(rows.take(29) + moved + rows.drop(29))
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Moved").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Row 29").assertIsNotDisplayed()
+    }
+
+    @Test
     fun comingBack_afterAScroll_keepsThePosition() {
         val rows = manyExpenses()
-        viewModel.scrollToId("total_${rows[9].getTotalId()}")
+        viewModel.scrollTo(ScrollRequest("total_${rows[9].getTotalId()}"))
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Row 10").assertIsDisplayed()
         composeTestRule.onNodeWithTag("expenses_list").performScrollToNode(hasText("Row 30"))

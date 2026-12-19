@@ -217,7 +217,7 @@ class AccessibilityTest {
             BudgetContent(
                 incomes = emptyList(), isIncomesEmpty = true, monthlyBudget = 1000.0, annualBudget = 12000.0,
                 onEditBudgetClick = {}, onDeleteBudget = {}, itemMetadata = emptyMap(), onItemLongClick = { _, _ -> },
-                onLoadMore = {}, scrollToIdFlow = flowOf(null),
+                onLoadMore = {}, scrollRequests = flowOf(null),
             )
         }
 

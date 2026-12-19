@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.SCROLL_TARGET_TIMEOUT_MS
+import com.frafio.myfinance.core.components.ScrollRequest
 import com.frafio.myfinance.core.data.model.Income
 import com.frafio.myfinance.core.data.repository.LoadingRepository
 import com.frafio.myfinance.core.utils.activeCurrencyCode
@@ -163,7 +165,7 @@ class BudgetScreenTest {
         composeTestRule.onNodeWithText("Row 1").assertIsDisplayed()
 
         val added = testIncome(name = "Added", price = 5.0, date = LocalDate.now().minusYears(100), id = "added")
-        viewModel.scrollToId("total_${added.year}")
+        viewModel.scrollTo(ScrollRequest("total_${added.year}"))
         composeTestRule.waitForIdle()
         incomesLocalRepository.sendIncomes(rows + added)
         composeTestRule.waitForIdle()
@@ -176,7 +178,7 @@ class BudgetScreenTest {
         manyIncomes()
         composeTestRule.onNodeWithTag("budget_list").performScrollToNode(hasText("Row 30"))
 
-        viewModel.scrollToId("total_1900")
+        viewModel.scrollTo(ScrollRequest("total_1900"))
         composeTestRule.mainClock.advanceTimeBy(SCROLL_TARGET_TIMEOUT_MS + 100)
         composeTestRule.waitForIdle()
 
@@ -184,9 +186,24 @@ class BudgetScreenTest {
     }
 
     @Test
+    fun scrollToAnIncome_inALongYear_putsItOnTop() {
+        val date = LocalDate.now()
+        val rows = (1..40).map { testIncome(name = "Row $it", price = 100.0 - it, date = date, id = "row$it") }
+        loadingRepository.stopFirstSync()
+        incomesLocalRepository.sendIncomes(rows)
+        setScreen()
+
+        viewModel.scrollTo(ScrollRequest("total_${date.year}", "row30"))
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Row 30").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Row 29").assertIsNotDisplayed()
+    }
+
+    @Test
     fun comingBack_afterAScroll_keepsThePosition() {
         val rows = manyIncomes()
-        viewModel.scrollToId("total_${rows[9].year}")
+        viewModel.scrollTo(ScrollRequest("total_${rows[9].year}"))
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Row 10").assertIsDisplayed()
         composeTestRule.onNodeWithTag("budget_list").performScrollToNode(hasText("Row 30"))

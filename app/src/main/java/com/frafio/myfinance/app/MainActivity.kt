@@ -187,8 +187,8 @@ class MainActivity : ComponentActivity() {
                         addEntry(
                             appState = appState,
                             onBackClick = { rootBackStack.removeAt(rootBackStack.size - 1) },
-                            onSaveSuccess = { isExpense, day, month, year ->
-                                viewModel.onTransactionCommitted(isExpense, day, month, year)
+                            onSaveSuccess = { saved ->
+                                viewModel.onTransactionCommitted(saved.isExpense, saved.day, saved.month, saved.year, saved.result.itemId)
                                 rootBackStack.removeAt(rootBackStack.size - 1)
                             }
                         )

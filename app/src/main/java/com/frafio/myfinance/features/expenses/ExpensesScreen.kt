@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
@@ -60,12 +61,15 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.frafio.myfinance.R
+import com.frafio.myfinance.core.components.AddButtonSpace
 import com.frafio.myfinance.core.components.AppDateRangePickerDialog
 import com.frafio.myfinance.core.components.ConfirmationSheetDialog
 import com.frafio.myfinance.core.components.EditTransactionSheet
 import com.frafio.myfinance.core.components.EmptyListItem
 import com.frafio.myfinance.core.components.EmptyStateTransition
 import com.frafio.myfinance.core.components.EmptyView
+import com.frafio.myfinance.core.components.ScrollRequest
+import com.frafio.myfinance.core.components.animateScrollToEntry
 import com.frafio.myfinance.core.components.awaitScrollTarget
 import com.frafio.myfinance.core.components.rememberListGeneration
 import com.frafio.myfinance.core.components.SearchBar
@@ -264,7 +268,7 @@ fun ExpensesScreen(
         selectedCategories = selectedCategories,
         selectedLabels = selectedLabels,
         dateRange = dateRange,
-        scrollToIdFlow = viewModel.scrollToId,
+        scrollRequests = viewModel.scrollRequests,
         itemMetadata = itemMetadata,
         onSearchExpandedChange = { isSearchExpanded = it },
         onCategoryFilterChanged = viewModel::onCategoryFilterChanged,
@@ -298,7 +302,7 @@ fun ExpensesContent(
     selectedCategories: List<Int>,
     selectedLabels: List<String>,
     dateRange: Pair<LocalDate, LocalDate>?,
-    scrollToIdFlow: Flow<String?>,
+    scrollRequests: Flow<ScrollRequest?>,
     itemMetadata: Map<Int, Pair<Int, Int>>,
     onSearchExpandedChange: (Boolean) -> Unit,
     onCategoryFilterChanged: (Int) -> Unit,
@@ -514,7 +518,7 @@ fun ExpensesContent(
                         onItemLongClick = onItemLongClick,
                         onCategoryClick = onCategoryClick,
                         onLoadMore = onLoadMore,
-                        scrollToIdFlow = scrollToIdFlow,
+                        scrollRequests = scrollRequests,
                         itemMetadata = itemMetadata
                     )
                 }
@@ -538,12 +542,11 @@ fun ExpensesList(
     onItemLongClick: (Expense, Int) -> Unit,
     onCategoryClick: (Expense, Int) -> Unit,
     onLoadMore: () -> Unit,
-    scrollToIdFlow: Flow<String?>,
+    scrollRequests: Flow<ScrollRequest?>,
     itemMetadata: Map<Int, Pair<Int, Int>>,
 ) {
     val listState = rememberLazyListState()
     val currentExpenses by rememberUpdatedState(newValue = expenses)
-    var isFirstScroll by remember { mutableStateOf(value = true) }
 
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
@@ -557,23 +560,18 @@ fun ExpensesList(
             }
     }
 
-    LaunchedEffect(scrollToIdFlow) {
-        scrollToIdFlow.collect { id ->
-            if (id != null) {
-                val targetIndex = awaitScrollTarget(id) { currentExpenses } ?: 0
-                if (isFirstScroll) {
-                    listState.scrollToItem(targetIndex)
-                    isFirstScroll = false
-                } else {
-                    listState.animateScrollToItem(targetIndex)
-                }
+    val addButtonSpace = with(LocalDensity.current) { AddButtonSpace.roundToPx() }
+    LaunchedEffect(scrollRequests) {
+        scrollRequests.collect { request ->
+            val target = request?.let { awaitScrollTarget(it) { currentExpenses } }
+            if (target == null) {
+                listState.animateScrollToEntry(0)
             } else {
-                if (isFirstScroll) {
-                    listState.scrollToItem(0)
-                    isFirstScroll = false
-                } else {
-                    listState.animateScrollToItem(0)
-                }
+                listState.animateScrollToEntry(
+                    index = target.index,
+                    headerIndex = target.headerIndex,
+                    coveredBottom = addButtonSpace
+                )
             }
         }
     }
@@ -623,7 +621,7 @@ fun ExpensesList(
                 }
             }
             item {
-                Spacer(modifier = Modifier.height(112.dp)) // Floating Action Button space
+                Spacer(modifier = Modifier.height(AddButtonSpace))
             }
         }
     }
@@ -642,7 +640,7 @@ fun ExpensesPreview() {
             selectedCategories = emptyList(),
             selectedLabels = emptyList(),
             dateRange = null,
-            scrollToIdFlow = flowOf(null),
+            scrollRequests = flowOf(null),
             onSearchExpandedChange = {},
             onCategoryFilterChanged = {},
             onLabelFilterChanged = { _, _ -> },

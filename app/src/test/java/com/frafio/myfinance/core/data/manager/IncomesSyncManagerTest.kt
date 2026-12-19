@@ -58,6 +58,7 @@ class IncomesSyncManagerTest : DatabaseTest() {
         val result = subject.add(testIncome(name = "Salary", id = "local"))
 
         assertThat(result.code).isEqualTo(FinanceCode.INCOME_ADD_SUCCESS.code)
+        assertThat(result.itemId).isEqualTo("remote-1")
         val (remoteCollection, sent) = remote.added.single()
         assertThat(remoteCollection).isEqualTo(collection)
         assertThat(sent.isDeleted).isFalse()

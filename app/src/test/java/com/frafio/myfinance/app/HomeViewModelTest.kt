@@ -3,6 +3,7 @@ package com.frafio.myfinance.app
 import android.graphics.Bitmap
 import androidx.lifecycle.ViewModelStore
 import androidx.navigation3.runtime.NavKey
+import com.frafio.myfinance.core.components.ScrollRequest
 import com.frafio.myfinance.core.data.enums.auth.AuthCode
 import com.frafio.myfinance.core.data.model.AuthResult
 import com.frafio.myfinance.core.data.repository.LoadingRepository
@@ -224,36 +225,36 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun onTransactionCommitted_expense_navigatesToExpensesAndScrollsToTheDayTotal() = runTest {
+    fun onTransactionCommitted_expense_navigatesToExpensesAndScrollsToItInItsDay() = runTest {
         val navEvents = collectNavEvents()
         val scrolls = collectScrollEvents()
 
-        viewModel.onTransactionCommitted(isExpense = true, day = 5, month = 3, year = 2024)
+        viewModel.onTransactionCommitted(isExpense = true, day = 5, month = 3, year = 2024, id = "saved")
 
         assertThat(navEvents).containsExactly(HomeTabKey.Expenses)
-        assertThat(scrolls).containsExactly("total_5_3_2024" to true)
+        assertThat(scrolls).containsExactly(ScrollRequest("total_5_3_2024", "saved") to true)
     }
 
     @Test
-    fun onTransactionCommitted_income_navigatesToBudgetAndScrollsToTheYear() = runTest {
+    fun onTransactionCommitted_income_navigatesToBudgetAndScrollsToItInItsYear() = runTest {
         val navEvents = collectNavEvents()
         val scrolls = collectScrollEvents()
 
-        viewModel.onTransactionCommitted(isExpense = false, day = 5, month = 3, year = 2024)
+        viewModel.onTransactionCommitted(isExpense = false, day = 5, month = 3, year = 2024, id = "saved")
 
         assertThat(navEvents).containsExactly(HomeTabKey.Budget)
-        assertThat(scrolls).containsExactly("total_2024" to false)
+        assertThat(scrolls).containsExactly(ScrollRequest("total_2024", "saved") to false)
     }
 
     @Test
     fun scrollEvents_replayToLateSubscribersAndCanBeReset() = runTest {
-        viewModel.onTransactionCommitted(isExpense = true, day = 1, month = 1, year = 2024)
+        viewModel.onTransactionCommitted(isExpense = true, day = 1, month = 1, year = 2024, id = "saved")
 
         val scrolls = collectScrollEvents()
-        assertThat(scrolls).containsExactly("total_1_1_2024" to true)
+        assertThat(scrolls).containsExactly(ScrollRequest("total_1_1_2024", "saved") to true)
 
         viewModel.resetScrollEvent()
-        assertThat(scrolls).containsExactly("total_1_1_2024" to true, null).inOrder()
+        assertThat(scrolls).containsExactly(ScrollRequest("total_1_1_2024", "saved") to true, null).inOrder()
     }
 
     // endregion
@@ -361,8 +362,8 @@ class HomeViewModelTest {
         return events
     }
 
-    private fun TestScope.collectScrollEvents(): List<Pair<String, Boolean>?> {
-        val events = mutableListOf<Pair<String, Boolean>?>()
+    private fun TestScope.collectScrollEvents(): List<Pair<ScrollRequest, Boolean>?> {
+        val events = mutableListOf<Pair<ScrollRequest, Boolean>?>()
         backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.scrollEvents.toList(events) }
         return events
     }

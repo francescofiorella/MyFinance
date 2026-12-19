@@ -102,7 +102,7 @@ internal fun ScreenshotExpenses(
         selectedCategories = selectedCategories,
         selectedLabels = selectedLabels,
         dateRange = dateRange,
-        scrollToIdFlow = flowOf(null),
+        scrollRequests = flowOf(null),
         itemMetadata = screenshotExpensesMetadata,
         onSearchExpandedChange = {},
         onCategoryFilterChanged = {},
@@ -130,7 +130,7 @@ internal fun ScreenshotBudget(incomes: List<Income>, isEmpty: Boolean?, monthlyB
         itemMetadata = screenshotIncomesMetadata,
         onItemLongClick = { _, _ -> },
         onLoadMore = {},
-        scrollToIdFlow = flowOf(null),
+        scrollRequests = flowOf(null),
     )
 }
 
