@@ -1,5 +1,20 @@
 # Changelog
 
+## 5.5.0
+
+### Features
+
+- Fade between the content and the empty view
+- Animate adding and deleting expenses and incomes
+- Scroll smoothly to the saved transaction
+- Merge the labels and manage labels screens, with the unused labels first
+- Animate adding and deleting a label, and scroll to the new one
+- Describe the categories and labels entries
+
+### Bug fixes
+
+- Keep the position of expenses and incomes when coming back
+
 ## 5.4.0
 
 ### Features
