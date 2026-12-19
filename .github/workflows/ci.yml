@@ -542,6 +542,8 @@ jobs:
             exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RELEASE_KEYSTORE_FILE"
+          # Empty for a release, "-dry.N" for a dry run.
+          export RELEASE_VERSION_SUFFIX="${TAG#"v$VERSION"}"
           ./gradlew :app:assembleRelease
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner"
           "$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk

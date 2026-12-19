@@ -41,13 +41,15 @@ To preview the version and the notes, start a dry run (below): the `release-note
 
 **Version rules:** the version follows [SemVer](https://semver.org) and comes from the [Conventional Commits](https://www.conventionalcommits.org) since the last release tag `vX.Y.Z`, as configured in [cliff.toml](../cliff.toml): a breaking change (`feat!:`, `fix!:`, … or a `BREAKING CHANGE:` footer) bumps MAJOR, otherwise any `feat` bumps MINOR, otherwise PATCH (5.2.8 → 6.0.0, 5.3.0 or 5.2.9). Merge commits and the release commits themselves don't count. MINOR and PATCH stay below 1000. The version code is MAJOR × 1,000,000 + MINOR × 1,000 + PATCH (5.2.0 → 5002000).
 
+**Test builds** have their own version name, so Crashlytics and the version shown in the app tell them apart from the release. Every build that isn't signed with the release key, such as the debug ones, adds what `git describe` says about the code: `5.4.0-dev.14-bd506ea6` is 14 commits after 5.4.0, at commit `bd506ea6`, and `-dirty` at the end means uncommitted changes. Without the history or the tags, as in CI's shallow clones, it's only `5.4.0-dev`. The version code stays that of the last release.
+
 ## Trying it without publishing
 
 ```
 gh workflow run ci.yml --ref develop -f dry_run=true
 ```
 
-A dry run is the checks plus the whole release of the chosen branch, except that it doesn't touch `main` and Telegram: with 5.2.0 as the computed version, the commit goes to the branch `release-dry/5.2.0`, the tag is `v5.2.0-dry.<run number>` and the release is a pre-release. Dry-run tags never count as the last release. Delete it afterwards:
+A dry run is the checks plus the whole release of the chosen branch, except that it doesn't touch `main` and Telegram: with 5.2.0 as the computed version, the commit goes to the branch `release-dry/5.2.0`, the tag is `v5.2.0-dry.<run number>`, the app calls itself `5.2.0-dry.<run number>` and the release is a pre-release. Dry-run tags never count as the last release. Delete it afterwards:
 
 ```
 gh release delete v5.2.0-dry.<run number> --cleanup-tag --yes

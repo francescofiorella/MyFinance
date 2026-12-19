@@ -30,6 +30,25 @@ val appVersionCode: Int = run {
     major * 1_000_000 + minor * 1_000 + patch
 }
 
+// Only builds signed with the release key are called just X.Y.Z. The others add the commits since the last release
+// and the current commit (X.Y.Z-dev.14-bd506ea6), to tell them apart in Crashlytics. Dry-run releases set their suffix.
+androidComponents.onVariants { variant ->
+    val releaseVersion = appVersionName
+    val versionName = if (providers.environmentVariable("RELEASE_KEYSTORE_FILE").isPresent) {
+        providers.environmentVariable("RELEASE_VERSION_SUFFIX").orElse("").map { releaseVersion + it }
+    } else {
+        providers.exec {
+            commandLine("git", "describe", "--tags", "--long", "--dirty", "--match", "v[0-9]*", "--exclude", "*-dry*")
+            isIgnoreExitValue = true
+        }.standardOutput.asText.map { description ->
+            // Without the history, as in a shallow clone, there is nothing to count.
+            val build = Regex("""-(\d+)-g(\w+(-dirty)?)$""").find(description.trim())
+            releaseVersion + if (build != null) "-dev.${build.groupValues[1]}-${build.groupValues[2]}" else "-dev"
+        }
+    }
+    variant.outputs.forEach { it.versionName.set(versionName) }
+}
+
 android {
     namespace = "com.frafio.myfinance"
     compileSdk = 37
