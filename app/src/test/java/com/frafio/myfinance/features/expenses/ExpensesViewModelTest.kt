@@ -384,6 +384,26 @@ class ExpensesViewModelTest {
     }
 
     @Test
+    fun expenses_changedWhileTheScreenIsAway_arriveOnceItIsBack() = runTest {
+        val pizza = testExpense(name = "Pizza", date = LocalDate.now(), id = "pizza")
+        val bus = testExpense(name = "Bus", date = LocalDate.now(), id = "bus")
+        fun shown() = viewModel.expenses.value.filter { it.isRealExpense() }.map { it.name }
+        fun openScreen() = backgroundScope.launch(UnconfinedTestDispatcher()) {
+            launch { viewModel.expenses.collect() }
+            launch { viewModel.itemMetadata.collect() }
+        }
+        val screen = openScreen()
+        expensesLocalRepository.sendExpenses(pizza)
+
+        screen.cancel()
+        expensesLocalRepository.sendExpenses(pizza, bus)
+        assertThat(shown()).containsExactly("Pizza")
+
+        openScreen()
+        assertThat(shown()).containsExactly("Pizza", "Bus")
+    }
+
+    @Test
     fun scrollToId_replaysToLateSubscribers() = runTest {
         viewModel.scrollToId("total_1_1_2024")
 

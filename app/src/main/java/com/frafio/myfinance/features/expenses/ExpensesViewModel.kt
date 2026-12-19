@@ -146,7 +146,8 @@ class ExpensesViewModel @Inject constructor(
             }
         }.flowOn(defaultDispatcher)
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+        // Stops with the screen, so that a row saved in the add screen arrives, and animates, after coming back.
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())
 
     val totalFilteredExpenses: StateFlow<Double> = allFilteredExpenses
         .map { (_, list) -> list.sumOf { it.price } }
@@ -184,7 +185,8 @@ class ExpensesViewModel @Inject constructor(
             result
         }
         .flowOn(defaultDispatcher)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+        // A longer timeout would keep [expenses] running too.
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyMap())
 
     init {
         viewModelScope.launch {

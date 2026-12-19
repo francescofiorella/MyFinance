@@ -99,6 +99,26 @@ class BudgetViewModelTest {
     }
 
     @Test
+    fun incomes_changedWhileTheScreenIsAway_arriveOnceItIsBack() = runTest {
+        val salary = testIncome(name = "Salary", date = LocalDate.of(thisYear, 1, 1), id = "salary")
+        val bonus = testIncome(name = "Bonus", date = LocalDate.of(thisYear, 1, 1), id = "bonus")
+        fun shown() = viewModel.incomes.value.filter { it.category != totalCategory }.map { it.name }
+        fun openScreen() = backgroundScope.launch(UnconfinedTestDispatcher()) {
+            launch { viewModel.incomes.collect() }
+            launch { viewModel.itemMetadata.collect() }
+        }
+        val screen = openScreen()
+        incomesLocalRepository.sendIncomes(salary)
+
+        screen.cancel()
+        incomesLocalRepository.sendIncomes(salary, bonus)
+        assertThat(shown()).containsExactly("Salary")
+
+        openScreen()
+        assertThat(shown()).containsExactly("Salary", "Bonus")
+    }
+
+    @Test
     fun incomes_areLimitedToOneHundredUntilLoadMore() = runTest {
         backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.incomes.collect() }
         val many = (1..150).map { testIncome(name = "I$it", price = 1.0, date = LocalDate.of(thisYear, 1, 1)) }

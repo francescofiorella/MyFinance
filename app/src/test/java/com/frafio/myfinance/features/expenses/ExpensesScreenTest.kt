@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -13,9 +14,13 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.frafio.myfinance.R
+import com.frafio.myfinance.core.components.SCROLL_TARGET_TIMEOUT_MS
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums.CATEGORIES
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.ExpenseCategories
@@ -131,6 +136,38 @@ class ExpensesScreenTest {
     }
 
     @Test
+    fun deletingTheOnlyExpenseOfADay_removesTheDay_andRestoringItBringsItBack() {
+        populated()
+        val busTotal = "€ 1.50"
+        composeTestRule.onAllNodesWithText(busTotal).assertCountEquals(2)
+
+        expensesLocalRepository.sendExpenses(pizza)
+        composeTestRule.onNodeWithText("Bus").assertDoesNotExist()
+        composeTestRule.onAllNodesWithText(busTotal).assertCountEquals(0)
+        composeTestRule.onNodeWithText("Pizza").assertIsDisplayed()
+
+        expensesLocalRepository.sendExpenses(pizza, bus)
+        composeTestRule.onNodeWithText("Bus").assertIsDisplayed()
+        composeTestRule.onAllNodesWithText(busTotal).assertCountEquals(2)
+    }
+
+    @Test
+    fun clearingASearch_thatReplacedTheList_bringsEveryRowBack() {
+        loadingRepository.stopFirstSync()
+        val others = (1..4).map { testExpense(name = "Other $it", price = it.toDouble(), date = today, id = "other$it") }
+        expensesLocalRepository.sendExpenses(listOf(pizza, bus) + others)
+        setScreen()
+
+        composeTestRule.onNodeWithTag("search_field").performTextInput("Piz")
+        composeTestRule.waitForIdle()
+        composeTestRule.onAllNodesWithTag("expense_item").assertCountEquals(1)
+        composeTestRule.onNodeWithTag("search_field").performTextClearance()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onAllNodesWithTag("expense_item").assertCountEquals(6)
+    }
+
+    @Test
     fun search_filtersTheList() {
         populated()
 
@@ -141,6 +178,40 @@ class ExpensesScreenTest {
         assertThat(expensesLocalRepository.filterCalls.last().name).isEqualTo("Piz")
         composeTestRule.onNodeWithText("Pizza").assertIsDisplayed()
         composeTestRule.onNodeWithText("Bus").assertDoesNotExist()
+    }
+
+    @Test
+    fun scrollToADay_thatArrivesAfterTheRequest_endsOnIt() {
+        val rows = manyExpenses()
+        composeTestRule.onNodeWithText("Row 1").assertIsDisplayed()
+
+        val added = testExpense(name = "Added", price = 5.0, date = today.minusDays(100), id = "added")
+        viewModel.scrollToId("total_${added.getTotalId()}")
+        composeTestRule.waitForIdle()
+        expensesLocalRepository.sendExpenses(rows + added)
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Added").assertIsDisplayed()
+    }
+
+    @Test
+    fun scrollToADay_thatNeverArrives_endsAtTheTop() {
+        manyExpenses()
+        composeTestRule.onNodeWithTag("expenses_list").performScrollToNode(hasText("Row 30"))
+
+        viewModel.scrollToId("total_1_1_1990")
+        composeTestRule.mainClock.advanceTimeBy(SCROLL_TARGET_TIMEOUT_MS + 100)
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Row 1").assertIsDisplayed()
+    }
+
+    private fun manyExpenses(): List<Expense> {
+        val rows = (1..40).map { testExpense(name = "Row $it", price = 1.0, date = today.minusDays(it.toLong()), id = "row$it") }
+        loadingRepository.stopFirstSync()
+        expensesLocalRepository.sendExpenses(rows)
+        setScreen()
+        return rows
     }
 
     @Test

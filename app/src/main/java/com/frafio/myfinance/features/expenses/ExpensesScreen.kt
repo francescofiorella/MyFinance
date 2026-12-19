@@ -42,6 +42,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -55,6 +56,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.frafio.myfinance.R
@@ -64,6 +66,8 @@ import com.frafio.myfinance.core.components.EditTransactionSheet
 import com.frafio.myfinance.core.components.EmptyListItem
 import com.frafio.myfinance.core.components.EmptyStateTransition
 import com.frafio.myfinance.core.components.EmptyView
+import com.frafio.myfinance.core.components.awaitScrollTarget
+import com.frafio.myfinance.core.components.rememberListGeneration
 import com.frafio.myfinance.core.components.SearchBar
 import com.frafio.myfinance.core.components.TotalItem
 import com.frafio.myfinance.core.components.TransactionListItem
@@ -80,7 +84,6 @@ import com.frafio.myfinance.features.expenses.components.LabelsSheet
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import java.time.LocalDate
 
@@ -557,18 +560,13 @@ fun ExpensesList(
     LaunchedEffect(scrollToIdFlow) {
         scrollToIdFlow.collect { id ->
             if (id != null) {
-                snapshotFlow { currentExpenses }
-                    .first { list -> list.any { it.id.startsWith(id) } || list.isNotEmpty() }
-                    .let { list ->
-                        val index = list.indexOfFirst { it.id.startsWith(id) }
-                        val targetIndex = if (index != -1) index else 0
-                        if (isFirstScroll) {
-                            listState.scrollToItem(targetIndex)
-                            isFirstScroll = false
-                        } else {
-                            listState.animateScrollToItem(targetIndex)
-                        }
-                    }
+                val targetIndex = awaitScrollTarget(id) { currentExpenses } ?: 0
+                if (isFirstScroll) {
+                    listState.scrollToItem(targetIndex)
+                    isFirstScroll = false
+                } else {
+                    listState.animateScrollToItem(targetIndex)
+                }
             } else {
                 if (isFirstScroll) {
                     listState.scrollToItem(0)
@@ -580,48 +578,53 @@ fun ExpensesList(
         }
     }
 
-    LazyColumn(
-        state = listState,
-        modifier = Modifier
-            .testTag("expenses_list")
-            .fillMaxSize(),
-    ) {
-        itemsIndexed(
-            items = expenses,
-            key = { _, expense -> expense.id },
-            contentType = { _, expense ->
+    val fadeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    val slideSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntOffset>()
+    key(rememberListGeneration(expenses)) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .testTag("expenses_list")
+                .fillMaxSize(),
+        ) {
+            itemsIndexed(
+                items = expenses,
+                key = { _, expense -> expense.id },
+                contentType = { _, expense ->
+                    when (expense.category) {
+                        FirestoreEnums.CATEGORIES.TOTAL.value -> "total"
+                        FirestoreEnums.CATEGORIES.JOLLY.value -> "jolly"
+                        else -> "expense"
+                    }
+                }
+            ) { index, expense ->
+                val itemModifier = Modifier.animateItem(fadeSpec, slideSpec, fadeSpec)
                 when (expense.category) {
-                    FirestoreEnums.CATEGORIES.TOTAL.value -> "total"
-                    FirestoreEnums.CATEGORIES.JOLLY.value -> "jolly"
-                    else -> "expense"
-                }
-            }
-        ) { index, expense ->
-            when (expense.category) {
-                FirestoreEnums.CATEGORIES.TOTAL.value -> {
-                    TotalItem(transaction = expense)
-                }
+                    FirestoreEnums.CATEGORIES.TOTAL.value -> {
+                        TotalItem(modifier = itemModifier, transaction = expense)
+                    }
 
-                FirestoreEnums.CATEGORIES.JOLLY.value -> {
-                    EmptyListItem(messageRes = R.string.no_expenses)
-                }
+                    FirestoreEnums.CATEGORIES.JOLLY.value -> {
+                        EmptyListItem(modifier = itemModifier, messageRes = R.string.no_expenses)
+                    }
 
-                else -> {
-                    val metadata = itemMetadata[index] ?: Pair(0, 1)
-                    TransactionListItem(
-                        modifier = Modifier.testTag("expense_item"),
-                        transaction = expense,
-                        indexInGroup = metadata.first,
-                        countInGroup = metadata.second,
-                        onLongClick = { onItemLongClick(expense, index) },
-                    ) {
-                        onCategoryClick(expense, index)
+                    else -> {
+                        val metadata = itemMetadata[index] ?: Pair(0, 1)
+                        TransactionListItem(
+                            modifier = itemModifier.testTag("expense_item"),
+                            transaction = expense,
+                            indexInGroup = metadata.first,
+                            countInGroup = metadata.second,
+                            onLongClick = { onItemLongClick(expense, index) },
+                        ) {
+                            onCategoryClick(expense, index)
+                        }
                     }
                 }
             }
-        }
-        item {
-            Spacer(modifier = Modifier.height(112.dp)) // Floating Action Button space
+            item {
+                Spacer(modifier = Modifier.height(112.dp)) // Floating Action Button space
+            }
         }
     }
 }

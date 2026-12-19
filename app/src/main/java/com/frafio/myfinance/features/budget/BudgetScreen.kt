@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -39,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.frafio.myfinance.R
@@ -46,6 +48,8 @@ import com.frafio.myfinance.core.components.ConfirmationSheetDialog
 import com.frafio.myfinance.core.components.EditTransactionSheet
 import com.frafio.myfinance.core.components.EmptyListItem
 import com.frafio.myfinance.core.components.EmptyView
+import com.frafio.myfinance.core.components.awaitScrollTarget
+import com.frafio.myfinance.core.components.rememberListGeneration
 import com.frafio.myfinance.core.components.TotalItem
 import com.frafio.myfinance.core.components.TransactionListItem
 import com.frafio.myfinance.core.components.preview.PreviewTransactions
@@ -58,7 +62,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
 
 @Composable
 fun BudgetScreen(
@@ -194,18 +197,13 @@ fun BudgetContent(
     LaunchedEffect(scrollToIdFlow) {
         scrollToIdFlow.collect { id ->
             if (id != null) {
-                snapshotFlow { currentIncomes }
-                    .first { list -> list.any { it.id.startsWith(id) } || list.isNotEmpty() }
-                    .let { list ->
-                        val index = list.indexOfFirst { it.id.startsWith(id) }
-                        val finalIndex = if (index != -1) index + headerCount else 0
-                        if (isFirstScroll) {
-                            listState.scrollToItem(finalIndex)
-                            isFirstScroll = false
-                        } else {
-                            listState.animateScrollToItem(finalIndex)
-                        }
-                    }
+                val targetIndex = awaitScrollTarget(id) { currentIncomes }?.plus(headerCount) ?: 0
+                if (isFirstScroll) {
+                    listState.scrollToItem(targetIndex)
+                    isFirstScroll = false
+                } else {
+                    listState.animateScrollToItem(targetIndex)
+                }
             } else {
                 if (isFirstScroll) {
                     listState.scrollToItem(0)
@@ -226,58 +224,62 @@ fun BudgetContent(
         }
     } else {
         val fadeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-        LazyColumn(
-            state = listState,
-            modifier = modifier
-                .testTag("budget_list")
-                .fillMaxSize()
-        ) {
-            item {
-                BudgetOverview(
-                    monthlyBudget = monthlyBudget,
-                    annualBudget = annualBudget,
-                    onEditBudgetClick = onEditBudgetClick,
-                    onDeleteBudget = onDeleteBudget
-                )
-            }
-
-            item {
-                SectionHeader(title = stringResource(R.string.incomes))
-            }
-
-            if (isIncomesEmpty) {
-                item(key = "empty_view") {
-                    EmptyView(
-                        modifier = Modifier
-                            .animateItem(fadeInSpec = fadeSpec, placementSpec = null, fadeOutSpec = fadeSpec)
-                            .fillMaxWidth(),
-                        image = R.drawable.image_savings_cuate,
-                        message = R.string.warning_budget,
-                        contentAlignment = Alignment.TopCenter
-                    )
-                }
-            } else {
-                itemsIndexed(
-                    items = incomes,
-                    key = { _, income -> income.id },
-                    contentType = { _, income ->
-                        when (income.category) {
-                            FirestoreEnums.CATEGORIES.TOTAL.value -> "total"
-                            FirestoreEnums.CATEGORIES.JOLLY.value -> "jolly"
-                            else -> "income"
-                        }
-                    }
-                ) { index, income ->
-                    val metadata = itemMetadata[index] ?: Pair(0, 1)
-                    IncomeItem(
-                        income = income,
-                        indexInGroup = metadata.first,
-                        countInGroup = metadata.second,
-                        onLongClick = { onItemLongClick(income, index) }
-                    )
-                }
+        val slideSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntOffset>()
+        key(rememberListGeneration(incomes)) {
+            LazyColumn(
+                state = listState,
+                modifier = modifier
+                    .testTag("budget_list")
+                    .fillMaxSize()
+            ) {
                 item {
-                    Spacer(modifier = Modifier.height(112.dp)) // Floating Action Button space
+                    BudgetOverview(
+                        monthlyBudget = monthlyBudget,
+                        annualBudget = annualBudget,
+                        onEditBudgetClick = onEditBudgetClick,
+                        onDeleteBudget = onDeleteBudget
+                    )
+                }
+
+                item {
+                    SectionHeader(title = stringResource(R.string.incomes))
+                }
+
+                if (isIncomesEmpty) {
+                    item(key = "empty_view") {
+                        EmptyView(
+                            modifier = Modifier
+                                .animateItem(fadeInSpec = fadeSpec, placementSpec = null, fadeOutSpec = fadeSpec)
+                                .fillMaxWidth(),
+                            image = R.drawable.image_savings_cuate,
+                            message = R.string.warning_budget,
+                            contentAlignment = Alignment.TopCenter
+                        )
+                    }
+                } else {
+                    itemsIndexed(
+                        items = incomes,
+                        key = { _, income -> income.id },
+                        contentType = { _, income ->
+                            when (income.category) {
+                                FirestoreEnums.CATEGORIES.TOTAL.value -> "total"
+                                FirestoreEnums.CATEGORIES.JOLLY.value -> "jolly"
+                                else -> "income"
+                            }
+                        }
+                    ) { index, income ->
+                        val metadata = itemMetadata[index] ?: Pair(0, 1)
+                        IncomeItem(
+                            modifier = Modifier.animateItem(fadeSpec, slideSpec, fadeSpec),
+                            income = income,
+                            indexInGroup = metadata.first,
+                            countInGroup = metadata.second,
+                            onLongClick = { onItemLongClick(income, index) }
+                        )
+                    }
+                    item {
+                        Spacer(modifier = Modifier.height(112.dp)) // Floating Action Button space
+                    }
                 }
             }
         }
@@ -401,18 +403,20 @@ private fun IncomeItem(
     indexInGroup: Int,
     countInGroup: Int,
     onLongClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     when (income.category) {
         FirestoreEnums.CATEGORIES.TOTAL.value -> {
-            TotalItem(transaction = income)
+            TotalItem(modifier = modifier, transaction = income)
         }
 
         FirestoreEnums.CATEGORIES.JOLLY.value -> {
-            EmptyListItem(messageRes = R.string.no_incomes)
+            EmptyListItem(modifier = modifier, messageRes = R.string.no_incomes)
         }
 
         else -> {
             TransactionListItem(
+                modifier = modifier,
                 transaction = income,
                 indexInGroup = indexInGroup,
                 countInGroup = countInGroup,

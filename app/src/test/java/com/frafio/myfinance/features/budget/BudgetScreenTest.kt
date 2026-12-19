@@ -3,6 +3,7 @@ package com.frafio.myfinance.features.budget
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -10,10 +11,13 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import com.frafio.myfinance.R
+import com.frafio.myfinance.core.components.SCROLL_TARGET_TIMEOUT_MS
+import com.frafio.myfinance.core.data.model.Income
 import com.frafio.myfinance.core.data.repository.LoadingRepository
 import com.frafio.myfinance.core.utils.activeCurrencyCode
 import com.frafio.myfinance.testing.data.testIncome
@@ -123,6 +127,56 @@ class BudgetScreenTest {
         incomesLocalRepository.sendIncomes(emptyList())
         composeTestRule.onNodeWithText("Salary").assertDoesNotExist()
         composeTestRule.onNodeWithText(string(R.string.warning_budget)).assertIsDisplayed()
+    }
+
+    @Test
+    fun deletingAnIncome_keepsTheOthers_andRestoringItBringsItBack() {
+        val bonus = testIncome(name = "Bonus", price = 300.0, date = LocalDate.now().withDayOfMonth(1), id = "bonus")
+        loadingRepository.stopFirstSync()
+        incomesLocalRepository.sendIncomes(salary, bonus)
+        setScreen()
+
+        incomesLocalRepository.sendIncomes(salary)
+        composeTestRule.onNodeWithText("Bonus").assertDoesNotExist()
+        composeTestRule.onNodeWithText("Salary").assertIsDisplayed()
+
+        incomesLocalRepository.sendIncomes(salary, bonus)
+        composeTestRule.onNodeWithText("Bonus").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Salary").assertIsDisplayed()
+    }
+
+    @Test
+    fun scrollToAYear_thatArrivesAfterTheRequest_endsOnIt() {
+        val rows = manyIncomes()
+        composeTestRule.onNodeWithText("Row 1").assertIsDisplayed()
+
+        val added = testIncome(name = "Added", price = 5.0, date = LocalDate.now().minusYears(100), id = "added")
+        viewModel.scrollToId("total_${added.year}")
+        composeTestRule.waitForIdle()
+        incomesLocalRepository.sendIncomes(rows + added)
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Added").assertIsDisplayed()
+    }
+
+    @Test
+    fun scrollToAYear_thatNeverArrives_endsAtTheTop() {
+        manyIncomes()
+        composeTestRule.onNodeWithTag("budget_list").performScrollToNode(hasText("Row 30"))
+
+        viewModel.scrollToId("total_1900")
+        composeTestRule.mainClock.advanceTimeBy(SCROLL_TARGET_TIMEOUT_MS + 100)
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("€ 100.00").assertIsDisplayed()
+    }
+
+    private fun manyIncomes(): List<Income> {
+        val rows = (1..40).map { testIncome(name = "Row $it", price = 1.0, date = LocalDate.now().minusYears(it.toLong()), id = "row$it") }
+        loadingRepository.stopFirstSync()
+        incomesLocalRepository.sendIncomes(rows)
+        setScreen()
+        return rows
     }
 
     @Test

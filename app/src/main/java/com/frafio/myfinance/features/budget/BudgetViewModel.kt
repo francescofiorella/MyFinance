@@ -78,7 +78,8 @@ class BudgetViewModel @Inject constructor(
         }
         .flowOn(defaultDispatcher)
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+        // Stops with the screen, so that a row saved in the add screen arrives, and animates, after coming back.
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())
 
     val isIncomesEmpty: StateFlow<Boolean?> = combine(
         incomesLocalRepository.getCount(),
@@ -123,7 +124,8 @@ class BudgetViewModel @Inject constructor(
             result
         }
         .flowOn(defaultDispatcher)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+        // A longer timeout would keep [incomes] running too.
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyMap())
 
     fun loadMore() {
         _limit.value += DEFAULT_LIMIT_INCOMES
