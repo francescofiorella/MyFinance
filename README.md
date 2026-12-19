@@ -105,10 +105,6 @@ MyFinance has grown through several versions:
 Today it is built with Jetpack Compose and Material 3 Expressive, adds labels and layouts for
 larger screens, and is covered by an automated test suite.
 
-## Credits
-
-[Illustrations by Storyset](https://storyset.com/)
-
 ## License
 
 Copyright (C) 2023 Francesco Fiorella
