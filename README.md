@@ -104,3 +104,18 @@ MyFinance has grown through several versions:
 
 Today it is built with Jetpack Compose and Material 3 Expressive, adds labels and layouts for
 larger screens, and is covered by an automated test suite.
+
+## Credits
+
+[Illustrations by Storyset](https://storyset.com/)
+
+## License
+
+Copyright (C) 2023 Francesco Fiorella
+
+The source code of MyFinance is released under the [GNU General Public License v3.0](LICENSE). It comes without any warranty.
+
+The license does not cover:
+- **The illustrations** (`app/src/main/res/drawable/image_*.xml`), which belong to Storyset and are subject to the [Storyset terms of use](https://storyset.com/terms).
+- **The Google Sans Flex font** (`app/src/main/res/font/google_sans_flex.ttf`), which is released under the [SIL Open Font License 1.1](https://openfontlicense.org).
+- **The MyFinance name and icon**, which may not be used for other apps or modified versions.
