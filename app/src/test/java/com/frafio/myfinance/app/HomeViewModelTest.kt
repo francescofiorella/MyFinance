@@ -219,9 +219,9 @@ class HomeViewModelTest {
     fun navigateTo_deliversTheKey() = runTest {
         val navEvents = collectNavEvents()
 
-        viewModel.navigateTo(RootKey.ManageLabels)
+        viewModel.navigateTo(RootKey.Labels(editing = true))
 
-        assertThat(navEvents).containsExactly(RootKey.ManageLabels)
+        assertThat(navEvents).containsExactly(RootKey.Labels(editing = true))
     }
 
     @Test

@@ -20,7 +20,7 @@ data class LabelGroup(
 
 /**
  * The [labels] grouped by the year of their last expense, newest first, each group most recent first;
- * the labels without expenses come last. An expense counts toward each of its labels, and labels not in
+ * the labels without expenses come before them all. An expense counts toward each of its labels, and labels not in
  * [labels] are ignored.
  */
 fun buildLabelGroups(labels: List<String>, expenses: List<Expense>): List<LabelGroup> {
@@ -33,7 +33,7 @@ fun buildLabelGroups(labels: List<String>, expenses: List<Expense>): List<LabelG
             val dates = labelled.map { it.getLocalDate() }
             LabelSummary(label, labelled.sumOf { it.price }, labelled.size, dates.minOrNull(), dates.maxOrNull())
         }
-        .sortedWith(compareBy<LabelSummary, LocalDate?>(nullsLast(reverseOrder())) { it.last }.thenBy { it.label })
+        .sortedWith(compareBy<LabelSummary, LocalDate?>(nullsFirst(reverseOrder())) { it.last }.thenBy { it.label })
         .groupBy { it.last?.year }
         .map { (year, summaries) -> LabelGroup(year, summaries) }.toList()
 }

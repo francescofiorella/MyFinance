@@ -141,8 +141,8 @@ class NavigationTest {
     }
 
     @Test
-    fun profile_manageLabels_opensLabels_andBackReturns() {
-        assertProfileSubScreen(entry = "profile_manage_labels", content = "manage_labels_list")
+    fun profile_manageLabels_opensLabelsInEditMode_andBackReturns() {
+        assertProfileSubScreen(entry = "profile_manage_labels", content = "label_edit")
     }
 
     @Test
@@ -176,16 +176,21 @@ class NavigationTest {
     }
 
     @Test
-    fun labels_manage_opensManageLabels_andBackReturnsToLabels() {
+    fun labels_manage_startsEditing_andBackStopsIt_thenReturns() {
         composeTestRule.onNodeWithTag("tab_expenses").performClick()
         composeTestRule.onNodeWithTag("expenses_labels").performClick()
         composeTestRule.onNodeWithTag("labels_manage").performClick()
-        composeTestRule.onNodeWithTag("manage_labels_list").assertExists()
+        composeTestRule.onNodeWithTag("label_edit").assertExists()
 
         Espresso.pressBack()
 
-        composeTestRule.onNodeWithTag("manage_labels_list").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("label_edit").assertDoesNotExist()
         composeTestRule.onNodeWithTag("labels_list").assertExists()
+
+        Espresso.pressBack()
+
+        composeTestRule.onNodeWithTag("labels_list").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("expenses_list").assertExists()
     }
 
     @Test

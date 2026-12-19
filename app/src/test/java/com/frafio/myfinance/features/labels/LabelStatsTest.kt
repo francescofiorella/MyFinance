@@ -51,7 +51,7 @@ class LabelStatsTest {
     }
 
     @Test
-    fun groups_followTheYearOfTheLastExpense_newestFirst_mostRecentFirstInside_thenTheUnused() {
+    fun groups_startWithTheUnused_thenFollowTheYearOfTheLastExpense_mostRecentFirst() {
         val groups = buildLabelGroups(
             labels = listOf("Christmas", "Japan", "Lisbon", "Paris", "Renovation"),
             expenses = listOf(
@@ -65,9 +65,9 @@ class LabelStatsTest {
         )
 
         assertThat(groups.map { group -> group.year to group.summaries.map { it.label } }).containsExactly(
+            null to listOf("Paris"),
             2025 to listOf("Japan", "Renovation"),
-            2024 to listOf("Christmas", "Lisbon"),
-            null to listOf("Paris")
+            2024 to listOf("Christmas", "Lisbon")
         ).inOrder()
     }
 

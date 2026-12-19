@@ -227,8 +227,8 @@ class BaselineProfileGenerator {
         retryIfStale("period_stepper_previous") { findObject(res("period_stepper_previous"))?.isEnabled == true }
 
     /**
-     * The Labels screen, the detail page of its first label, then Manage labels. "See all expenses" is left
-     * untouched like the categories' one, and nothing in Manage is edited: it writes to Firestore.
+     * The Labels screen, the detail page of its first label with expenses, then the edit mode. "See all expenses" is
+     * left untouched like the categories' one, and nothing is added or edited: it writes to Firestore.
      */
     private fun MacrobenchmarkScope.labelsJourney() {
         log("Labels.")
@@ -248,20 +248,37 @@ class BaselineProfileGenerator {
         device.scrollBothWays("labels_list")
 
         labelDetailJourney()
-        openAndClose("labels_list", "labels_manage", "manage_labels_list")
+        labelsEditJourney()
 
         device.pressBack()
         confirmBack("expenses_list", "labels_list")
     }
 
-    // Rows of labels without expenses are static, so the detail opens only when the first label has some.
+    // Back ends the edit mode and leaves the list open.
+    private fun MacrobenchmarkScope.labelsEditJourney() {
+        if (!device.tap("labels_manage")) {
+            log("'labels_manage' not found, skipping the edit mode.")
+            return
+        }
+        log("Labels, edit mode.")
+        if (!device.awaitTag("label_edit", 10_000)) {
+            log("'label_edit' never appeared.")
+            return
+        }
+        device.scrollBothWays("labels_list")
+        device.pressBack()
+        device.awaitGone("label_edit", 5_000)
+        device.settle()
+    }
+
+    // 'label_item' marks only the labels with expenses: the others, listed first, have no detail.
     private fun MacrobenchmarkScope.labelDetailJourney() {
-        if (!device.tap("label_item")) {
-            log("No label row ('label_item'), skipping the detail.")
+        if (!device.scrollToAndTap("labels_list", "label_item")) {
+            log("No label with expenses ('label_item'), skipping the detail.")
             return
         }
         if (!device.awaitTag("label_detail_scroll", 10_000)) {
-            log("'label_detail_scroll' never appeared: the first label has no expenses.")
+            log("'label_detail_scroll' never appeared.")
             return
         }
         log("Label detail.")

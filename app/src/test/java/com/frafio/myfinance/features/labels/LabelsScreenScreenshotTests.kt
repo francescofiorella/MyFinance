@@ -33,6 +33,16 @@ class LabelsScreenScreenshotTests {
     }
 
     @Test
+    fun labels_editing() {
+        composeTestRule.captureMultiDevice("LabelsScreenEditing") { Labels(sampleLabelGroups(), isEditing = true) }
+    }
+
+    @Test
+    fun labels_editing_dark() {
+        composeTestRule.capturePhoneDark("LabelsScreenEditing") { Labels(sampleLabelGroups(), isEditing = true) }
+    }
+
+    @Test
     fun labels_empty() {
         composeTestRule.captureForDevice(DefaultTestDevices.PHONE.spec, "LabelsScreenEmpty", deviceName = "phone") {
             Labels(emptyList())
@@ -40,12 +50,17 @@ class LabelsScreenScreenshotTests {
     }
 
     @Composable
-    private fun Labels(groups: List<LabelGroup>) {
+    private fun Labels(groups: List<LabelGroup>, isEditing: Boolean = false) {
         LabelsContent(
             groups = groups,
+            isEditing = isEditing,
+            onStartEditing = {},
             onBackClick = {},
-            onManageClick = {},
-            onLabelClick = {}
+            onLabelClick = {},
+            onAddLabel = {},
+            onDeleteLabel = {},
+            onEditLabel = { _, _ -> },
+            snackbarHost = {}
         )
     }
 }

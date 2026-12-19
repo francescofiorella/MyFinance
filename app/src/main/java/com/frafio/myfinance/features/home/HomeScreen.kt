@@ -169,7 +169,7 @@ fun HomeScreen(
                             )
                         },
                         onCategoriesClick = { onNavigateToRoot(RootKey.Categories) },
-                        onLabelsClick = { onNavigateToRoot(RootKey.Labels) },
+                        onLabelsClick = { onNavigateToRoot(RootKey.Labels()) },
                         getDateLabel = getDateLabel
                     )
                     budgetEntry(
@@ -200,7 +200,7 @@ fun HomeScreen(
                         appState = appState,
                         initialUser = user,
                         profilePicture = profilePicture,
-                        onManageLabels = { onNavigateToRoot(RootKey.ManageLabels) },
+                        onManageLabels = { onNavigateToRoot(RootKey.Labels(editing = true)) },
                         onManageCategories = { onNavigateToRoot(RootKey.ManageCategories) },
                         onChangePassword = { onNavigateToRoot(RootKey.ChangePassword) },
                         onCredits = { onNavigateToRoot(RootKey.Credits) }

@@ -60,7 +60,6 @@ import com.frafio.myfinance.features.home.HomeScreen
 import com.frafio.myfinance.features.labeldetail.navigation.labelDetailEntry
 import com.frafio.myfinance.features.labels.navigation.labelsEntry
 import com.frafio.myfinance.features.managecategories.navigation.manageCategoriesEntry
-import com.frafio.myfinance.features.managelabels.navigation.manageLabelsEntry
 import com.frafio.myfinance.features.password.navigation.changePasswordEntry
 import dagger.hilt.android.AndroidEntryPoint
 import java.time.LocalDate
@@ -195,7 +194,6 @@ class MainActivity : ComponentActivity() {
                         labelsEntry(
                             appState = appState,
                             onBackClick = { rootBackStack.removeAt(rootBackStack.size - 1) },
-                            onManageClick = { rootBackStack.add(RootKey.ManageLabels) },
                             onLabelClick = { key -> rootBackStack.add(key) }
                         )
                         labelDetailEntry(
@@ -203,10 +201,6 @@ class MainActivity : ComponentActivity() {
                             onBackClick = { rootBackStack.removeAt(rootBackStack.size - 1) },
                             onSeeAllExpenses = ::openFilteredExpenses,
                             onExpensesClick = { key -> rootBackStack.add(key) }
-                        )
-                        manageLabelsEntry(
-                            appState = appState,
-                            onBackClick = { rootBackStack.removeAt(rootBackStack.size - 1) }
                         )
                         changePasswordEntry(
                             appState = appState,

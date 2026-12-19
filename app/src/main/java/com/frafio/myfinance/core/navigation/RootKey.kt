@@ -12,14 +12,12 @@ sealed interface RootKey : NavKey {
     @Serializable
     data object Home : RootKey
 
+    // With [editing], the screen opens in edit mode.
     @Serializable
-    data object Labels : RootKey
+    data class Labels(val editing: Boolean = false) : RootKey
 
     @Serializable
     data class LabelDetail(val label: String) : RootKey
-
-    @Serializable
-    data object ManageLabels : RootKey
 
     @Serializable
     data object ChangePassword : RootKey

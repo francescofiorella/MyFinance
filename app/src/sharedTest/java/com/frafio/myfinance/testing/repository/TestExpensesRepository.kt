@@ -95,6 +95,9 @@ class TestExpensesRepository : ExpensesRepository {
         return expenseLabelsResult
     }
 
+    /** Runs inside [editLabel] and [undoDeleteLabel], to observe or delay them midway. */
+    var onRelabel: suspend () -> Unit = {}
+
     override suspend fun addLabel(label: String): FinanceResult {
         addedLabels += label
         return addLabelResult
@@ -107,11 +110,13 @@ class TestExpensesRepository : ExpensesRepository {
 
     override suspend fun editLabel(oldName: String, newName: String): FinanceResult {
         editedLabels += oldName to newName
+        onRelabel()
         return editLabelResult
     }
 
     override suspend fun undoDeleteLabel(label: String, affectedExpenses: List<Expense>): FinanceResult {
         undoneLabels += label to affectedExpenses
+        onRelabel()
         return undoDeleteLabelResult
     }
 

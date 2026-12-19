@@ -1,23 +1,34 @@
 package com.frafio.myfinance.features.labels
 
-import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasAnyDescendant
-import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
 import com.frafio.myfinance.R
-import com.frafio.myfinance.core.utils.doubleToPrice
+import com.frafio.myfinance.core.data.enums.db.FinanceCode
+import com.frafio.myfinance.core.data.model.Expense
+import com.frafio.myfinance.core.data.repository.LoadingRepository
+import com.frafio.myfinance.core.navigation.rememberMyFinanceAppState
+import com.frafio.myfinance.testing.data.testExpense
+import com.frafio.myfinance.testing.repository.TestExpensesLocalRepository
+import com.frafio.myfinance.testing.repository.TestExpensesRepository
+import com.frafio.myfinance.testing.repository.TestUserPreferencesRepository
+import com.frafio.myfinance.testing.util.MainDispatcherRule
+import com.frafio.myfinance.testing.util.performClickAction
 import com.frafio.myfinance.testing.util.setThemedContent
 import com.frafio.myfinance.testing.util.string
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,103 +40,206 @@ import org.robolectric.annotation.Config
 class LabelsScreenTest {
 
     @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    @get:Rule
     val composeTestRule = createComposeRule()
 
-    private val events = mutableListOf<String>()
+    private val expensesRepository = TestExpensesRepository()
+    private val expensesLocalRepository = TestExpensesLocalRepository()
+    private val userPreferencesRepository = TestUserPreferencesRepository()
+    private lateinit var backDispatcher: OnBackPressedDispatcher
+    private val events = mutableListOf<LabelsUiEvent>()
+    private val openedLabels = mutableListOf<String>()
+    private var backClicks = 0
+    private var systemBacks = 0
 
-    private fun setScreen(groups: List<LabelGroup>? = sampleLabelGroups()) {
-        composeTestRule.setThemedContent {
-            LabelsContent(
-                groups = groups,
-                onBackClick = { events += "back" },
-                onManageClick = { events += "manage" },
-                onLabelClick = { events += "label:$it" }
+    private fun setScreen(
+        labels: List<String> = listOf("food", "travel"),
+        startEditing: Boolean = false,
+        expenses: List<Expense> = emptyList()
+    ) {
+        userPreferencesRepository.setLabels(labels)
+        expensesLocalRepository.sendExpenses(expenses)
+        val viewModel = LabelsViewModel(
+            expensesRepository,
+            LoadingRepository(),
+            userPreferencesRepository,
+            expensesLocalRepository,
+            UnconfinedTestDispatcher()
+        )
+        composeTestRule.setThemedContent(inline = true) {
+            LaunchedEffect(Unit) { viewModel.uiEvents.collect { events += it } }
+            backDispatcher = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            // Stands for the navigation, which gets Back when the screen does not use it.
+            BackHandler { systemBacks++ }
+            LabelsScreen(
+                appState = rememberMyFinanceAppState(),
+                viewModel = viewModel,
+                startEditing = startEditing,
+                onBackClick = { backClicks++ },
+                onLabelClick = { openedLabels += it }
             )
         }
     }
 
+    private fun pressBack() {
+        composeTestRule.runOnIdle { backDispatcher.onBackPressed() }
+        composeTestRule.waitForIdle()
+    }
+
+    private fun pencil() = composeTestRule.onNodeWithContentDescription(string(R.string.manage_labels))
+
+    private fun navigateUp() = composeTestRule.onNodeWithContentDescription(string(R.string.navigate_up))
+
+    private fun confirm() = composeTestRule.onNodeWithContentDescription(string(R.string.confirm))
+
     @Test
-    fun rows_showTotal_andDateRange_withoutTheExpenseCount() {
+    fun showsTheLabels_fromPreferences_andBack() {
         setScreen()
 
-        composeTestRule.onNodeWithText("Japan 2025").assertIsDisplayed()
-        composeTestRule.onNodeWithText("3 Feb – 19 Aug 2025").assertIsDisplayed()
-        composeTestRule.onNodeWithText(doubleToPrice(3240.5)).assertIsDisplayed()
-        composeTestRule.onNodeWithText("10 May 2025").assertIsDisplayed()
-        composeTestRule.onNodeWithText("18 expenses", substring = true).assertDoesNotExist()
+        composeTestRule.onNodeWithTag("labels_list").assertIsDisplayed()
+        composeTestRule.onNodeWithText("food").assertIsDisplayed()
+        composeTestRule.onNodeWithText("travel").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription(string(R.string.navigate_up)).performClick()
+        assertThat(backClicks).isEqualTo(1)
     }
 
     @Test
-    fun groups_areTitledByYear_newestFirst_thenTheLabelsWithoutExpenses() {
-        setScreen()
+    fun tappingALabel_opensIt() {
+        setScreen(expenses = listOf(testExpense(labels = listOf("food"))))
 
-        val titles = listOf("2025", "2024", string(R.string.no_expenses))
-        titles.forEach { title ->
-            composeTestRule.onNodeWithTag("labels_list").performScrollToNode(hasText(title))
-            composeTestRule.onNodeWithText(title).assertIsDisplayed()
-        }
-        composeTestRule.onNodeWithTag("labels_list").performScrollToNode(hasText("Paris 2026"))
-        composeTestRule.onNodeWithText("Paris 2026").assertIsDisplayed()
-        composeTestRule.onNodeWithText(doubleToPrice(0.0)).assertIsDisplayed()
+        composeTestRule.onNodeWithText("food").performClick()
+
+        assertThat(openedLabels).containsExactly("food")
     }
 
     @Test
-    fun rowsOfAGroup_keepItsOrder() {
+    fun back_leavesEditModeFirst_thenTheScreen() {
         setScreen()
+        pencil().performClick()
+        pencil().assertDoesNotExist()
 
-        val rows = composeTestRule.onAllNodesWithTag("label_item", useUnmergedTree = true)
-        listOf("Japan 2025", "Wedding", "Home renovation").forEachIndexed { index, label ->
-            rows[index].assert(hasAnyDescendant(hasText(label)))
-        }
+        pressBack()
+        pencil().assertIsDisplayed()
+        assertThat(systemBacks).isEqualTo(0)
+
+        pressBack()
+        assertThat(systemBacks).isEqualTo(1)
     }
 
     @Test
-    fun noLabels_showsTheEmptyState_andManageStaysAvailable() {
-        setScreen(groups = emptyList())
+    fun navigateUp_leavesEditModeFirst_thenTheScreen() {
+        setScreen()
+        pencil().performClick()
+
+        navigateUp().performClick()
+        pencil().assertIsDisplayed()
+        assertThat(backClicks).isEqualTo(0)
+
+        navigateUp().performClick()
+        assertThat(backClicks).isEqualTo(1)
+    }
+
+    @Test
+    fun back_whileRenaming_onlyCancelsTheRename() {
+        setScreen()
+        pencil().performClick()
+        startRenaming()
+
+        pressBack()
+        assertRenameCancelled()
+
+        startRenaming()
+        navigateUp().performClick()
+        assertRenameCancelled()
+
+        pressBack()
+        pencil().assertIsDisplayed()
+        assertThat(systemBacks).isEqualTo(0)
+        assertThat(backClicks).isEqualTo(0)
+        assertThat(expensesRepository.editedLabels).isEmpty()
+    }
+
+    @Test
+    fun openedInEditMode_backWhileRenaming_onlyCancelsTheRename() {
+        setScreen(startEditing = true)
+        startRenaming()
+
+        pressBack()
+        assertRenameCancelled()
+        assertThat(systemBacks).isEqualTo(0)
+
+        pressBack()
+        assertThat(systemBacks).isEqualTo(1)
+    }
+
+    private fun startRenaming() {
+        composeTestRule.onAllNodesWithContentDescription(string(R.string.edit))[0].performClick()
+        composeTestRule.onNodeWithContentDescription(string(R.string.close)).assertIsDisplayed()
+    }
+
+    /** The row is back to its name and buttons, still in edit mode. */
+    private fun assertRenameCancelled() {
+        composeTestRule.onNodeWithContentDescription(string(R.string.close)).assertDoesNotExist()
+        composeTestRule.onNodeWithText("food").assertIsDisplayed()
+        composeTestRule.onAllNodesWithContentDescription(string(R.string.edit))[0].assertIsDisplayed()
+    }
+
+    @Test
+    fun openedInEditMode_goingBackLeavesTheScreen() {
+        setScreen(startEditing = true)
+
+        pressBack()
+        assertThat(systemBacks).isEqualTo(1)
+
+        navigateUp().performClick()
+        assertThat(backClicks).isEqualTo(1)
+        pencil().assertDoesNotExist()
+    }
+
+    @Test
+    fun noLabels_showsTheEmptyView() {
+        setScreen(emptyList())
 
         composeTestRule.onNodeWithText(string(R.string.warning_labels)).assertIsDisplayed()
-        composeTestRule.onNodeWithTag("labels_list").assertDoesNotExist()
-        composeTestRule.onNodeWithTag("labels_manage").performClick()
-
-        assertThat(events).containsExactly("manage")
     }
 
     @Test
-    fun loading_showsNeitherTheListNorTheEmptyState() {
-        setScreen(groups = null)
+    fun addLabel_callsTheRepository_andEmitsTheSnackbar() {
+        setScreen(startEditing = true)
 
-        composeTestRule.onNodeWithTag("labels_list").assertDoesNotExist()
-        composeTestRule.onNodeWithText(string(R.string.warning_labels)).assertDoesNotExist()
+        composeTestRule.onAllNodes(hasSetTextAction())[0].performTextInput("Gift")
+        confirm().performClick()
+
+        assertThat(expensesRepository.addedLabels).containsExactly("Gift")
+        composeTestRule.waitForIdle()
+        assertThat(events).containsExactly(LabelsUiEvent.ShowSnackBar(FinanceCode.LABEL_ADD_SUCCESS.messageRes))
     }
 
     @Test
-    fun manage_andBack_invokeTheirCallbacks() {
-        setScreen()
+    fun deleteLabel_asksForConfirmation_thenDeletes_andEmitsTheUndoEvent() {
+        setScreen(startEditing = true)
 
-        composeTestRule.onNodeWithContentDescription(string(R.string.manage_labels)).performClick()
-        composeTestRule.onNodeWithContentDescription(string(R.string.navigate_up)).performClick()
+        composeTestRule.onAllNodesWithContentDescription(string(R.string.delete))[1].performClick()
+        assertThat(expensesRepository.deletedLabels).isEmpty()
+        composeTestRule.onNodeWithText(string(R.string.delete_permanently)).performClickAction()
 
-        assertThat(events).containsExactly("manage", "back").inOrder()
+        assertThat(expensesRepository.deletedLabels).containsExactly("travel")
+        composeTestRule.waitForIdle()
+        assertThat(events).containsExactly(LabelsUiEvent.LabelDeleted("travel", emptyList(), FinanceCode.LABEL_DELETE_SUCCESS.messageRes))
     }
 
     @Test
-    fun tappingALabelWithExpenses_opensIt() {
-        setScreen()
+    fun editLabel_saves() {
+        setScreen(startEditing = true)
 
-        composeTestRule.onNodeWithText("Japan 2025").performClick()
+        composeTestRule.onAllNodesWithContentDescription(string(R.string.edit))[0].performClick()
+        val field = composeTestRule.onAllNodes(hasSetTextAction())[1]
+        field.performTextClearance()
+        field.performTextInput("meals")
+        confirm().performClick()
 
-        assertThat(events).containsExactly("label:Japan 2025")
-    }
-
-    @Test
-    fun aLabelWithoutExpenses_cannotBeOpened() {
-        setScreen()
-        composeTestRule.onNodeWithTag("labels_list").performScrollToNode(hasText("Paris 2026"))
-
-        composeTestRule.onNode(hasTestTag("label_item") and hasAnyDescendant(hasText("Paris 2026")), useUnmergedTree = true)
-            .assertHasNoClickAction()
-        composeTestRule.onNodeWithText("Paris 2026").performClick()
-
-        assertThat(events).isEmpty()
+        assertThat(expensesRepository.editedLabels).containsExactly("food" to "meals")
     }
 }
