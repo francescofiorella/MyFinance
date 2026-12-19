@@ -203,7 +203,7 @@ class ChartGeometryTest {
 
     @Test
     fun shiftedArcSpan_pullsEachEndBackByItsOwnAmount() {
-        val (start, sweep) = shiftedArcSpan(start = 10f, sweep = 100f, startPullBack = 1f, endPullBack = 2f)
+        val [start, sweep] = shiftedArcSpan(start = 10f, sweep = 100f, startPullBack = 1f, endPullBack = 2f)
 
         assertThat(start).isEqualTo(11f)
         assertThat(start + sweep).isEqualTo(108f)
@@ -211,7 +211,7 @@ class ChartGeometryTest {
 
     @Test
     fun shiftedArcSpan_negativePullBack_extendsThatEnd() {
-        val (start, sweep) = shiftedArcSpan(start = 10f, sweep = 100f, startPullBack = -3f, endPullBack = 0f)
+        val [start, sweep] = shiftedArcSpan(start = 10f, sweep = 100f, startPullBack = -3f, endPullBack = 0f)
 
         assertThat(start).isEqualTo(7f)
         assertThat(start + sweep).isEqualTo(110f)
@@ -219,7 +219,7 @@ class ChartGeometryTest {
 
     @Test
     fun shiftedArcSpan_tinyArc_keepsADotWhereItsEndsMeet() {
-        val (start, sweep) = shiftedArcSpan(start = 10f, sweep = 1f, startPullBack = 2f, endPullBack = 2f)
+        val [start, sweep] = shiftedArcSpan(start = 10f, sweep = 1f, startPullBack = 2f, endPullBack = 2f)
 
         assertThat(sweep).isWithin(1e-5f).of(0.01f)
         assertThat(start + sweep / 2).isWithin(1e-5f).of(10.5f)

@@ -49,7 +49,7 @@ class NavigationState(
     val currentTopLevelKey: NavKey by derivedStateOf { topLevelStack.last() }
 
     fun reset() {
-        subStacks.forEach { (key, stack) ->
+        subStacks.forEach { [key, stack] ->
             stack.clear()
             stack.add(key)
         }
@@ -74,7 +74,7 @@ class NavigationState(
 fun NavigationState.toEntries(
     entryProvider: (NavKey) -> NavEntry<NavKey>,
 ): SnapshotStateList<NavEntry<NavKey>> {
-    val decoratedEntries = subStacks.mapValues { (_, stack) ->
+    val decoratedEntries = subStacks.mapValues { [_, stack] ->
         val decorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator<NavKey>(),
             rememberViewModelStoreNavEntryDecorator(),

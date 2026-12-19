@@ -15,7 +15,7 @@ import org.robolectric.RobolectricTestRunner
 class GeneratedLicensesTest {
 
     private val libs: Libs = Libs.Builder()
-        .withJson(ApplicationProvider.getApplicationContext<Context>(), R.raw.aboutlibraries)
+        .withJson(ApplicationProvider.getApplicationContext(), R.raw.aboutlibraries)
         .build()
 
     private val ids = libs.libraries.map { it.uniqueId }

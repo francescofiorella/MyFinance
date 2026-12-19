@@ -296,7 +296,7 @@ fun PieChart(
     // A pressed arc grows along the circle and its neighbours make room, as in a ButtonGroup.
     val neighbours = remember(floatValues) { arcNeighbours(floatValues) }
     fun expansionOf(index: Int?): () -> Float {
-        val (previous, next) = index?.let { neighbours[it] } ?: return { 0f }
+        val [previous, next] = index?.let { neighbours[it] } ?: return { 0f }
         return {
             pressPulses[index].value *
                 pressExpansion(animatedValues[index].value, animatedValues[previous].value, animatedValues[next].value)
@@ -478,7 +478,7 @@ private fun PieChartArc(
                     val strokePx = arcWidthPx * (1f + SelectedStrokeGrowth * factor)
                     val radPx = radiusPx + (arcWidthPx * SelectedRadiusShift * factor)
 
-                    val (drawnStart, drawnSweep) = drawnSpan()
+                    val [drawnStart, drawnSweep] = drawnSpan()
                     shape = ArcShape(drawnStart, drawnSweep, strokePx, radPx, cornerFraction = cornerFractionState.value)
                     clip = true
                     alpha = alphaState.value
@@ -532,7 +532,7 @@ private fun PieChartArc(
                     val iconRadiusPx = radPx + strokePx / 2 + (iconPadding + actualIconSize / 2).toPx()
 
                     // Centred on the drawn arc, as a ButtonGroup keeps a resized button's content centred.
-                    val (drawnStart, drawnSweep) = drawnSpan()
+                    val [drawnStart, drawnSweep] = drawnSpan()
                     val angleInRadians = ((drawnStart + drawnSweep / 2) * PI / 180).toFloat()
                     translationX = iconRadiusPx * cos(angleInRadians)
                     translationY = iconRadiusPx * sin(angleInRadians)

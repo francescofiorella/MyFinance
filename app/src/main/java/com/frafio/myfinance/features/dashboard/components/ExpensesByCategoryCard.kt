@@ -49,7 +49,7 @@ fun ExpensesByCategoryCard(
     isPreviousDateEnabled: Boolean = true
 ) {
     val values = remember(expenses) {
-        val totals = expenses.groupBy { it.category }.mapValues { (_, list) -> list.sumOf { it.price } }
+        val totals = expenses.groupBy { it.category }.mapValues { [_, list] -> list.sumOf { it.price } }
         ExpenseCategories.all.map { totals[it.id] ?: 0.0 }
     }
 

@@ -97,7 +97,7 @@ class PieChartTest {
 
     /** The middle of [items]' arc at [index], in the chart's coordinates. */
     private fun TouchInjectionScope.arcMiddle(index: Int): Offset {
-        val (start, end) = arcAngles(index)
+        val [start, end] = arcAngles(index)
         return pointAt((start + end) / 2)
     }
 

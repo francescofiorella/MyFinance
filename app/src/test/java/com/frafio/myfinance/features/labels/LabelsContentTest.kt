@@ -319,7 +319,7 @@ class LabelsContentTest {
                 onBackClick = {},
                 onLabelClick = {},
                 onAddLabel = { added ->
-                    val (unused, used) = groups.partition { it.year == null }
+                    val [unused, used] = groups.partition { it.year == null }
                     groups = unusedGroup((unused.flatMap { group -> group.summaries.map { it.label } } + added).sorted()) + used
                 },
                 onDeleteLabel = {},

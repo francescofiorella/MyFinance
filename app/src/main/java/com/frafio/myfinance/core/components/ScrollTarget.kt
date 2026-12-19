@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 /** The space below the last transaction, where the add button floats. */
 internal val AddButtonSpace = 112.dp
@@ -36,7 +37,7 @@ data class ScrollTarget(val index: Int, val headerIndex: Int)
  * entry to arrive: right after a save, the list may not contain it yet, or still have it in its previous group.
  */
 suspend fun awaitScrollTarget(request: ScrollRequest, transactions: () -> List<Transaction>): ScrollTarget? {
-    val target = withTimeoutOrNull(SCROLL_TARGET_TIMEOUT_MS) {
+    val target = withTimeoutOrNull(SCROLL_TARGET_TIMEOUT_MS.milliseconds) {
         snapshotFlow { transactions().findTarget(request) }.first { it != null }
     }
     // Not found: still wait for a list to scroll.

@@ -59,7 +59,7 @@ class IncomesSyncManagerTest : DatabaseTest() {
 
         assertThat(result.code).isEqualTo(FinanceCode.INCOME_ADD_SUCCESS.code)
         assertThat(result.itemId).isEqualTo("remote-1")
-        val (remoteCollection, sent) = remote.added.single()
+        val [remoteCollection, sent] = remote.added.single()
         assertThat(remoteCollection).isEqualTo(collection)
         assertThat(sent.isDeleted).isFalse()
         assertThat(sent.updatedAt).isAtLeast(before)
@@ -97,7 +97,7 @@ class IncomesSyncManagerTest : DatabaseTest() {
         val result = subject.edit(stale.copy(name = "New"))
 
         assertThat(result.code).isEqualTo(FinanceCode.INCOME_EDIT_SUCCESS.code)
-        val (_, id, sent) = remote.sets.single()
+        val [_, id, sent] = remote.sets.single()
         assertThat(id).isEqualTo("abc")
         assertThat(sent.name).isEqualTo("New")
         assertThat(sent.updatedAt).isGreaterThan(1L)
@@ -125,7 +125,7 @@ class IncomesSyncManagerTest : DatabaseTest() {
         val result = subject.delete(stored)
 
         assertThat(result.code).isEqualTo(FinanceCode.INCOME_DELETE_SUCCESS.code)
-        val (_, id, sent) = remote.sets.single()
+        val [_, id, sent] = remote.sets.single()
         assertThat(id).isEqualTo("abc")
         assertThat(sent.isDeleted).isTrue()
         assertThat(sent.updatedAt).isAtLeast(before)

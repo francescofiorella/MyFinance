@@ -35,5 +35,5 @@ fun buildLabelGroups(labels: List<String>, expenses: List<Expense>): List<LabelG
         }
         .sortedWith(compareBy<LabelSummary, LocalDate?>(nullsFirst(reverseOrder())) { it.last }.thenBy { it.label })
         .groupBy { it.last?.year }
-        .map { (year, summaries) -> LabelGroup(year, summaries) }.toList()
+        .map { [year, summaries] -> LabelGroup(year, summaries) }.toList()
 }

@@ -93,7 +93,7 @@ class CreditsScreenTest {
             R.string.credits_storyset to R.string.credits_storyset_description,
             R.string.credits_google_sans_flex to R.string.credits_google_sans_flex_description,
             R.string.credits_material_symbols to R.string.credits_material_symbols_description
-        ).forEach { (title, description) ->
+        ).forEach { [title, description] ->
             composeTestRule.onNodeWithTag("credits_list").performScrollToNode(hasText(string(title)))
             composeTestRule.onNodeWithText(string(title)).assertIsDisplayed()
             composeTestRule.onNodeWithText(string(description)).assertIsDisplayed()

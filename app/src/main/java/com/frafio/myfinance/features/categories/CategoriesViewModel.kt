@@ -63,7 +63,7 @@ class CategoriesViewModel @Inject constructor(
         }
     }
 
-    val uiState: StateFlow<CategoriesUiState> = combine(spending, earliestMonth) { (period, spending), earliest ->
+    val uiState: StateFlow<CategoriesUiState> = combine(spending, earliestMonth) { [period, spending], earliest ->
         CategoriesUiState(
             month = period.month,
             year = period.year,

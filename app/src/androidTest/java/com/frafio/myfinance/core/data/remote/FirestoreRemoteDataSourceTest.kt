@@ -165,7 +165,7 @@ class FirestoreRemoteDataSourceTest {
         subject.set(email, payments, "b", expense(name = "B", updatedAt = 300L))
         subject.set(email, payments, "c", expense(name = "C", updatedAt = 200L))
 
-        val (events, listener) = listen(payments, since = 150L, Expense::class.java)
+        val [events, listener] = listen(payments, since = 150L, Expense::class.java)
         val first = events.next()
         listener.remove()
 
@@ -175,7 +175,7 @@ class FirestoreRemoteDataSourceTest {
 
     @Test
     fun listenChanges_emptyCollection_reportsEmpty_thenALaterWriteArrives() = runBlocking {
-        val (events, listener) = listen(payments, since = 0L, Expense::class.java)
+        val [events, listener] = listen(payments, since = 0L, Expense::class.java)
 
         val first = events.next()
         subject.set(email, payments, "a", expense(updatedAt = 10L))
@@ -190,7 +190,7 @@ class FirestoreRemoteDataSourceTest {
 
     @Test
     fun listenChanges_remove_stopsTheEvents() = runBlocking {
-        val (events, listener) = listen(payments, since = 0L, Expense::class.java)
+        val [events, listener] = listen(payments, since = 0L, Expense::class.java)
         events.next()
 
         listener.remove()

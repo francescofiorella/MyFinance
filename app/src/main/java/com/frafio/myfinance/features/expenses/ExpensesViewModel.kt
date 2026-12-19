@@ -140,9 +140,9 @@ class ExpensesViewModel @Inject constructor(
     }
 
     val expenses: StateFlow<List<Expense>> = allFilteredExpenses
-        .combine(_limit) { (params, list), limit ->
+        .combine(_limit) { [params, list], limit ->
             params to list.take(limit.toInt())
-        }.map { (params, limitedList) ->
+        }.map { [params, limitedList] ->
             if (params.isEmpty) {
                 addTotalsToExpenses(limitedList)
             } else {
@@ -154,7 +154,7 @@ class ExpensesViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())
 
     val totalFilteredExpenses: StateFlow<Double> = allFilteredExpenses
-        .map { (_, list) -> list.sumOf { it.price } }
+        .map { [_, list] -> list.sumOf { it.price } }
         .flowOn(defaultDispatcher)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0.0)
 

@@ -217,7 +217,7 @@ class DashboardViewModel @Inject constructor(
         _barChartVisibleItems.map(::monthsToLoad).distinctUntilChanged()
     ) { date, count ->
         date to count
-    }.flatMapLatest { (date, count) ->
+    }.flatMapLatest { [date, count] ->
         val nextMonth = date.plusMonths(1)
         val firstDate = nextMonth.minusMonths(count.toLong())
         expensesLocalRepository.getPriceSumAfterAndBefore(
@@ -231,7 +231,7 @@ class DashboardViewModel @Inject constructor(
         _monthlyShownInPieChart
     ) { date, isMonthly ->
         date to isMonthly
-    }.flatMapLatest { (date, isMonthly) ->
+    }.flatMapLatest { [date, isMonthly] ->
         if (isMonthly) {
             expensesLocalRepository.getExpensesOfMonth(date.year, date.monthValue)
         } else {

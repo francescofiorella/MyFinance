@@ -115,7 +115,7 @@ fun buildAnnualCategoryDetail(
 internal fun monthlyTotals(expenses: List<Expense>, lastMonth: LocalDate, count: Int): List<MonthlyTotal> {
     val monthlySums = expenses
         .groupBy { it.year to it.month }
-        .map { (yearMonth, monthExpenses) -> MonthlyTotal(monthExpenses.sumOf { it.price }, yearMonth.first, yearMonth.second) }
+        .map { [yearMonth, monthExpenses] -> MonthlyTotal(monthExpenses.sumOf { it.price }, yearMonth.first, yearMonth.second) }
     return fillMonthlyGaps(monthlySums, lastMonth = lastMonth, count = count)
 }
 
@@ -138,5 +138,5 @@ internal fun labelSpending(expenses: List<Expense>): List<LabelSpending> =
     expenses
         .flatMap { expense -> expense.labels.distinct().map { label -> label to expense.price } }
         .groupBy({ it.first }, { it.second })
-        .map { (label, prices) -> LabelSpending(label, prices.sum()) }
+        .map { [label, prices] -> LabelSpending(label, prices.sum()) }
         .sortedByDescending { it.total }

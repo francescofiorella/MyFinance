@@ -205,7 +205,7 @@ class NavigatorTest {
         state.reset()
 
         assertThat(state.topLevelStack).containsExactly(FirstTopLevel)
-        state.subStacks.forEach { (key, stack) ->
+        state.subStacks.forEach { [key, stack] ->
             assertThat(stack).containsExactly(key)
         }
         assertThat(state.currentKey).isEqualTo(FirstTopLevel)

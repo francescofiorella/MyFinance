@@ -198,10 +198,10 @@ private fun <A : ComponentActivity> AndroidComposeTestRule<ActivityScenarioRule<
     val scrolling = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange), useUnmergedTree = true)
         .fetchSemanticsNodes()
         .map { node -> node to node.config[SemanticsProperties.VerticalScrollAxisRange].let { it.maxValue() - it.value() } }
-        .filter { (_, leftPx) -> leftPx > 0.5f }
-    val leftPx = scrolling.maxOfOrNull { (_, leftPx) -> leftPx } ?: 0f
+        .filter { [_, leftPx] -> leftPx > 0.5f }
+    val leftPx = scrolling.maxOfOrNull { [_, leftPx] -> leftPx } ?: 0f
     // Lazy lists describe their items as a collection; plain scroll containers don't.
-    val isEstimate = scrolling.any { (node, _) -> SemanticsProperties.CollectionInfo in node.config }
+    val isEstimate = scrolling.any { [node, _] -> SemanticsProperties.CollectionInfo in node.config }
     return ScrollLeft(leftPx * DisplayMetrics.DENSITY_DEFAULT / dpi, isEstimate)
 }
 

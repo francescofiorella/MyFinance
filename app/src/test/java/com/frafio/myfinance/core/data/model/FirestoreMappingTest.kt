@@ -36,7 +36,7 @@ class FirestoreMappingTest {
 
     // Firestore returns every integer as Long; the fake keeps Kotlin's Int/Long.
     private fun Map<String, Any?>.asFirestoreWouldReturn(): Map<String, Any?> =
-        mapValues { (_, v) -> if (v is Int) v.toLong() else v }
+        mapValues { [_, v] -> if (v is Int) v.toLong() else v }
 
     @Test
     fun toFirestoreMap_expense_matchesTheReflectiveMapping() {

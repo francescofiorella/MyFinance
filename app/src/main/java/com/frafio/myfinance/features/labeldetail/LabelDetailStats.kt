@@ -51,7 +51,7 @@ fun buildLabelDetail(expenses: List<Expense>): LabelDetailStats? {
     val total = expenses.sumOf { it.price }
     val days = expenses
         .groupBy { it.getLocalDate() }
-        .map { (date, dayExpenses) -> DayTotal(date, dayExpenses.sumOf { it.price }) }
+        .map { [date, dayExpenses] -> DayTotal(date, dayExpenses.sumOf { it.price }) }
     val weekendTotal = days.filter { it.date.dayOfWeek in WEEKEND }.sumOf { it.total }
     return LabelDetailStats(
         total = total,
@@ -72,7 +72,7 @@ fun buildLabelDetail(expenses: List<Expense>): LabelDetailStats? {
 
 /** The categories of [expenses] with spending, highest first; ties keep the order of [ExpenseCategories.all]. */
 internal fun categoryShares(expenses: List<Expense>, total: Double): List<CategoryShare> {
-    val totals = expenses.groupBy { it.category }.mapValues { (_, categoryExpenses) -> categoryExpenses.sumOf { it.price } }
+    val totals = expenses.groupBy { it.category }.mapValues { [_, categoryExpenses] -> categoryExpenses.sumOf { it.price } }
     return ExpenseCategories.all
         .mapNotNull { category ->
             totals[category.id]?.takeIf { it > 0.0 }?.let { categoryTotal ->

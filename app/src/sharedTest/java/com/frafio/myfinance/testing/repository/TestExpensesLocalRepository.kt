@@ -74,7 +74,7 @@ class TestExpensesLocalRepository : ExpensesLocalRepository {
             expenses
                 .filter { it.year == year && it.month == month }
                 .groupBy { it.category }
-                .map { (category, group) -> CategorySum(category, group.sumOf { it.price }) }
+                .map { [category, group] -> CategorySum(category, group.sumOf { it.price }) }
         }
 
     override fun getCategorySumsBetween(startYear: Int, startMonth: Int, endYear: Int, endMonth: Int): Flow<List<CategorySum>> =
@@ -84,7 +84,7 @@ class TestExpensesLocalRepository : ExpensesLocalRepository {
             expenses
                 .filter { (it.year * 100 + it.month) in start until end }
                 .groupBy { it.category }
-                .map { (category, group) -> CategorySum(category, group.sumOf { it.price }) }
+                .map { [category, group] -> CategorySum(category, group.sumOf { it.price }) }
         }
 
     override fun getPriceSumAfterAndBefore(
@@ -98,7 +98,7 @@ class TestExpensesLocalRepository : ExpensesLocalRepository {
         expenses
             .filter { (it.year * 100 + it.month) in start until end }
             .groupBy { it.year to it.month }
-            .map { (yearMonth, group) ->
+            .map { [yearMonth, group] ->
                 MonthlyTotal(group.sumOf { it.price }, yearMonth.first, yearMonth.second)
             }
             .sortedWith(compareByDescending<MonthlyTotal> { it.year }.thenByDescending { it.month })

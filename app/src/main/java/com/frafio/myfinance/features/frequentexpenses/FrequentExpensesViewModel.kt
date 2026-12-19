@@ -33,7 +33,7 @@ data class ExpensesOfDay(
 
 /** Groups expenses already sorted newest first by day, keeping that order. */
 internal fun groupByDay(expenses: List<Expense>): List<ExpensesOfDay> =
-    expenses.groupBy { it.getLocalDate() }.map { (date, ofDay) -> ExpensesOfDay(date, ofDay) }
+    expenses.groupBy { it.getLocalDate() }.map { [date, ofDay] -> ExpensesOfDay(date, ofDay) }
 
 @HiltViewModel(assistedFactory = FrequentExpensesViewModel.Factory::class)
 class FrequentExpensesViewModel @AssistedInject constructor(

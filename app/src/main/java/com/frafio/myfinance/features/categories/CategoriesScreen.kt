@@ -123,7 +123,7 @@ fun CategoriesContent(
                 }
             )
 
-            val (spent, unspent) = state.spending.partition { it.total > 0.0 }
+            val [spent, unspent] = state.spending.partition { it.total > 0.0 }
             // Keyed by position, not category: rows stay in place and their bar animates to the new category's share.
             LazyColumn(
                 modifier = Modifier

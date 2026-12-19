@@ -47,7 +47,7 @@ fun EntryProviderScope<NavKey>.expensesEntry(
         LaunchedEffect(parentScrollEvents) {
             parentScrollEvents.collect { event ->
                 if (event != null) {
-                    val (request, isExpense) = event
+                    val [request, isExpense] = event
                     if (isExpense) {
                         viewModel.scrollTo(request)
                         resetParentScrollEvents()

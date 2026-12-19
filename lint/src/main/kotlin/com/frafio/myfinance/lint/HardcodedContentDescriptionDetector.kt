@@ -37,7 +37,7 @@ class HardcodedContentDescriptionDetector : Detector(), SourceCodeScanner {
                 return
             }
             val method = node.resolve() ?: return
-            context.evaluator.computeArgumentMapping(node, method).forEach { (argument, parameter) ->
+            context.evaluator.computeArgumentMapping(node, method).forEach { [argument, parameter] ->
                 if (parameter.name == CONTENT_DESCRIPTION) check(argument)
             }
         }

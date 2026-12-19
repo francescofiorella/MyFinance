@@ -39,7 +39,7 @@ class EmptyStateTransitionTest {
 
         listOf(null, true, false, true, null).forEach { state ->
             isEmpty = state
-            texts.forEach { (key, text) ->
+            texts.forEach { [key, text] ->
                 val node = composeTestRule.onNodeWithText(text)
                 if (key == state) node.assertIsDisplayed() else node.assertDoesNotExist()
             }
