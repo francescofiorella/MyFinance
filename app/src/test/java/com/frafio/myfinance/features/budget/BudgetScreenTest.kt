@@ -1,6 +1,10 @@
 package com.frafio.myfinance.features.budget
 
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -74,10 +78,18 @@ class BudgetScreenTest {
         activeCurrencyCode = "EUR"
     }
 
+    private var isShown by mutableStateOf(true)
+
     private fun setScreen() {
         composeTestRule.setThemedContent(inline = true) {
             LaunchedEffect(Unit) { viewModel.uiEvents.collect { events += it } }
-            BudgetScreen(viewModel = viewModel, onEditIncome = { _, _ -> }, onDuplicateIncome = {})
+            // Like the navigation, which saves the state of the screens left behind.
+            val stateHolder = rememberSaveableStateHolder()
+            if (isShown) {
+                stateHolder.SaveableStateProvider("screen") {
+                    BudgetScreen(viewModel = viewModel, onEditIncome = { _, _ -> }, onDuplicateIncome = {})
+                }
+            }
         }
     }
 
@@ -169,6 +181,22 @@ class BudgetScreenTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("€ 100.00").assertIsDisplayed()
+    }
+
+    @Test
+    fun comingBack_afterAScroll_keepsThePosition() {
+        val rows = manyIncomes()
+        viewModel.scrollToId("total_${rows[9].year}")
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Row 10").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("budget_list").performScrollToNode(hasText("Row 30"))
+
+        isShown = false
+        composeTestRule.waitForIdle()
+        isShown = true
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Row 30").assertIsDisplayed()
     }
 
     private fun manyIncomes(): List<Income> {

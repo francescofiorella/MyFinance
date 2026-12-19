@@ -1,6 +1,10 @@
 package com.frafio.myfinance.features.expenses
 
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -84,17 +88,25 @@ class ExpensesScreenTest {
         activeCurrencyCode = "EUR"
     }
 
+    private var isShown by mutableStateOf(true)
+
     private fun setScreen() {
         composeTestRule.setThemedContent(inline = true) {
             LaunchedEffect(Unit) { viewModel.uiEvents.collect { events += it } }
-            ExpensesScreen(
-                viewModel = viewModel,
-                onEditExpense = { expense, index -> edited += expense to index },
-                onDuplicateExpense = { duplicated += it },
-                onCategoriesClick = { navigation += "categories" },
-                onLabelsClick = { navigation += "labels" },
-                getDateLabel = { _, _ -> "range" },
-            )
+            // Like the navigation, which saves the state of the screens left behind.
+            val stateHolder = rememberSaveableStateHolder()
+            if (isShown) {
+                stateHolder.SaveableStateProvider("screen") {
+                    ExpensesScreen(
+                        viewModel = viewModel,
+                        onEditExpense = { expense, index -> edited += expense to index },
+                        onDuplicateExpense = { duplicated += it },
+                        onCategoriesClick = { navigation += "categories" },
+                        onLabelsClick = { navigation += "labels" },
+                        getDateLabel = { _, _ -> "range" },
+                    )
+                }
+            }
         }
     }
 
@@ -204,6 +216,22 @@ class ExpensesScreenTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("Row 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun comingBack_afterAScroll_keepsThePosition() {
+        val rows = manyExpenses()
+        viewModel.scrollToId("total_${rows[9].getTotalId()}")
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Row 10").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("expenses_list").performScrollToNode(hasText("Row 30"))
+
+        isShown = false
+        composeTestRule.waitForIdle()
+        isShown = true
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Row 30").assertIsDisplayed()
     }
 
     private fun manyExpenses(): List<Expense> {

@@ -24,6 +24,7 @@ import com.frafio.myfinance.core.di.Dispatcher
 import com.frafio.myfinance.core.di.MyFinanceDispatchers.Default
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -76,8 +78,9 @@ class ExpensesViewModel @Inject constructor(
 
     private val _limit = MutableStateFlow(DEFAULT_LIMIT_EXPENSES)
 
-    private val _scrollToId = MutableSharedFlow<String?>(replay = 1)
-    val scrollToId = _scrollToId.asSharedFlow()
+    // Kept until the list is shown, then consumed: coming back to the screen must not scroll again.
+    private val _scrollToId = Channel<String?>(Channel.CONFLATED)
+    val scrollToId: Flow<String?> = _scrollToId.receiveAsFlow()
 
     private val _editingExpense = MutableStateFlow<Expense?>(null)
     val editingExpense = _editingExpense.asStateFlow()
@@ -247,9 +250,7 @@ class ExpensesViewModel @Inject constructor(
     }
 
     fun scrollToId(id: String?) {
-        viewModelScope.launch {
-            _scrollToId.emit(id)
-        }
+        _scrollToId.trySend(id)
     }
 
     fun setEditingExpense(expense: Expense?) {
