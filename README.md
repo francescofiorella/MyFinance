@@ -11,8 +11,8 @@ this month and this year, where the money goes, and whether you are staying with
 It is meant to be quick to use every day — adding an expense takes a few seconds — and pleasant to
 look at when you want to understand your habits.
 
-| Dashboard | Expenses | Budget | Profile |
-|:---:|:---:|:---:|:---:|
+|                                         Dashboard                                          |                                         Expenses                                         |                                        Budget                                        |                                        Profile                                         |
+|:------------------------------------------------------------------------------------------:|:----------------------------------------------------------------------------------------:|:------------------------------------------------------------------------------------:|:--------------------------------------------------------------------------------------:|
 | <img src="app/src/test/screenshots/ReadmeDashboard_phone.png" width="200" alt="Dashboard"> | <img src="app/src/test/screenshots/ReadmeExpenses_phone.png" width="200" alt="Expenses"> | <img src="app/src/test/screenshots/ReadmeBudget_phone.png" width="200" alt="Budget"> | <img src="app/src/test/screenshots/ReadmeProfile_phone.png" width="200" alt="Profile"> |
 
 ## What you can do

@@ -121,24 +121,24 @@ Compare `CompilationNone` against `CompilationBaselineProfiles` for each pair. F
 
 ### Reference numbers — Pixel 10, 2026-09-12
 
-| Benchmark | None | With profile | Change |
-| --- | --- | --- | --- |
-| Cold launch → dashboard (median) | 499.7 ms | 383.9 ms | −23% |
-| Shortcut launch → Add screen (median) | 541.1 ms | 413.6 ms | −24% |
-| Expenses fling, `frameDurationCpuMs` P95 | 6.89 ms | 6.09 ms | −12% |
-| Expenses fling, `frameDurationCpuMs` P99 | 12.93 ms | 9.86 ms | −24% |
+| Benchmark                                | None     | With profile | Change |
+|------------------------------------------|----------|--------------|--------|
+| Cold launch → dashboard (median)         | 499.7 ms | 383.9 ms     | −23%   |
+| Shortcut launch → Add screen (median)    | 541.1 ms | 413.6 ms     | −24%   |
+| Expenses fling, `frameDurationCpuMs` P95 | 6.89 ms  | 6.09 ms      | −12%   |
+| Expenses fling, `frameDurationCpuMs` P99 | 12.93 ms | 9.86 ms      | −24%   |
 
 A dashboard scroll pair was run once and then removed: P95 was 6.15 ms without the profile and 6.16 ms with it, and the measurement was ten times noisier than the expenses one (the dashboard's content varies between runs). It could not detect anything, so it is gone.
 
 ## If it stops
 
-| What you'll see | What it means |
-| --- | --- |
+| What you'll see                                                 | What it means                                                                                                                                            |
+|-----------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Auth screen not found: no node with resource-id 'email_field'` | The root `Surface` in `MainActivity` is missing `Modifier.semantics { testTagsAsResourceId = true }`, or you installed a build from before it was added. |
-| `No signed-in session and no credentials` | No session on the device and neither `bpEmail` nor `bpPassword` was passed. |
-| `Sign-in failed: the dashboard never appeared` | Wrong credentials, or no network. Check logcat unfiltered for the Firebase auth error. |
-| `No transaction to open, skipping the edit journey` | Not a failure. The account has no expenses to long-press; the rest continues. |
-| `Task 'generateReleaseBaselineProfile' not found` | Wrong task name. `mergeIntoMain = true` collapses the per-variant tasks into a single `generateBaselineProfile`. |
+| `No signed-in session and no credentials`                       | No session on the device and neither `bpEmail` nor `bpPassword` was passed.                                                                              |
+| `Sign-in failed: the dashboard never appeared`                  | Wrong credentials, or no network. Check logcat unfiltered for the Firebase auth error.                                                                   |
+| `No transaction to open, skipping the edit journey`             | Not a failure. The account has no expenses to long-press; the rest continues.                                                                            |
+| `Task 'generateReleaseBaselineProfile' not found`               | Wrong task name. `mergeIntoMain = true` collapses the per-variant tasks into a single `generateBaselineProfile`.                                         |
 
 ## Notes
 

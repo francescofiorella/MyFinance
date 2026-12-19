@@ -21,13 +21,13 @@ Don't edit the version by hand: the workflow computes it, writes it to `app/vers
 
 On a push to `main` the run has these jobs; on `develop` and pull requests only the two checks.
 
-| Job | What it does | Typical time |
-| --- | --- | --- |
-| Check the version | Computes the version and writes the release notes from the commits since the last release tag. Starts with the checks, so it fails early if there are no such commits or any of them isn't a conventional commit (they are listed), if the run isn't on `main`, or if the version isn't `MAJOR.MINOR.PATCH`, newer than the last release tag and not tagged yet | under a minute |
-| Lint, JVM tests and screenshots; Device tests, coverage and SonarCloud | The checks, as on every push ([docs/testing.md](testing.md#continuous-integration)); the release jobs below wait for both | about 25 minutes, in parallel |
-| Generate the baseline profile | Runs `BaselineProfileGenerator` on an API 36 emulator, signed in with the test account, and checks that both profile files came out with `startup-prof.txt` smaller than `baseline-prof.txt` | 20–40 minutes |
-| Build and publish | Commits the version, the profile and the changelog with the notes under `## X.Y.Z` as `chore(release): X.Y.Z`, tags the commit, builds and verifies the signed APK, pushes commit and tag together, then creates the GitHub Release | about 10 minutes |
-| Post to Telegram | Sends one message: the APK as a file, with the notes and a link to the GitHub Release as its caption | under a minute |
+| Job                                                                    | What it does                                                                                                                                                                                                                                                                                                                                                    | Typical time                  |
+|------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------|
+| Check the version                                                      | Computes the version and writes the release notes from the commits since the last release tag. Starts with the checks, so it fails early if there are no such commits or any of them isn't a conventional commit (they are listed), if the run isn't on `main`, or if the version isn't `MAJOR.MINOR.PATCH`, newer than the last release tag and not tagged yet | under a minute                |
+| Lint, JVM tests and screenshots; Device tests, coverage and SonarCloud | The checks, as on every push ([docs/testing.md](testing.md#continuous-integration)); the release jobs below wait for both                                                                                                                                                                                                                                       | about 25 minutes, in parallel |
+| Generate the baseline profile                                          | Runs `BaselineProfileGenerator` on an API 36 emulator, signed in with the test account, and checks that both profile files came out with `startup-prof.txt` smaller than `baseline-prof.txt`                                                                                                                                                                    | 20–40 minutes                 |
+| Build and publish                                                      | Commits the version, the profile and the changelog with the notes under `## X.Y.Z` as `chore(release): X.Y.Z`, tags the commit, builds and verifies the signed APK, pushes commit and tag together, then creates the GitHub Release                                                                                                                             | about 10 minutes              |
+| Post to Telegram                                                       | Sends one message: the APK as a file, with the notes and a link to the GitHub Release as its caption                                                                                                                                                                                                                                                            | under a minute                |
 
 Nothing is pushed or published until the APK is built and signed, and the commit and tag are pushed in one atomic step: if `main` moved since the run started, neither lands.
 
@@ -56,12 +56,12 @@ git push origin --delete release-dry/5.2.0
 
 ## When a run fails
 
-| Where it failed | What's already done | What to do |
-| --- | --- | --- |
-| A check, Check the version, Generate the baseline profile, or Build and publish before the push | Nothing | For a flaky failure, `gh run rerun <run id> --failed` re-runs what failed and the release after it; otherwise fix it on `develop` and merge into `main` again |
-| Build and publish after the push, or Post to Telegram | Commit and tag are on GitHub | `gh run rerun <run id> --failed` re-runs only what failed |
-| You want to see why | — | `gh run view <run id> --log-failed`; the generator's reports are in the run's `baseline-profile-reports` artifact |
-| A release went out wrong | Release, tag, commit | `gh release delete vX.Y.Z --yes`, keeping the tag so the next computed version goes past it; fix it on `develop` with a `fix:` commit and merge into `main` again; never reuse a version |
+| Where it failed                                                                                 | What's already done          | What to do                                                                                                                                                                               |
+|-------------------------------------------------------------------------------------------------|------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| A check, Check the version, Generate the baseline profile, or Build and publish before the push | Nothing                      | For a flaky failure, `gh run rerun <run id> --failed` re-runs what failed and the release after it; otherwise fix it on `develop` and merge into `main` again                            |
+| Build and publish after the push, or Post to Telegram                                           | Commit and tag are on GitHub | `gh run rerun <run id> --failed` re-runs only what failed                                                                                                                                |
+| You want to see why                                                                             | —                            | `gh run view <run id> --log-failed`; the generator's reports are in the run's `baseline-profile-reports` artifact                                                                        |
+| A release went out wrong                                                                        | Release, tag, commit         | `gh release delete vX.Y.Z --yes`, keeping the tag so the next computed version goes past it; fix it on `develop` with a `fix:` commit and merge into `main` again; never reuse a version |
 
 The profile generation is described step by step, with its failure messages, in [baselineProfile/README.md](../baselineProfile/README.md).
 
@@ -69,16 +69,16 @@ The profile generation is described step by step, with its failure messages, in 
 
 The workflow reads eight repository secrets, set with `gh secret set <NAME>`:
 
-| Secret | What it is |
-| --- | --- |
-| `KEYSTORE_BASE64` | The release keystore (`.jks`), base64-encoded |
-| `KEYSTORE_PASSWORD` | The keystore's password |
-| `KEY_ALIAS` | The alias of the signing key in the keystore |
-| `KEY_PASSWORD` | The signing key's password |
-| `BP_EMAIL` | Email of the test account the profile generator signs in with |
-| `BP_PASSWORD` | That account's password |
+| Secret               | What it is                                                          |
+|----------------------|---------------------------------------------------------------------|
+| `KEYSTORE_BASE64`    | The release keystore (`.jks`), base64-encoded                       |
+| `KEYSTORE_PASSWORD`  | The keystore's password                                             |
+| `KEY_ALIAS`          | The alias of the signing key in the keystore                        |
+| `KEY_PASSWORD`       | The signing key's password                                          |
+| `BP_EMAIL`           | Email of the test account the profile generator signs in with       |
+| `BP_PASSWORD`        | That account's password                                             |
 | `TELEGRAM_BOT_TOKEN` | The token @BotFather gave the bot, which is an admin of the channel |
-| `TELEGRAM_CHAT_ID` | The channel id (`-100…`, or `@channel` for a public channel) |
+| `TELEGRAM_CHAT_ID`   | The channel id (`-100…`, or `@channel` for a public channel)        |
 
 The release keystore must be the key the published app is signed with, or users can't update over their installed version. Keep a copy of it and its passwords off this PC.
 

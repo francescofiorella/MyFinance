@@ -422,12 +422,12 @@ simplifying them would change the empty-state goldens.
 
 The custom rules live in the `:lint` module (the nowinandroid pattern), wired into the app and the `:charts` module with `lintChecks(project(":lint"))`. Each one enforces a convention from this document:
 
-| Issue id | Severity | Rule | Why |
-|---|---|---|---|
-| `HardcodedContentDescription` | Error | `contentDescription` is never a string literal (argument or `semantics { }`); previews are exempt | a literal is English in every locale and bypasses `values-it` (see Content descriptions) |
-| `ClockInComposition` | Error | no `LocalDate.now()`, `System.currentTimeMillis()`, `Calendar.getInstance()` and friends while composing — in a composable body, its default arguments, a `@Composable` content lambda or `remember { }`; effect and callback lambdas and previews are fine | a composable that reads the clock renders differently every day, which breaks the screenshot goldens |
-| `FirebaseOutsideAdapter` | Error | `FirebaseFirestore.getInstance()`, `FirebaseAuth.getInstance()`, `Firebase.firestore`, `Firebase.auth` only in `FirestoreRemoteDataSource` and `FirebaseAuthDataSource` | everything else must go through `RemoteDataSource` / `AuthDataSource`, which the tests fake |
-| `TestMethodPrefix` | Warning | a `@Test` function does not start with `test` (quick fix removes it) | the naming convention; ported from nowinandroid |
+| Issue id                      | Severity | Rule                                                                                                                                                                                                                                                        | Why                                                                                                  |
+|-------------------------------|----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|
+| `HardcodedContentDescription` | Error    | `contentDescription` is never a string literal (argument or `semantics { }`); previews are exempt                                                                                                                                                           | a literal is English in every locale and bypasses `values-it` (see Content descriptions)             |
+| `ClockInComposition`          | Error    | no `LocalDate.now()`, `System.currentTimeMillis()`, `Calendar.getInstance()` and friends while composing — in a composable body, its default arguments, a `@Composable` content lambda or `remember { }`; effect and callback lambdas and previews are fine | a composable that reads the clock renders differently every day, which breaks the screenshot goldens |
+| `FirebaseOutsideAdapter`      | Error    | `FirebaseFirestore.getInstance()`, `FirebaseAuth.getInstance()`, `Firebase.firestore`, `Firebase.auth` only in `FirestoreRemoteDataSource` and `FirebaseAuthDataSource`                                                                                     | everything else must go through `RemoteDataSource` / `AuthDataSource`, which the tests fake          |
+| `TestMethodPrefix`            | Warning  | a `@Test` function does not start with `test` (quick fix removes it)                                                                                                                                                                                        | the naming convention; ported from nowinandroid                                                      |
 
 A rule is a `Detector` in `lint/src/main/kotlin/…/lint/`, listed in `MyFinanceIssueRegistry`, with a
 test in `lint/src/test` that runs it on small source files (`Stubs` supplies the Compose, JUnit and
@@ -472,28 +472,28 @@ whose "≥ 80 % coverage on new code" condition shows on SonarCloud but does not
 
 ## What is covered
 
-| Layer | Where |
-|---|---|
-| ViewModels (all nine) | `features/*/…ViewModelTest`, `app/HomeViewModelTest` |
-| Repositories, mapper, integrity check | `core/data/…` |
-| Profile picture download and storage (MockWebServer + real file I/O) | `core/data/repository/UserRepositoryImplTest`, `core/data/storage/ProfileImageStorageImplTest` |
-| Sync managers over a fake remote and in-memory Room (Robolectric) | `core/data/manager/…SyncManagerTest` |
-| `AuthManager` over a fake identity provider | `core/data/manager/AuthManagerTest` |
-| Room DAOs and `Converters` (device) | `androidTest/…/core/data/dao/…`, `…/converters/…` |
-| App navigation, login, shortcuts (device, Hilt) | `androidTest/…/app/NavigationTest`, `…/LaunchTest` |
-| The Firebase adapters against the Firebase emulators (device) | `androidTest/…/core/data/remote/FirestoreRemoteDataSourceTest`, `…/FirebaseAuthDataSourceTest` |
-| Navigation (`Navigator`, `NavigationState`, `MyFinanceAppState`) | `core/navigation/…` |
-| Theme resolution (Robolectric) | `core/theme/ThemeTest` |
-| Shared Compose components (Robolectric) | `core/components/…Test` |
-| Charts: header, axis labels, selection, reference line, entry animation, geometry (Robolectric) | `charts/src/test/…` |
+| Layer                                                                                                                         | Where                                                                                               |
+|-------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
+| ViewModels (all nine)                                                                                                         | `features/*/…ViewModelTest`, `app/HomeViewModelTest`                                                |
+| Repositories, mapper, integrity check                                                                                         | `core/data/…`                                                                                       |
+| Profile picture download and storage (MockWebServer + real file I/O)                                                          | `core/data/repository/UserRepositoryImplTest`, `core/data/storage/ProfileImageStorageImplTest`      |
+| Sync managers over a fake remote and in-memory Room (Robolectric)                                                             | `core/data/manager/…SyncManagerTest`                                                                |
+| `AuthManager` over a fake identity provider                                                                                   | `core/data/manager/AuthManagerTest`                                                                 |
+| Room DAOs and `Converters` (device)                                                                                           | `androidTest/…/core/data/dao/…`, `…/converters/…`                                                   |
+| App navigation, login, shortcuts (device, Hilt)                                                                               | `androidTest/…/app/NavigationTest`, `…/LaunchTest`                                                  |
+| The Firebase adapters against the Firebase emulators (device)                                                                 | `androidTest/…/core/data/remote/FirestoreRemoteDataSourceTest`, `…/FirebaseAuthDataSourceTest`      |
+| Navigation (`Navigator`, `NavigationState`, `MyFinanceAppState`)                                                              | `core/navigation/…`                                                                                 |
+| Theme resolution (Robolectric)                                                                                                | `core/theme/ThemeTest`                                                                              |
+| Shared Compose components (Robolectric)                                                                                       | `core/components/…Test`                                                                             |
+| Charts: header, axis labels, selection, reference line, entry animation, geometry (Robolectric)                               | `charts/src/test/…`                                                                                 |
 | Feature components: auth form and fields, dashboard cards, filter chips and sheets, profile sheets, budget sheet, labels list | `features/*/components/…Test`, `features/auth/AuthContentTest`, `features/labels/LabelsContentTest` |
-| Screens over their ViewModels: loading / empty / populated, validation, sheets, callbacks | `features/*/…ScreenTest` |
-| What TalkBack hears: control labels, silent decorative icons, chart bars and arcs, expand state | `app/AccessibilityTest` |
-| Snackbar placement at three widths, with and without system insets | `app/Snackbar(Insets)ScreenshotTests` |
-| Whole screens, sheets, dialogs, app shell and components as golden images, with ATF accessibility checks (Roborazzi) | `**/*ScreenshotTests`, `app/src/test/screenshots` |
-| Utilities, models, enums | `core/utils/…`, `core/data/model/…`, `core/data/enums/…` |
-| Transaction wire format (`toFirestoreMap` vs Firestore's reflective mapper, plain JVM) | `core/data/model/FirestoreMappingTest` |
-| The custom lint rules on sample sources | `lint/src/test/…/lint/…DetectorTest` |
+| Screens over their ViewModels: loading / empty / populated, validation, sheets, callbacks                                     | `features/*/…ScreenTest`                                                                            |
+| What TalkBack hears: control labels, silent decorative icons, chart bars and arcs, expand state                               | `app/AccessibilityTest`                                                                             |
+| Snackbar placement at three widths, with and without system insets                                                            | `app/Snackbar(Insets)ScreenshotTests`                                                               |
+| Whole screens, sheets, dialogs, app shell and components as golden images, with ATF accessibility checks (Roborazzi)          | `**/*ScreenshotTests`, `app/src/test/screenshots`                                                   |
+| Utilities, models, enums                                                                                                      | `core/utils/…`, `core/data/model/…`, `core/data/enums/…`                                            |
+| Transaction wire format (`toFirestoreMap` vs Firestore's reflective mapper, plain JVM)                                        | `core/data/model/FirestoreMappingTest`                                                              |
+| The custom lint rules on sample sources                                                                                       | `lint/src/test/…/lint/…DetectorTest`                                                                |
 
 ## Not covered yet
 
