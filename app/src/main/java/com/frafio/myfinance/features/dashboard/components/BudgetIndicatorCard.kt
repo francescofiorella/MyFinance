@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
@@ -32,6 +33,12 @@ import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.MonthlyAnnualToggle
 import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.core.utils.doubleToPrice
+
+// Longer than the wave can ever be, so that the dash never repeats.
+private const val MAX_WAVE_LENGTH_PX = 10_000f
+
+// Below this the trimmed wave has nothing left to draw, so the bar stays empty.
+private const val MIN_WAVE_PROGRESS = 0.03f
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,6 +82,20 @@ fun BudgetIndicatorCard(
                         cap = StrokeCap.Round,
                     )
                 }
+                // The library starts the wave slightly too early and clips its cap: skip that first bit.
+                val trimLength = with(LocalDensity.current) {
+                    1.dp.toPx()
+                }
+                val waveStroke = remember(strokeWidth, trimLength) {
+                    Stroke(
+                        width = strokeWidth,
+                        cap = StrokeCap.Round,
+                        pathEffect = PathEffect.dashPathEffect(
+                            intervals = floatArrayOf(MAX_WAVE_LENGTH_PX, trimLength),
+                            phase = MAX_WAVE_LENGTH_PX
+                        )
+                    )
+                }
                 val progress = (amount / totalBudget).toFloat()
                 val animatedProgress by animateFloatAsState(
                     targetValue = progress.coerceIn(0f, 1f),
@@ -93,9 +114,9 @@ fun BudgetIndicatorCard(
                     stopSize = 8.dp,
                     amplitude = { 0.93f },
                     waveSpeed = 0.dp,
-                    stroke = stroke,
+                    stroke = waveStroke,
                     trackStroke = stroke,
-                    progress = { animatedProgress },
+                    progress = { if (animatedProgress >= MIN_WAVE_PROGRESS) animatedProgress else 0f },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 8.dp)
