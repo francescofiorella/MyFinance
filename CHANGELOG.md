@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.5.1
+
+### Bug fixes
+
+- Stop cropping the start of the budget indicator
+
 ## 5.5.0
 
 ### Features
