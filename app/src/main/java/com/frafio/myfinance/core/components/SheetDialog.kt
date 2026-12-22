@@ -3,6 +3,7 @@ package com.frafio.myfinance.core.components
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +35,36 @@ fun SheetDialog(
     endContent: String? = null,
     content: @Composable () -> Unit
 ) {
+    SheetDialog(
+        modifier = modifier,
+        avatar = icon?.let { iconRes ->
+            {
+                Icon(
+                    painter = painterResource(id = iconRes),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
+        },
+        title = title,
+        label = label,
+        labelFirst = labelFirst,
+        endContent = endContent,
+        content = { content() }
+    )
+}
+
+/** [avatar] is drawn inside the header's circle; without it the circle shows the first letter of the [title]. */
+@Composable
+fun SheetDialog(
+    modifier: Modifier = Modifier,
+    avatar: (@Composable () -> Unit)?,
+    title: String,
+    label: String,
+    labelFirst: Boolean = true,
+    endContent: String? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -41,7 +72,7 @@ fun SheetDialog(
             .padding(vertical = 24.dp)
     ) {
         SheetHeader(
-            icon = icon,
+            avatar = avatar,
             title = title,
             label = label,
             labelFirst = labelFirst,
@@ -54,7 +85,7 @@ fun SheetDialog(
 @Composable
 private fun SheetHeader(
     modifier: Modifier = Modifier,
-    @DrawableRes icon: Int? = null,
+    avatar: (@Composable () -> Unit)?,
     title: String,
     label: String,
     labelFirst: Boolean = true,
@@ -69,14 +100,8 @@ private fun SheetHeader(
                 .padding(horizontal = 24.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            if (icon != null) {
-                AvatarCircle(size = 48.dp) {
-                    Icon(
-                        painter = painterResource(id = icon),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                }
+            if (avatar != null) {
+                AvatarCircle(size = 48.dp) { avatar() }
             } else {
                 LetterAvatar(text = title, size = 48.dp)
             }

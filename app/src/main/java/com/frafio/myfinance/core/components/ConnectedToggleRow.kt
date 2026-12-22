@@ -20,6 +20,25 @@ fun ConnectedToggleRow(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    ConnectedToggleRow(count = options.size, selectedIndex = selectedIndex, onSelect = onSelect, modifier = modifier) {
+        Text(
+            text = options[it],
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Visible
+        )
+    }
+}
+
+/** [option] draws the content of the button at an index. */
+@Composable
+fun ConnectedToggleRow(
+    count: Int,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    option: @Composable (Int) -> Unit
+) {
     ButtonGroup(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
@@ -28,7 +47,7 @@ fun ConnectedToggleRow(
             ButtonGroupDefaults.OverflowIndicator(menuState = menuState)
         }
     ) {
-        options.forEachIndexed { index, option ->
+        repeat(count) { index ->
             customItem(
                 {
                     FilledTonalToggleButton(
@@ -39,17 +58,10 @@ fun ConnectedToggleRow(
                         },
                         shapes = when (index) {
                             0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                            options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                             else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                         },
-                        content = {
-                            Text(
-                                text = option,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Visible
-                            )
-                        }
+                        content = { option(index) }
                     )
                 },
                 {}

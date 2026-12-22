@@ -14,6 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** A card of a detail page's stats grid: [label] over a large [value], then any [extra] content. */
@@ -46,9 +49,11 @@ fun StatCard(
 }
 
 @Composable
-fun SectionTitle(text: String, modifier: Modifier = Modifier) {
+fun SectionTitle(text: String, modifier: Modifier = Modifier, horizontalPadding: Dp = 24.dp) {
     Text(
-        modifier = modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
+        modifier = modifier
+            .padding(start = horizontalPadding, end = horizontalPadding, top = 16.dp, bottom = 8.dp)
+            .semantics { heading() },
         text = text,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant

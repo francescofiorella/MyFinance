@@ -35,8 +35,10 @@ import com.frafio.myfinance.core.theme.MyFinanceTheme
 @Composable
 fun SearchBar(
     state: TextFieldState,
-    onFilterClick: () -> Unit,
     modifier: Modifier = Modifier,
+    // Null leaves the filter button out.
+    onFilterClick: (() -> Unit)? = null,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
     expanded: Boolean = false,
     onExpandedChange: (Boolean) -> Unit = {},
 ) {
@@ -51,7 +53,7 @@ fun SearchBar(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(40.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer
+        color = containerColor
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -102,16 +104,18 @@ fun SearchBar(
                 lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
             )
-            IconButton(
-                onClick = onFilterClick,
-                modifier = Modifier
-                    .testTag("search_filter_button")
-                    .padding(end = 8.dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_filter_list_filled),
-                    contentDescription = stringResource(R.string.filter)
-                )
+            if (onFilterClick != null) {
+                IconButton(
+                    onClick = onFilterClick,
+                    modifier = Modifier
+                        .testTag("search_filter_button")
+                        .padding(end = 8.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_filter_list_filled),
+                        contentDescription = stringResource(R.string.filter)
+                    )
+                }
             }
         }
     }
