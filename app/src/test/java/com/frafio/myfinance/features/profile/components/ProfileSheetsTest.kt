@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -99,6 +100,21 @@ class ProfileSheetsTest {
 
         composeTestRule.onNodeWithText(string(R.string.show_all_currencies)).assertDoesNotExist()
         composeTestRule.onNodeWithText(currencyName("AED")).assertExists()
+    }
+
+    @Test
+    fun currencySheet_showAll_extendsTheSheet() {
+        composeTestRule.setThemedContent {
+            CurrencySheet(show = true, onDismiss = {}, onCurrencySelected = {})
+        }
+        val title = composeTestRule.onNodeWithText(string(R.string.currency))
+        composeTestRule.waitForIdle()
+        val halfOpen = title.getUnclippedBoundsInRoot().top
+
+        composeTestRule.onNodeWithText(string(R.string.show_all_currencies)).performClick()
+        composeTestRule.waitForIdle()
+
+        assertThat((halfOpen - title.getUnclippedBoundsInRoot().top).value).isGreaterThan(300f)
     }
 
     @Test

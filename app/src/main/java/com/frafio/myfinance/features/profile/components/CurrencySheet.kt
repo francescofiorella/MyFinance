@@ -8,12 +8,15 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,6 +30,7 @@ import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.core.utils.capitalizeWords
 import com.frafio.myfinance.core.utils.getCurrencyIcon
 import com.frafio.myfinance.core.utils.getLocaleFromCurrency
+import kotlinx.coroutines.launch
 import java.util.Currency
 import java.util.Locale
 
@@ -41,6 +45,8 @@ fun CurrencySheet(
 ) {
     var showAll by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(false) }
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(show) {
         if (!show) {
@@ -98,7 +104,8 @@ fun CurrencySheet(
 
     AppBottomSheet(
         show = show,
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
+        sheetState = sheetState
     ) {
         GridSheetDialog(
             modifier = modifier,
@@ -113,7 +120,10 @@ fun CurrencySheet(
                     Spacer(modifier = Modifier.height(4.dp))
                     FilledTonalButton(
                         modifier = Modifier.fillMaxWidth().height(56.dp),
-                        onClick = { showAll = true },
+                        onClick = {
+                            showAll = true
+                            scope.launch { sheetState.expand() }
+                        },
                         shapes = ButtonDefaults.shapes()
                     ) {
                         Text(text = stringResource(id = R.string.show_all_currencies))
