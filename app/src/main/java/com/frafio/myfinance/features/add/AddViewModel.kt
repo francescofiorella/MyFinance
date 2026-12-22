@@ -12,17 +12,22 @@ import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.FinanceResult
 import com.frafio.myfinance.core.data.model.Income
+import com.frafio.myfinance.core.data.repository.ExpensesLocalRepository
 import com.frafio.myfinance.core.data.repository.ExpensesRepository
 import com.frafio.myfinance.core.data.repository.IncomeRepository
 import com.frafio.myfinance.core.data.repository.LoadingRepository
 import com.frafio.myfinance.core.data.repository.UserPreferencesRepository
+import com.frafio.myfinance.core.di.Dispatcher
+import com.frafio.myfinance.core.di.MyFinanceDispatchers.Default
 import com.frafio.myfinance.core.navigation.RootKey
 import com.frafio.myfinance.core.utils.dateToExtendedString
 import com.frafio.myfinance.core.utils.dateToUTCTimestamp
+import com.frafio.myfinance.features.labels.sortLabels
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -30,6 +35,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -58,6 +66,8 @@ class AddViewModel @AssistedInject constructor(
     private val incomeRepository: IncomeRepository,
     private val loadingRepository: LoadingRepository,
     userPreferencesRepository: UserPreferencesRepository,
+    expensesLocalRepository: ExpensesLocalRepository,
+    @Dispatcher(Default) defaultDispatcher: CoroutineDispatcher,
     @Assisted private val initialNavKey: RootKey.AddEditTransaction
 ) : ViewModel() {
 
@@ -83,9 +93,14 @@ class AddViewModel @AssistedInject constructor(
 
     var labels by mutableStateOf(initialNavKey.transaction?.labels ?: emptyList())
 
-    val allLabels: StateFlow<List<String>> = userPreferencesRepository.userPreferencesFlow
-        .map { it.labels }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), userPreferencesRepository.userPreferencesFlow.value.labels)
+    /** In the order of the labels page; empty until loaded. */
+    val allLabels: StateFlow<List<String>> = combine(
+        userPreferencesRepository.userPreferencesFlow.map { it.labels }.distinctUntilChanged(),
+        expensesLocalRepository.getLabelled(),
+        ::sortLabels
+    )
+        .flowOn(defaultDispatcher)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val labelIcons: StateFlow<Map<String, CustomIcon>> = userPreferencesRepository.userPreferencesFlow
         .map { it.labelIcons }

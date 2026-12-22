@@ -20,6 +20,7 @@ import com.frafio.myfinance.core.navigation.RootKey
 import com.frafio.myfinance.core.navigation.rememberMyFinanceAppState
 import com.frafio.myfinance.features.add.AddViewModel.Companion.REQUEST_EXPENSE_CODE
 import com.frafio.myfinance.testing.data.testExpense
+import com.frafio.myfinance.testing.repository.TestExpensesLocalRepository
 import com.frafio.myfinance.testing.repository.TestExpensesRepository
 import com.frafio.myfinance.testing.repository.TestIncomeRepository
 import com.frafio.myfinance.testing.repository.TestUserPreferencesRepository
@@ -30,6 +31,7 @@ import com.frafio.myfinance.testing.util.setThemedContent
 import com.frafio.myfinance.testing.util.string
 import androidx.compose.ui.unit.dp
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,7 +58,10 @@ class AddScreenTest {
     private val addExpense = RootKey.AddEditTransaction(RootKey.RequestType.Add, REQUEST_EXPENSE_CODE)
 
     private fun setScreen(navKey: RootKey.AddEditTransaction = addExpense, keyboard: FakeKeyboard = FakeKeyboard()) {
-        val viewModel = AddViewModel(expensesRepository, incomeRepository, LoadingRepository(), TestUserPreferencesRepository(), navKey)
+        val viewModel = AddViewModel(
+            expensesRepository, incomeRepository, LoadingRepository(), TestUserPreferencesRepository(),
+            TestExpensesLocalRepository(), UnconfinedTestDispatcher(), navKey,
+        )
         composeTestRule.setThemedContent(inline = true) {
             LaunchedEffect(Unit) { viewModel.uiEvents.collect { events += it } }
             keyboard.Content {

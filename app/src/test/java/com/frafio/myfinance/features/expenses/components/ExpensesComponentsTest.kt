@@ -1,10 +1,16 @@
 package com.frafio.myfinance.features.expenses.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -177,13 +183,13 @@ class ExpensesComponentsTest {
 
         composeTestRule.onNodeWithText(string(R.string.labels)).assertIsDisplayed()
         val toggles = composeTestRule.onAllNodes(isToggleable())
-        toggles[0].assertIsOff()
-        toggles[1].assertIsOn()
+        toggles[1].assertIsOff()
+        toggles[0].assertIsOn()
 
         composeTestRule.onNodeWithText("Travel").performClick()
-        toggles[0].assertIsOn()
+        toggles[1].assertIsOn()
         composeTestRule.onNodeWithText("Travel").performClick()
-        toggles[0].assertIsOff()
+        toggles[1].assertIsOff()
 
         assertThat(events).containsExactly("Travel:true", "Travel:false").inOrder()
     }
@@ -201,6 +207,81 @@ class ExpensesComponentsTest {
         val toggles = composeTestRule.onAllNodes(isToggleable())
         toggles[0].assertIsOn()
         toggles[1].assertIsOff()
+    }
+
+    @Test
+    fun labelsSheet_showsTheFirstFour_untilShowAll() {
+        composeTestRule.setThemedContent(inline = true) {
+            LabelsSheet(show = true, onDismiss = {}, labels = listOf("A", "B", "C", "D", "E", "F"), onLabelCheckedChanged = { _, _ -> })
+        }
+        assertLabels("A", "B", "C", "D")
+
+        composeTestRule.onNodeWithText(string(R.string.show_all_labels)).performClick()
+
+        assertLabels("A", "B", "C", "D", "E", "F")
+        composeTestRule.onNodeWithText(string(R.string.show_all_labels)).assertDoesNotExist()
+    }
+
+    @Test
+    fun labelsSheet_selectedLabels_comeFirst_beforeAndAfterShowAll() {
+        composeTestRule.setThemedContent(inline = true) {
+            LabelsSheet(
+                show = true, onDismiss = {}, labels = listOf("A", "B", "C", "D", "E", "F"),
+                expense = testExpense(labels = listOf("F", "C")), onLabelCheckedChanged = { _, _ -> },
+            )
+        }
+        assertLabels("C", "F", "A", "B")
+
+        composeTestRule.onNodeWithText(string(R.string.show_all_labels)).performClick()
+
+        assertLabels("C", "F", "A", "B", "D", "E")
+    }
+
+    @Test
+    fun labelsSheet_moreThanFourSelected_showsOnlyThem() {
+        composeTestRule.setThemedContent(inline = true) {
+            LabelsSheet(
+                show = true, onDismiss = {}, labels = listOf("A", "B", "C", "D", "E", "F", "G"),
+                selectedLabels = listOf("G", "F", "E", "D", "B"), onLabelCheckedChanged = { _, _ -> },
+            )
+        }
+
+        assertLabels("B", "D", "E", "F", "G")
+    }
+
+    @Test
+    fun labelsSheet_whileOpen_keepsItsRows_whenTheOrderAndTheSelectionChange() {
+        var labels by mutableStateOf(listOf("A", "B", "C", "D", "E"))
+        var selected by mutableStateOf(listOf("E"))
+        composeTestRule.setThemedContent(inline = true) {
+            LabelsSheet(show = true, onDismiss = {}, labels = labels, selectedLabels = selected, onLabelCheckedChanged = { _, _ -> })
+        }
+
+        labels = listOf("C", "E", "B", "A", "D")
+        selected = listOf("B")
+
+        assertLabels("E", "A", "B", "C")
+    }
+
+    @Test
+    fun labelsSheet_showAll_extendsTheSheet() {
+        composeTestRule.setThemedContent {
+            LabelsSheet(show = true, onDismiss = {}, labels = List(30) { "Label $it" }, onLabelCheckedChanged = { _, _ -> })
+        }
+        val title = composeTestRule.onNodeWithText(string(R.string.labels))
+        composeTestRule.waitForIdle()
+        val halfOpen = title.getUnclippedBoundsInRoot().top
+
+        composeTestRule.onNodeWithText(string(R.string.show_all_labels)).performClick()
+        composeTestRule.waitForIdle()
+
+        assertThat((halfOpen - title.getUnclippedBoundsInRoot().top).value).isGreaterThan(300f)
+    }
+
+    private fun assertLabels(vararg labels: String) {
+        val rows = composeTestRule.onAllNodes(isToggleable())
+        rows.assertCountEquals(labels.size)
+        labels.forEachIndexed { index, label -> rows[index].assertTextEquals(label) }
     }
 
     // endregion

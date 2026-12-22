@@ -4,21 +4,27 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +40,12 @@ import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.ExpenseCategories
 import com.frafio.myfinance.core.theme.MyFinanceTheme
+import kotlinx.coroutines.launch
+
+private const val SHORT_LIST_SIZE = 4
+
+// Not a String, which could be the name of a label.
+private const val SHOW_ALL_KEY = 0
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,10 +67,13 @@ fun LabelsSheet(
     val dialogLabel = expense?.getDateString() ?: stringResource(id = R.string.select)
     val labelFirst = expense == null
     val endContent = expense?.getPriceString()
+    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val scope = rememberCoroutineScope()
 
     AppBottomSheet(
         show = show,
-        onDismiss = onDismiss
+        onDismiss = onDismiss,
+        sheetState = sheetState
     ) {
         SheetDialog(
             modifier = modifier,
@@ -68,9 +83,17 @@ fun LabelsSheet(
             labelFirst = labelFirst,
             endContent = endContent
         ) {
+            // The selected ones first. Kept while the sheet is open, so that ticking a label doesn't move the rows.
+            val [selected, others] = remember(labels.toSet()) {
+                labels.partition { it in (expense?.labels ?: selectedLabels) }
+            }
+            val orderedLabels = selected + others
+            var showAll by remember { mutableStateOf(false) }
+            val visibleLabels = if (showAll) orderedLabels else orderedLabels.take(maxOf(SHORT_LIST_SIZE, selected.size))
+
             LazyColumn {
                 itemsIndexed(
-                    items = labels,
+                    items = visibleLabels,
                     key = { _, label -> label }
                 ) { index, label ->
                     LabelItem(
@@ -80,8 +103,26 @@ fun LabelsSheet(
                             ?: selectedLabels.contains(label),
                         onLabelCheckedChanged = onLabelCheckedChanged,
                         index = index,
-                        count = labels.size
+                        count = visibleLabels.size
                     )
+                }
+                if (visibleLabels.size < orderedLabels.size) {
+                    item(key = SHOW_ALL_KEY, contentType = SHOW_ALL_KEY) {
+                        FilledTonalButton(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                                .padding(top = 8.dp)
+                                .height(56.dp),
+                            onClick = {
+                                showAll = true
+                                scope.launch { sheetState.expand() }
+                            },
+                            shapes = ButtonDefaults.shapes()
+                        ) {
+                            Text(text = stringResource(id = R.string.show_all_labels))
+                        }
+                    }
                 }
             }
         }
@@ -134,7 +175,7 @@ fun LabelItem(
             ) {
                 CustomIconImage(
                     icon = icon,
-                    defaultRes = R.drawable.ic_sell_outline,
+                    defaultRes = R.drawable.ic_sell_filled,
                     tint = if (checked)
                         MaterialTheme.colorScheme.onPrimary
                     else
@@ -170,7 +211,10 @@ fun LabelsSheetPreview() {
             onDismiss = {},
             labels = listOf(
                 "Travel",
-                "Dinner"
+                "Dinner",
+                "Work",
+                "Gift",
+                "Holiday"
             ),
             onLabelCheckedChanged = { _, _ -> },
         )

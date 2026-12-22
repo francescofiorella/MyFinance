@@ -21,6 +21,7 @@ import com.frafio.myfinance.core.data.repository.UserPreferencesRepository
 import com.frafio.myfinance.core.utils.addTotalsToExpenses
 import com.frafio.myfinance.core.utils.addTotalsToExpensesWithoutToday
 import com.frafio.myfinance.core.utils.dateToUTCTimestamp
+import com.frafio.myfinance.features.labels.sortLabels
 import dagger.hilt.android.lifecycle.HiltViewModel
 import com.frafio.myfinance.core.di.Dispatcher
 import com.frafio.myfinance.core.di.MyFinanceDispatchers.Default
@@ -90,9 +91,14 @@ class ExpensesViewModel @Inject constructor(
     private val _uiEvents = MutableSharedFlow<ExpensesUiEvent>()
     val uiEvents: SharedFlow<ExpensesUiEvent> = _uiEvents.asSharedFlow()
 
-    val labels: StateFlow<List<String>> = userPreferencesRepository.userPreferencesFlow
-        .map { it.labels }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), userPreferencesRepository.userPreferencesFlow.value.labels)
+    /** In the order of the labels page; empty until loaded. */
+    val labels: StateFlow<List<String>> = combine(
+        userPreferencesRepository.userPreferencesFlow.map { it.labels }.distinctUntilChanged(),
+        expensesLocalRepository.getLabelled(),
+        ::sortLabels
+    )
+        .flowOn(defaultDispatcher)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val labelIcons: StateFlow<Map<String, CustomIcon>> = userPreferencesRepository.userPreferencesFlow
         .map { it.labelIcons }

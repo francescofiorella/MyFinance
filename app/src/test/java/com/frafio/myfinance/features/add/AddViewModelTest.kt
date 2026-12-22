@@ -12,6 +12,7 @@ import com.frafio.myfinance.features.add.AddViewModel.Companion.REQUEST_INCOME_C
 import com.frafio.myfinance.testing.data.testExpense
 import com.frafio.myfinance.testing.data.testIncome
 import com.frafio.myfinance.testing.data.testPreferences
+import com.frafio.myfinance.testing.repository.TestExpensesLocalRepository
 import com.frafio.myfinance.testing.repository.TestExpensesRepository
 import com.frafio.myfinance.testing.repository.TestIncomeRepository
 import com.frafio.myfinance.testing.repository.TestUserPreferencesRepository
@@ -37,12 +38,14 @@ class AddViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val expensesRepository = TestExpensesRepository()
+    private val expensesLocalRepository = TestExpensesLocalRepository()
     private val incomeRepository = TestIncomeRepository()
     private val loadingRepository = LoadingRepository()
     private val userPreferencesRepository = TestUserPreferencesRepository()
 
     private fun viewModel(navKey: RootKey.AddEditTransaction) = AddViewModel(
-        expensesRepository, incomeRepository, loadingRepository, userPreferencesRepository, navKey,
+        expensesRepository, incomeRepository, loadingRepository, userPreferencesRepository,
+        expensesLocalRepository, UnconfinedTestDispatcher(), navKey,
     )
 
     private val addExpense = RootKey.AddEditTransaction(RootKey.RequestType.Add, REQUEST_EXPENSE_CODE)
@@ -104,24 +107,27 @@ class AddViewModelTest {
     }
 
     @Test
-    fun allLabelsAndCurrency_areInitialisedFromPreferences() {
-        userPreferencesRepository.setPreferences(testPreferences(labels = listOf("a", "b"), currencyCode = "USD"))
+    fun currency_isInitialisedFromPreferences() {
+        userPreferencesRepository.setPreferences(testPreferences(currencyCode = "USD"))
         val viewModel = viewModel(addExpense)
 
-        assertThat(viewModel.allLabels.value).containsExactly("a", "b").inOrder()
         assertThat(viewModel.currencyCode.value).isEqualTo("USD")
     }
 
     @Test
-    fun allLabelsAndCurrency_followPreferences() = runTest {
+    fun labelsAndCurrency_followPreferences_withTheMostRecentLabelsFirst() = runTest {
         val viewModel = viewModel(addExpense)
         backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.allLabels.collect() }
         backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.labelIcons.collect() }
         backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.currencyCode.collect() }
 
-        userPreferencesRepository.setPreferences(testPreferences(labels = listOf("z"), labelIcons = mapOf("z" to CustomIcon.Emoji("🍝")), currencyCode = "GBP"))
+        userPreferencesRepository.setPreferences(testPreferences(labels = listOf("a", "y", "z"), labelIcons = mapOf("z" to CustomIcon.Emoji("🍝")), currencyCode = "GBP"))
+        expensesLocalRepository.sendExpenses(
+            testExpense(labels = listOf("a"), date = LocalDate.of(2023, 4, 9)),
+            testExpense(labels = listOf("z"), date = LocalDate.of(2024, 4, 9)),
+        )
 
-        assertThat(viewModel.allLabels.value).containsExactly("z")
+        assertThat(viewModel.allLabels.value).containsExactly("y", "z", "a").inOrder()
         assertThat(viewModel.labelIcons.value).containsExactly("z", CustomIcon.Emoji("🍝"))
         assertThat(viewModel.currencyCode.value).isEqualTo("GBP")
     }

@@ -34,6 +34,7 @@
     <string name="label">Label</string>
     <string name="create_label">Create new label</string>
     <string name="add_label">Add label</string>
+    <string name="show_all_labels">Show all labels</string>
 
     <string name="total_expenses">Total expenses</string>
     <string name="on_filters">Based on filters</string>

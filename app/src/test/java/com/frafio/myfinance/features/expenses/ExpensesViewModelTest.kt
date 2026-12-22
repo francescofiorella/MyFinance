@@ -152,11 +152,15 @@ class ExpensesViewModelTest {
     }
 
     @Test
-    fun labels_mirrorPreferences() = runTest {
-        userPreferencesRepository.setLabels(listOf("x"), mapOf("x" to CustomIcon.Emoji("🍝")))
+    fun labels_followPreferences_withTheMostRecentFirst() = runTest {
+        userPreferencesRepository.setLabels(listOf("a", "x", "z"), mapOf("x" to CustomIcon.Emoji("🍝")))
+        expensesLocalRepository.sendExpenses(
+            testExpense(labels = listOf("a"), date = yesterday),
+            testExpense(labels = listOf("z"), date = today),
+        )
         backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.labels.collect() }
         backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.labelIcons.collect() }
-        assertThat(viewModel.labels.value).containsExactly("x")
+        assertThat(viewModel.labels.value).containsExactly("x", "z", "a").inOrder()
         assertThat(viewModel.labelIcons.value).containsExactly("x", CustomIcon.Emoji("🍝"))
     }
 

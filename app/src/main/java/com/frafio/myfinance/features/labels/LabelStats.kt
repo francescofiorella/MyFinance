@@ -51,3 +51,7 @@ fun buildLabelGroups(
         .groupBy { it.last?.year }
         .map { [year, summaries] -> LabelGroup(year, summaries) }.toList()
 }
+
+/** The [labels] in the order of the labels page. */
+fun sortLabels(labels: List<String>, expenses: List<Expense>): List<String> =
+    buildLabelGroups(labels, expenses).flatMap { group -> group.summaries.map { it.label } }
