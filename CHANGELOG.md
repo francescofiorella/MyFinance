@@ -1,5 +1,18 @@
 # Changelog
 
+## 5.6.0
+
+### Features
+
+- Choose an icon or an emoji for each label
+- Show the selected and latest labels first in the label sheet
+- Expand the currency sheet when showing all the currencies
+
+### Bug fixes
+
+- Scroll to the end of the sheets that almost fill the screen
+- Align the category and currency grids with the rest of their sheets
+
 ## 5.5.1
 
 ### Bug fixes
