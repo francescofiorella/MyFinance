@@ -114,4 +114,6 @@ The source code of MyFinance is released under the [GNU General Public License v
 The license does not cover:
 - **The illustrations** (`app/src/main/res/drawable/image_*.xml`), which belong to Storyset and are subject to the [Storyset terms of use](https://storyset.com/terms).
 - **The Google Sans Flex font** (`app/src/main/res/font/google_sans_flex.ttf`), which is released under the [SIL Open Font License 1.1](https://openfontlicense.org).
+- **The Material Symbols Rounded font** (`app/src/main/res/font/material_symbols_rounded_filled.ttf`) and its list of icons (`app/src/main/assets/material_symbols.tsv`), which are released under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+- **The list of emojis** (`app/src/main/assets/emojis.tsv`), which comes from the AndroidX Emoji2 library, released under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), with names from Unicode CLDR, released under the [Unicode License](https://www.unicode.org/license.txt).
 - **The MyFinance name and icon**, which may not be used for other apps or modified versions.

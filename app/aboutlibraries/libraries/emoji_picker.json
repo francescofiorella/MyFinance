@@ -1,0 +1,15 @@
+{
+  "uniqueId": "androidx.emoji2:emoji2-emojipicker",
+  "artifactVersion": "1.7.0",
+  "name": "Emoji2 Emoji Picker",
+  "description": "The list of emojis to choose from.",
+  "website": "https://developer.android.com/jetpack/androidx/releases/emoji2",
+  "developers": [
+    {
+      "name": "The Android Open Source Project"
+    }
+  ],
+  "licenses": [
+    "Apache-2.0"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "uniqueId": "org.unicode:cldr",
+  "artifactVersion": "48.0.0",
+  "name": "Unicode CLDR",
+  "description": "The names of the emojis.",
+  "website": "https://cldr.unicode.org",
+  "developers": [
+    {
+      "name": "Unicode, Inc.",
+      "organisationUrl": "https://www.unicode.org"
+    }
+  ],
+  "licenses": [
+    "Unicode-3.0"
+  ]
+}

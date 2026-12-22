@@ -48,6 +48,14 @@ class GeneratedLicensesTest {
     }
 
     @Test
+    fun includesTheEmojis_withTheUnicodeLicenseForTheirNames() {
+        assertThat(ids).contains("androidx.emoji2:emoji2-emojipicker")
+        val names = libs.libraries.single { it.uniqueId == "org.unicode:cldr" }
+
+        assertThat(names.licenses.single().licenseContent).startsWith("UNICODE LICENSE V3")
+    }
+
+    @Test
     fun excludesTestOnlyDependencies() {
         listOf("robolectric", "roborazzi", "turbine", "com.google.truth", "mockwebserver", "junit").forEach { testOnly ->
             assertThat(ids.filter { it.contains(testOnly) }).isEmpty()
