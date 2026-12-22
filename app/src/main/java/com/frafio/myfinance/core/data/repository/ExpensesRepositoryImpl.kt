@@ -1,6 +1,7 @@
 package com.frafio.myfinance.core.data.repository
 
 import com.frafio.myfinance.core.data.manager.ExpensesSyncManager
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.DeleteLabelResult
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.FinanceResult
@@ -44,8 +45,8 @@ class ExpensesRepositoryImpl @Inject constructor(private val expensesManager: Ex
         return expensesManager.updateExpenseLabels(expenseId, label, isAddition)
     }
 
-    override suspend fun addLabel(label: String): FinanceResult {
-        return expensesManager.addLabel(label)
+    override suspend fun addLabel(label: String, icon: CustomIcon?): FinanceResult {
+        return expensesManager.addLabel(label, icon)
     }
 
     override suspend fun deleteLabel(label: String): DeleteLabelResult {
@@ -56,8 +57,12 @@ class ExpensesRepositoryImpl @Inject constructor(private val expensesManager: Ex
         return expensesManager.editLabel(oldName, newName)
     }
 
-    override suspend fun undoDeleteLabel(label: String, affectedExpenses: List<Expense>): FinanceResult {
-        return expensesManager.undoDeleteLabel(label, affectedExpenses)
+    override suspend fun setLabelIcon(label: String, icon: CustomIcon?): FinanceResult {
+        return expensesManager.setLabelIcon(label, icon)
+    }
+
+    override suspend fun undoDeleteLabel(label: String, icon: CustomIcon?, affectedExpenses: List<Expense>): FinanceResult {
+        return expensesManager.undoDeleteLabel(label, icon, affectedExpenses)
     }
 
     override fun startSnapshotListener(

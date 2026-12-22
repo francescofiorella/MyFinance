@@ -47,7 +47,7 @@ class DataStoreModuleTest {
         assertThat(before.asMap()).isEmpty()
 
         repository.updateMonthlyBudget(123.45)
-        repository.updateLabels(listOf("Work", "Dinner"))
+        repository.updateLabels(listOf("Work", "Dinner"), emptyMap())
         repository.updateUser(testUser())
 
         val stored = dataStore.data.first()

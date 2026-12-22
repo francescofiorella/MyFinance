@@ -1,9 +1,11 @@
 package com.frafio.myfinance.features.labeldetail
 
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.repository.PendingExpensesFilter
 import com.frafio.myfinance.core.navigation.RootKey
 import com.frafio.myfinance.testing.data.testExpense
 import com.frafio.myfinance.testing.repository.TestExpensesLocalRepository
+import com.frafio.myfinance.testing.repository.TestUserPreferencesRepository
 import com.frafio.myfinance.testing.util.MainDispatcherRule
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.collect
@@ -22,12 +24,13 @@ class LabelDetailViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val expensesLocalRepository = TestExpensesLocalRepository()
+    private val userPreferencesRepository = TestUserPreferencesRepository()
     private val pendingExpensesFilter = PendingExpensesFilter()
     private lateinit var viewModel: LabelDetailViewModel
 
     @Before
     fun setup() {
-        viewModel = LabelDetailViewModel(expensesLocalRepository, pendingExpensesFilter, UnconfinedTestDispatcher(), RootKey.LabelDetail("Japan"))
+        viewModel = LabelDetailViewModel(expensesLocalRepository, userPreferencesRepository, pendingExpensesFilter, UnconfinedTestDispatcher(), RootKey.LabelDetail("Japan"))
     }
 
     @Test
@@ -52,6 +55,18 @@ class LabelDetailViewModelTest {
         val state = viewModel.uiState.value as LabelDetailUiState.Loaded
         assertThat(state.stats.total).isEqualTo(950.0)
         assertThat(state.stats.count).isEqualTo(2)
+    }
+
+    @Test
+    fun icon_isTheOneOfTheLabel_andFollowsPreferences() = runTest {
+        collectState()
+        expensesLocalRepository.sendExpenses(testExpense(labels = listOf("Japan")))
+        assertThat((viewModel.uiState.value as LabelDetailUiState.Loaded).icon).isNull()
+
+        val flight = CustomIcon.Symbol("flight", 0xe539)
+        userPreferencesRepository.setLabels(listOf("Japan", "Work"), mapOf("Japan" to flight, "Work" to CustomIcon.Emoji("💼")))
+
+        assertThat((viewModel.uiState.value as LabelDetailUiState.Loaded).icon).isEqualTo(flight)
     }
 
     @Test

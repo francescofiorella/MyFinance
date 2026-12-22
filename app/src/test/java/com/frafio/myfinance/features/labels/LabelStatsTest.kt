@@ -1,5 +1,6 @@
 package com.frafio.myfinance.features.labels
 
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.testing.data.testExpense
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
@@ -40,6 +41,15 @@ class LabelStatsTest {
 
         assertThat(summary.count).isEqualTo(1)
         assertThat(summary.total).isEqualTo(50.0)
+    }
+
+    @Test
+    fun eachLabel_getsItsOwnIcon() {
+        val flight = CustomIcon.Symbol("flight", 0xe539)
+
+        val summaries = buildLabelGroups(listOf("Japan", "Work"), emptyList(), mapOf("Japan" to flight)).single().summaries
+
+        assertThat(summaries.map { it.label to it.icon }).containsExactly("Japan" to flight, "Work" to null)
     }
 
     @Test

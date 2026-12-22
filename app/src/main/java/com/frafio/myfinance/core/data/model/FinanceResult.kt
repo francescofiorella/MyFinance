@@ -11,5 +11,6 @@ data class FinanceResult(private val result: FinanceCode, val itemId: String? = 
 
 data class DeleteLabelResult(
     val financeResult: FinanceResult,
-    val affectedExpenses: List<Expense> = emptyList()
+    val affectedExpenses: List<Expense> = emptyList(),
+    val icon: CustomIcon? = null
 )

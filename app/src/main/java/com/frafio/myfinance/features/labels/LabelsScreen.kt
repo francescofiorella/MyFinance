@@ -12,6 +12,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,10 +21,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -60,21 +62,28 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -85,22 +94,30 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.AppTopBar
 import com.frafio.myfinance.core.components.ConfirmationSheetDialog
+import com.frafio.myfinance.core.components.CustomIconImage
 import com.frafio.myfinance.core.components.EmptyStateTransition
 import com.frafio.myfinance.core.components.EmptyView
+import com.frafio.myfinance.core.components.IconPickerSheet
 import com.frafio.myfinance.core.components.SectionTitle
+import com.frafio.myfinance.core.components.SwipeableSnackbarHost
 import com.frafio.myfinance.core.components.animateScrollToEntry
 import com.frafio.myfinance.core.components.rememberImeTargetInsets
-import com.frafio.myfinance.core.components.SwipeableSnackbarHost
+import com.frafio.myfinance.core.data.model.CustomIcon
+import com.frafio.myfinance.core.data.model.EmojiCatalog
+import com.frafio.myfinance.core.data.model.IconCatalog
 import com.frafio.myfinance.core.navigation.MyFinanceAppState
 import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.core.utils.dateRangeToString
 import com.frafio.myfinance.core.utils.doubleToPrice
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 private const val KEYBOARD_CLOSE_TIMEOUT_MS = 500L
+
+private val CustomIconSaver = Saver<CustomIcon?, String>(save = { it?.encoded }, restore = CustomIcon::decode)
 
 /** With [startEditing] the screen opens in edit mode, and going back closes it instead of ending the edit mode. */
 @Composable
@@ -116,6 +133,15 @@ fun LabelsScreen(
 
     var isEditing by rememberSaveable { mutableStateOf(startEditing) }
     var showDeletionConfirmationSheet by remember { mutableStateOf(value = false) }
+
+    // Ready before the icon picker opens.
+    val context = LocalContext.current
+    LaunchedEffect(isEditing) {
+        if (isEditing) {
+            launch { IconCatalog.load(context) }
+            launch { EmojiCatalog.load(context) }
+        }
+    }
 
     val backEndsEditing = isEditing && !startEditing
     BackHandler(enabled = backEndsEditing) { isEditing = false }
@@ -146,12 +172,13 @@ fun LabelsScreen(
         onStartEditing = { isEditing = true },
         onBackClick = { if (backEndsEditing) isEditing = false else onBackClick() },
         onLabelClick = onLabelClick,
-        onAddLabel = { viewModel.addLabel(it) },
+        onAddLabel = viewModel::addLabel,
         onDeleteLabel = {
             viewModel.setEditingLabel(it)
             showDeletionConfirmationSheet = true
         },
         onEditLabel = { old, new -> viewModel.editLabel(old, new) },
+        onSetIcon = viewModel::setLabelIcon,
         snackbarHost = { SwipeableSnackbarHost(hostState = appState.snackbarHostState) }
     )
 }
@@ -168,15 +195,21 @@ fun LabelsContent(
     onStartEditing: () -> Unit,
     onBackClick: () -> Unit,
     onLabelClick: (String) -> Unit,
-    onAddLabel: (String) -> Unit,
+    onAddLabel: (String, CustomIcon?) -> Unit,
     onDeleteLabel: (String) -> Unit,
     onEditLabel: (String, String) -> Unit,
+    onSetIcon: (String, CustomIcon?) -> Unit,
     snackbarHost: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val focusManager = LocalFocusManager.current
 
     val newLabelState = rememberTextFieldState()
+    var newLabelIcon by rememberSaveable(stateSaver = CustomIconSaver) { mutableStateOf(null) }
+    val clearNewLabel = {
+        newLabelState.clearText()
+        newLabelIcon = null
+    }
     // Leaving edit mode discards the rename.
     var renamingLabel by remember(isEditing) { mutableStateOf<String?>(null) }
     val editLabelState = rememberTextFieldState()
@@ -197,7 +230,7 @@ fun LabelsContent(
     // Leaving edit mode also discards a half-typed label.
     LaunchedEffect(isEditing) {
         if (!isEditing) {
-            newLabelState.clearText()
+            clearNewLabel()
             focusManager.clearFocus()
         }
     }
@@ -228,6 +261,16 @@ fun LabelsContent(
     val fadeSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     val scaleSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val slideSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntOffset>()
+
+    // Null is the label being created. It stays set while the sheet closes.
+    var iconLabel by remember { mutableStateOf<String?>(null) }
+    var showIconPicker by remember { mutableStateOf(value = false) }
+    val pickIcon = { label: String? ->
+        cancelRename()
+        focusManager.clearFocus()
+        iconLabel = label
+        showIconPicker = true
+    }
 
     val newLabel = newLabelState.text.trim().toString()
     val isLabelValid = groups != null && newLabel.isNotEmpty() && allLabels.none { it.equals(newLabel, ignoreCase = true) }
@@ -279,11 +322,14 @@ fun LabelsContent(
                 NewLabelItem(
                     modifier = Modifier.widthIn(max = BottomSheetDefaults.SheetMaxWidth),
                     state = newLabelState,
+                    icon = newLabelIcon,
                     isValid = isLabelValid,
+                    onIconClick = { pickIcon(null) },
+                    onClear = clearNewLabel,
                     onConfirm = {
                         addedLabel = newLabel
-                        onAddLabel(newLabel)
-                        newLabelState.clearText()
+                        onAddLabel(newLabel, newLabelIcon)
+                        clearNewLabel()
                         focusManager.clearFocus()
                     }
                 )
@@ -332,6 +378,7 @@ fun LabelsContent(
                                         renamingLabel = label
                                     },
                                     onDeleteClick = { onDeleteLabel(label) },
+                                    onIconClick = { pickIcon(label) },
                                     onConfirmEdit = {
                                         val newName = editLabelState.text.trim().toString()
                                         labelKeys.onRename(label, newName)
@@ -352,13 +399,25 @@ fun LabelsContent(
             }
         }
     }
+
+    IconPickerSheet(
+        show = showIconPicker,
+        title = iconLabel ?: newLabel.ifEmpty { stringResource(id = R.string.create_label) },
+        current = if (iconLabel == null) newLabelIcon else groups.orEmpty().flatMap { it.summaries }.find { it.label == iconLabel }?.icon,
+        defaultRes = R.drawable.ic_sell_filled,
+        onPick = { icon -> iconLabel?.let { onSetIcon(it, icon) } ?: run { newLabelIcon = icon } },
+        onDismiss = { showIconPicker = false }
+    )
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun NewLabelItem(
     state: TextFieldState,
+    icon: CustomIcon?,
     isValid: Boolean,
+    onIconClick: () -> Unit,
+    onClear: () -> Unit,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -370,16 +429,16 @@ fun NewLabelItem(
             shape = ListItemDefaults.shapes().selectedShape
         ),
         leadingContent = {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(MaterialShapes.Cookie12Sided.toShape())
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
-                contentAlignment = Alignment.Center
+            EditableIcon(
+                isEditable = true,
+                showBadge = icon != null,
+                description = stringResource(id = R.string.choose_icon),
+                shape = MaterialShapes.Cookie12Sided.toShape(),
+                onClick = onIconClick
             ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_add_filled),
-                    contentDescription = null,
+                CustomIconImage(
+                    icon = icon,
+                    defaultRes = R.drawable.ic_add_filled,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
@@ -410,13 +469,15 @@ fun NewLabelItem(
         },
         trailingContent = {
             Row {
-                if (state.text.isNotEmpty()) {
-                    IconButton(onClick = { state.clearText() }) {
+                if (state.text.isNotEmpty() || icon != null) {
+                    IconButton(onClick = onClear) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_cancel_filled),
                             contentDescription = stringResource(id = R.string.clear)
                         )
                     }
+                }
+                if (state.text.isNotEmpty()) {
                     Spacer(modifier = Modifier.width(14.dp))
                     FilledIconButton(
                         onClick = onConfirm,
@@ -451,6 +512,7 @@ fun LabelItem(
     onClick: () -> Unit,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
+    onIconClick: () -> Unit,
     onConfirmEdit: () -> Unit,
     onCancelEdit: () -> Unit,
     focusRequester: FocusRequester,
@@ -493,26 +555,18 @@ fun LabelItem(
         .padding(horizontal = 16.dp)
         .padding(bottom = if (index == count - 1) 0.dp else 2.dp)
     val leadingContent: @Composable () -> Unit = {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(
-                    if (isRenaming)
-                        MaterialTheme.colorScheme.primary
-                    else
-                        MaterialTheme.colorScheme.secondaryContainer
-                ),
-            contentAlignment = Alignment.Center
+        EditableIcon(
+            isEditable = isEditing && !isRenaming,
+            description = stringResource(id = R.string.change_icon_of, label),
+            color = if (isRenaming) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+            onClick = onIconClick
         ) {
-            Icon(
-                painter = painterResource(
-                    id = if (isRenaming)
-                        R.drawable.ic_edit_outline
-                    else
-                        R.drawable.ic_sell_filled
-                ),
-                contentDescription = null,
+            CustomIconImage(
+                icon = summary.icon.takeUnless { isRenaming },
+                defaultRes = if (isRenaming)
+                    R.drawable.ic_edit_outline
+                else
+                    R.drawable.ic_sell_filled,
                 tint = if (isRenaming)
                     MaterialTheme.colorScheme.onPrimary
                 else
@@ -602,6 +656,59 @@ fun LabelItem(
             trailingContent = trailingContent,
             modifier = rowModifier
         )
+    }
+}
+
+/** The [icon] of a row; when [isEditable] a tap changes it, as a small pencil shows. */
+@Composable
+private fun EditableIcon(
+    isEditable: Boolean,
+    description: String,
+    onClick: () -> Unit,
+    shape: Shape = CircleShape,
+    color: Color = MaterialTheme.colorScheme.secondaryContainer,
+    showBadge: Boolean = isEditable,
+    icon: @Composable () -> Unit
+) {
+    val clickModifier = if (isEditable) {
+        Modifier
+            .testTag("label_icon")
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description }
+    } else {
+        Modifier
+    }
+
+    Box {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(shape)
+                .background(color)
+                .then(clickModifier),
+            contentAlignment = Alignment.Center
+        ) {
+            icon()
+        }
+        AnimatedVisibility(
+            visible = showBadge,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .offset(x = 4.dp, y = 4.dp),
+            enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
+            exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec())
+        ) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_edit_filled),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier
+                    .size(16.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary)
+                    .padding(3.dp)
+            )
+        }
     }
 }
 
@@ -704,8 +811,8 @@ fun sampleLabelGroups(): List<LabelGroup> = listOf(
     LabelGroup(
         year = 2025,
         summaries = listOf(
-            LabelSummary("Japan 2025", 3240.5, 18, LocalDate.of(2025, 2, 3), LocalDate.of(2025, 8, 19)),
-            LabelSummary("Wedding", 860.0, 1, LocalDate.of(2025, 5, 10), LocalDate.of(2025, 5, 10)),
+            LabelSummary("Japan 2025", 3240.5, 18, LocalDate.of(2025, 2, 3), LocalDate.of(2025, 8, 19), CustomIcon.Symbol("flight", 0xe539)),
+            LabelSummary("Wedding", 860.0, 1, LocalDate.of(2025, 5, 10), LocalDate.of(2025, 5, 10), CustomIcon.Emoji("💍")),
             LabelSummary("Home renovation", 5120.0, 23, LocalDate.of(2024, 3, 2), LocalDate.of(2025, 4, 28))
         )
     ),
@@ -728,9 +835,10 @@ fun LabelsPreview() {
             onStartEditing = {},
             onBackClick = {},
             onLabelClick = {},
-            onAddLabel = {},
+            onAddLabel = { _, _ -> },
             onDeleteLabel = {},
             onEditLabel = { _, _ -> },
+            onSetIcon = { _, _ -> },
             snackbarHost = {}
         )
     }
@@ -746,9 +854,10 @@ fun LabelsEditingPreview() {
             onStartEditing = {},
             onBackClick = {},
             onLabelClick = {},
-            onAddLabel = {},
+            onAddLabel = { _, _ -> },
             onDeleteLabel = {},
             onEditLabel = { _, _ -> },
+            onSetIcon = { _, _ -> },
             snackbarHost = {}
         )
     }
@@ -764,9 +873,10 @@ fun LabelsEmptyPreview() {
             onStartEditing = {},
             onBackClick = {},
             onLabelClick = {},
-            onAddLabel = {},
+            onAddLabel = { _, _ -> },
             onDeleteLabel = {},
             onEditLabel = { _, _ -> },
+            onSetIcon = { _, _ -> },
             snackbarHost = {}
         )
     }

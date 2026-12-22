@@ -101,6 +101,7 @@ internal fun ScreenshotExpenses(
         isSearchExpanded = isSearchExpanded,
         selectedCategories = selectedCategories,
         selectedLabels = selectedLabels,
+        labelIcons = screenshotLabelIcons,
         dateRange = dateRange,
         scrollRequests = flowOf(null),
         itemMetadata = screenshotExpensesMetadata,

@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
@@ -24,13 +23,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.AppBottomSheet
+import com.frafio.myfinance.core.components.CustomIconImage
 import com.frafio.myfinance.core.components.SheetDialog
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.ExpenseCategories
 import com.frafio.myfinance.core.theme.MyFinanceTheme
@@ -43,6 +43,7 @@ fun LabelsSheet(
     modifier: Modifier = Modifier,
     expense: Expense? = null,
     labels: List<String> = listOf(),
+    labelIcons: Map<String, CustomIcon> = emptyMap(),
     selectedLabels: List<String> = listOf(),
     onLabelCheckedChanged: (String, Boolean) -> Unit,
 ) {
@@ -74,6 +75,7 @@ fun LabelsSheet(
                 ) { index, label ->
                     LabelItem(
                         label = label,
+                        icon = labelIcons[label],
                         initialSelected = expense?.labels?.contains(label)
                             ?: selectedLabels.contains(label),
                         onLabelCheckedChanged = onLabelCheckedChanged,
@@ -90,6 +92,7 @@ fun LabelsSheet(
 fun LabelItem(
     modifier: Modifier = Modifier,
     label: String,
+    icon: CustomIcon?,
     initialSelected: Boolean,
     onLabelCheckedChanged: (String, Boolean) -> Unit,
     index: Int,
@@ -129,9 +132,9 @@ fun LabelItem(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_sell_outline),
-                    contentDescription = null,
+                CustomIconImage(
+                    icon = icon,
+                    defaultRes = R.drawable.ic_sell_outline,
                     tint = if (checked)
                         MaterialTheme.colorScheme.onPrimary
                     else

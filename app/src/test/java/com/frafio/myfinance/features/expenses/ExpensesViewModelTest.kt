@@ -5,6 +5,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import com.frafio.myfinance.core.components.ScrollRequest
 import com.frafio.myfinance.core.data.enums.db.FinanceCode
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.FinanceResult
 import com.frafio.myfinance.core.data.repository.LoadingRepository
@@ -152,9 +153,11 @@ class ExpensesViewModelTest {
 
     @Test
     fun labels_mirrorPreferences() = runTest {
-        userPreferencesRepository.setLabels(listOf("x"))
+        userPreferencesRepository.setLabels(listOf("x"), mapOf("x" to CustomIcon.Emoji("🍝")))
         backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.labels.collect() }
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.labelIcons.collect() }
         assertThat(viewModel.labels.value).containsExactly("x")
+        assertThat(viewModel.labelIcons.value).containsExactly("x", CustomIcon.Emoji("🍝"))
     }
 
     @Test

@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import com.frafio.charts.R as ChartsR
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.utils.doubleToPriceWithoutDecimals
@@ -73,7 +74,7 @@ class LabelDetailScreenScreenshotTests {
     private fun Detail(label: String, expenses: List<Expense>) {
         LabelDetailContent(
             label = label,
-            state = LabelDetailUiState.Loaded(buildLabelDetail(expenses)!!),
+            state = LabelDetailUiState.Loaded(buildLabelDetail(expenses)!!, CustomIcon.Symbol("flight", 0xe539)),
             onBackClick = {},
             onSeeAllExpenses = {},
             onFrequentExpenseClick = {},

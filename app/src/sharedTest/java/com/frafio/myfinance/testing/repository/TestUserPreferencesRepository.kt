@@ -1,5 +1,6 @@
 package com.frafio.myfinance.testing.repository
 
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.User
 import com.frafio.myfinance.core.data.repository.UserPreferencesData
 import com.frafio.myfinance.core.data.repository.UserPreferencesRepository
@@ -41,8 +42,8 @@ class TestUserPreferencesRepository : UserPreferencesRepository {
         preferences.update { it.copy(currencyCode = currencyCode) }
     }
 
-    override suspend fun updateLabels(labels: List<String>) {
-        preferences.update { it.copy(labels = labels.toSet().sorted()) }
+    override suspend fun updateLabels(labels: List<String>, icons: Map<String, CustomIcon>) {
+        preferences.update { it.copy(labels = labels.toSet().sorted(), labelIcons = icons) }
     }
 
     override suspend fun updateLastExpensesSync(timestamp: Long) {
@@ -88,7 +89,8 @@ class TestUserPreferencesRepository : UserPreferencesRepository {
         preferences.value = data
     }
 
-    fun setLabels(labels: List<String>) = preferences.update { it.copy(labels = labels) }
+    fun setLabels(labels: List<String>, icons: Map<String, CustomIcon> = emptyMap()) =
+        preferences.update { it.copy(labels = labels, labelIcons = icons) }
 
     fun setMonthlyBudget(budget: Double) = preferences.update { it.copy(monthlyBudget = budget) }
 

@@ -2,6 +2,7 @@ package com.frafio.myfinance.core.data.repository
 
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.User
 import com.frafio.myfinance.testing.data.testUser
 import com.frafio.myfinance.testing.util.InMemoryDataStore
@@ -86,15 +87,26 @@ class UserPreferencesRepositoryTest {
 
     @Test
     fun updateLabels_returnsThemSortedCaseSensitively() = testScope.runTest {
-        subject.updateLabels(listOf("zeta", "alpha", "Mid"))
+        subject.updateLabels(listOf("zeta", "alpha", "Mid"), emptyMap())
         assertThat(subject.userPreferencesFlow.first().labels)
             .containsExactly("Mid", "alpha", "zeta").inOrder()
     }
 
     @Test
     fun updateLabels_collapsesDuplicates() = testScope.runTest {
-        subject.updateLabels(listOf("a", "a", "b"))
+        subject.updateLabels(listOf("a", "a", "b"), emptyMap())
         assertThat(subject.userPreferencesFlow.first().labels).containsExactly("a", "b").inOrder()
+    }
+
+    @Test
+    fun updateLabels_roundTripsTheIcons_andReplacesThem() = testScope.runTest {
+        val icons = mapOf("a" to CustomIcon.Symbol("flight", 0xe539), "b" to CustomIcon.Emoji("💍"))
+
+        subject.updateLabels(listOf("a", "b"), icons)
+        assertThat(subject.userPreferencesFlow.first().labelIcons).isEqualTo(icons)
+
+        subject.updateLabels(listOf("a", "b"), icons - "a")
+        assertThat(subject.userPreferencesFlow.first().labelIcons).isEqualTo(icons - "a")
     }
 
     @Test
@@ -127,7 +139,7 @@ class UserPreferencesRepositoryTest {
     @Test
     fun clearUserData_removesOnlyTheUser() = testScope.runTest {
         subject.updateUser(testUser())
-        subject.updateLabels(listOf("keep"))
+        subject.updateLabels(listOf("keep"), emptyMap())
         subject.updateCurrencyCode("GBP")
         subject.updateMonthlyBudget(500.0)
         subject.updateProPicChoice("avatar_1")

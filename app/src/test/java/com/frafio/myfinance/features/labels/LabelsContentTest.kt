@@ -3,6 +3,7 @@ package com.frafio.myfinance.features.labels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasNoClickAction
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -25,6 +27,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import com.frafio.myfinance.R
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.utils.dateRangeToString
 import com.frafio.myfinance.core.utils.doubleToPrice
 import com.frafio.myfinance.testing.util.FakeKeyboard
@@ -63,9 +66,10 @@ class LabelsContentTest {
                 onStartEditing = { isEditing = true },
                 onBackClick = { events += "back" },
                 onLabelClick = { events += "label:$it" },
-                onAddLabel = { events += "add:$it" },
+                onAddLabel = { label, icon -> events += "add:$label" + icon?.let { ">${it.encoded}" }.orEmpty() },
                 onDeleteLabel = { events += "delete:$it" },
                 onEditLabel = { old, new -> events += "edit:$old>$new" },
+                onSetIcon = { label, icon -> events += "icon:$label>${icon?.encoded}" },
                 snackbarHost = {},
             )
         }
@@ -318,12 +322,13 @@ class LabelsContentTest {
                 onStartEditing = {},
                 onBackClick = {},
                 onLabelClick = {},
-                onAddLabel = { added ->
+                onAddLabel = { added, _ ->
                     val [unused, used] = groups.partition { it.year == null }
                     groups = unusedGroup((unused.flatMap { group -> group.summaries.map { it.label } } + added).sorted()) + used
                 },
                 onDeleteLabel = {},
                 onEditLabel = { _, _ -> },
+                onSetIcon = { label, icon -> events += "icon:$label>${icon?.encoded}" },
                 snackbarHost = {},
             )
         }
@@ -397,9 +402,10 @@ class LabelsContentTest {
                 onStartEditing = {},
                 onBackClick = {},
                 onLabelClick = {},
-                onAddLabel = { groups = unusedGroup(listOf(it)) },
+                onAddLabel = { label, _ -> groups = unusedGroup(listOf(label)) },
                 onDeleteLabel = { groups = emptyList() },
                 onEditLabel = { _, _ -> },
+                onSetIcon = { label, icon -> events += "icon:$label>${icon?.encoded}" },
                 snackbarHost = {},
             )
         }
@@ -434,9 +440,10 @@ class LabelsContentTest {
                     onStartEditing = {},
                     onBackClick = {},
                     onLabelClick = {},
-                    onAddLabel = {},
+                    onAddLabel = { _, _ -> },
                     onDeleteLabel = {},
                     onEditLabel = { _, _ -> },
+                    onSetIcon = { label, icon -> events += "icon:$label>${icon?.encoded}" },
                     snackbarHost = {},
                 )
             }
@@ -454,4 +461,92 @@ class LabelsContentTest {
 
         keyboard.assertAbove(composeTestRule, editField())
     }
+
+    // region icons
+
+    private fun rowIcon(label: String) = composeTestRule.onNodeWithContentDescription(string(R.string.change_icon_of, label))
+    private fun iconPicker() = composeTestRule.onNodeWithTag("icon_picker_grid")
+
+    @OptIn(ExperimentalTestApi::class)
+    private fun awaitIcon(name: String) = composeTestRule.waitUntilAtLeastOneExists(hasContentDescription(name), 10_000)
+
+    @Test
+    fun pickingAnIcon_onlyWhileEditing_setsItForThatLabel_andClosesThePicker() {
+        setGroups()
+        rowIcon("Paris 2026").assertDoesNotExist()
+
+        pencil().performClick()
+        rowIcon("Paris 2026").performClick()
+        // Without an icon there is nothing to reset.
+        composeTestRule.onNodeWithTag("icon_picker_default").assertDoesNotExist()
+        awaitIcon("luggage")
+
+        composeTestRule.onNodeWithContentDescription("luggage").performClick()
+
+        val luggage = events.single().substringAfter("icon:Paris 2026>").let(CustomIcon::decode) as CustomIcon.Symbol
+        assertThat(luggage.name).isEqualTo("luggage")
+        iconPicker().assertDoesNotExist()
+    }
+
+    private fun pickIconOfTheNewLabel() {
+        composeTestRule.onNodeWithContentDescription(string(R.string.choose_icon)).performClick()
+        awaitIcon("luggage")
+        composeTestRule.onNodeWithContentDescription("luggage").performClick()
+    }
+
+    @Test
+    fun theNewLabel_isCreatedWithTheChosenIcon_andTheNextOneWithout() {
+        setGroups(editing = true)
+        newLabelField().performTextInput("Gift")
+        pickIconOfTheNewLabel()
+        confirm().performClick()
+
+        newLabelField().performTextInput("Work")
+        confirm().performClick()
+
+        assertThat(events).hasSize(2)
+        assertThat(events[0]).startsWith("add:Gift>symbol:luggage:")
+        assertThat(events[1]).isEqualTo("add:Work")
+    }
+
+    @Test
+    fun theIconOfTheNewLabel_isDiscarded_byTheClearButton_andWhenLeavingTheEditMode() {
+        setGroups(editing = true)
+        pickIconOfTheNewLabel()
+        composeTestRule.onNodeWithContentDescription(string(R.string.clear)).performClick()
+        newLabelField().performTextInput("Gift")
+        confirm().performClick()
+
+        pickIconOfTheNewLabel()
+        isEditing = false
+        composeTestRule.waitForIdle()
+        isEditing = true
+        newLabelField().performTextInput("Work")
+        confirm().performClick()
+
+        assertThat(events).containsExactly("add:Gift", "add:Work").inOrder()
+    }
+
+    @Test
+    fun useDefault_removesTheIcon() {
+        setGroups(editing = true)
+        rowIcon("Japan 2025").performClick()
+
+        composeTestRule.onNodeWithTag("icon_picker_default").performClick()
+
+        assertThat(events).containsExactly("icon:Japan 2025>null")
+    }
+
+    @Test
+    fun theIcon_ofTheRowBeingRenamed_cannotBeChanged_andAnotherOneCancelsTheRename() {
+        setGroups(editing = true)
+        editButtons()[0].performClick()
+        rowIcon("Paris 2026").assertDoesNotExist()
+
+        rowIcon("Japan 2025").performClick()
+
+        rowIcon("Paris 2026").assertExists()
+    }
+
+    // endregion
 }

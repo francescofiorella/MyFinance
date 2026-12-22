@@ -49,6 +49,7 @@ fun EntryProviderScope<NavKey>.labelsEntry(
                                     viewModel.undoDeleteLabel(
                                         appState.coroutineScope,
                                         event.label,
+                                        event.icon,
                                         event.affectedExpenses
                                     )
                                 }

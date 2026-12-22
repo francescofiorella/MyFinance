@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.preview.PreviewTransactions
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.ExpenseCategories
 import com.frafio.myfinance.core.data.model.Transaction
@@ -47,6 +48,7 @@ import com.frafio.myfinance.core.theme.MyFinanceTheme
 /**
  * A transaction row. Each interaction is off when its callback is null: without [onClick] and
  * [onLongClick] the row can't be clicked, and without [onIconClick] the category icon isn't a button.
+ * Null [labelIcons] leave the icons out of the label chips.
  */
 @Composable
 fun TransactionListItem(
@@ -57,6 +59,7 @@ fun TransactionListItem(
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     supportingText: String? = null,
+    labelIcons: Map<String, CustomIcon>? = null,
     onIconClick: (() -> Unit)? = null
 ) {
     val expense = transaction as? Expense
@@ -83,7 +86,7 @@ fun TransactionListItem(
         )
     val supportingContent: @Composable () -> Unit = {
         key(transaction.id) {
-            LabelChips(labels = expense?.labels.orEmpty())
+            LabelChips(labels = expense?.labels.orEmpty(), icons = labelIcons)
         }
     }
     val content: @Composable () -> Unit = {
@@ -193,7 +196,7 @@ private fun CategoryIconPlain(category: Int) {
 }
 
 @Composable
-private fun LabelChips(labels: List<String>) {
+private fun LabelChips(labels: List<String>, icons: Map<String, CustomIcon>?) {
     // Removing the last label shrinks the row away; keep drawing the old chips until it is gone.
     var shownLabels by remember { mutableStateOf(labels) }
     if (labels.isNotEmpty()) {
@@ -213,14 +216,23 @@ private fun LabelChips(labels: List<String>) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             shownLabels.forEach { label ->
-                Box(
+                Row(
                     modifier = Modifier
                         .clip(AssistChipDefaults.shape)
-                        .background(MaterialTheme.colorScheme.secondaryContainer),
-                    contentAlignment = Alignment.Center
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (icons != null) {
+                        CustomIconImage(
+                            icon = icons[label],
+                            defaultRes = R.drawable.ic_sell_filled,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            size = 16.dp
+                        )
+                    }
                     Text(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                         text = label,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,

@@ -106,6 +106,7 @@ fun AddScreen(
 
     val isAdding by viewModel.isAdding.collectAsStateWithLifecycle()
     val allLabels by viewModel.allLabels.collectAsStateWithLifecycle()
+    val labelIcons by viewModel.labelIcons.collectAsStateWithLifecycle()
     val currencyCode by viewModel.currencyCode.collectAsStateWithLifecycle()
 
     val nameState = rememberTextFieldState(viewModel.name)
@@ -227,6 +228,7 @@ fun AddScreen(
             }
         },
         labels = allLabels,
+        labelIcons = labelIcons,
         selectedLabels = viewModel.labels,
         onLabelCheckedChanged = viewModel::onLabelCheckedChanged
     )

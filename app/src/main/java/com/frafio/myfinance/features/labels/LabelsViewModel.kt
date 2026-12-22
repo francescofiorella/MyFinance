@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.frafio.myfinance.core.data.enums.db.FinanceCode
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.repository.ExpensesLocalRepository
 import com.frafio.myfinance.core.data.repository.ExpensesRepository
@@ -42,6 +43,7 @@ sealed interface LabelsUiEvent {
 
     data class LabelDeleted(
         val label: String,
+        val icon: CustomIcon?,
         val affectedExpenses: List<Expense>,
         @StringRes val messageRes: Int
     ) : LabelsUiEvent
@@ -69,9 +71,9 @@ class LabelsViewModel @Inject constructor(
                 emptyFlow()
             } else {
                 combine(
-                    userPreferencesRepository.userPreferencesFlow.map { it.labels },
+                    userPreferencesRepository.userPreferencesFlow.map { it.labels to it.labelIcons },
                     expensesLocalRepository.getLabelled()
-                ) { labels, expenses -> buildLabelGroups(labels, expenses) }
+                ) { [labels, icons], expenses -> buildLabelGroups(labels, expenses, icons) }
             }
         }
         .flowOn(defaultDispatcher)
@@ -87,11 +89,11 @@ class LabelsViewModel @Inject constructor(
         _editingLabel.value = label
     }
 
-    fun addLabel(label: String) {
+    fun addLabel(label: String, icon: CustomIcon?) {
         viewModelScope.launch {
             try {
                 loadingRepository.startLoading()
-                val result = expensesRepository.addLabel(label)
+                val result = expensesRepository.addLabel(label, icon)
                 _uiEvents.emit(LabelsUiEvent.ShowSnackBar(result.messageRes))
             } finally {
                 loadingRepository.stopLoading()
@@ -108,6 +110,7 @@ class LabelsViewModel @Inject constructor(
                     _uiEvents.emit(
                         LabelsUiEvent.LabelDeleted(
                             label = label,
+                            icon = deleteResult.icon,
                             affectedExpenses = deleteResult.affectedExpenses,
                             messageRes = deleteResult.financeResult.messageRes
                         )
@@ -121,11 +124,11 @@ class LabelsViewModel @Inject constructor(
         }
     }
 
-    fun undoDeleteLabel(scope: CoroutineScope, label: String, affectedExpenses: List<Expense>) {
+    fun undoDeleteLabel(scope: CoroutineScope, label: String, icon: CustomIcon?, affectedExpenses: List<Expense>) {
         scope.launch {
             try {
                 loadingRepository.startLoading()
-                val result = holdingGroups { expensesRepository.undoDeleteLabel(label, affectedExpenses) }
+                val result = holdingGroups { expensesRepository.undoDeleteLabel(label, icon, affectedExpenses) }
                 if (result.code != FinanceCode.LABELS_UPDATE_SUCCESS.code) {
                     _uiEvents.emit(LabelsUiEvent.ShowSnackBar(result.messageRes))
                 }
@@ -140,6 +143,19 @@ class LabelsViewModel @Inject constructor(
             try {
                 loadingRepository.startLoading()
                 val result = holdingGroups { expensesRepository.editLabel(oldName, newName) }
+                _uiEvents.emit(LabelsUiEvent.ShowSnackBar(result.messageRes))
+            } finally {
+                loadingRepository.stopLoading()
+            }
+        }
+    }
+
+    /** A null [icon] goes back to the default one. */
+    fun setLabelIcon(label: String, icon: CustomIcon?) {
+        viewModelScope.launch {
+            try {
+                loadingRepository.startLoading()
+                val result = expensesRepository.setLabelIcon(label, icon)
                 _uiEvents.emit(LabelsUiEvent.ShowSnackBar(result.messageRes))
             } finally {
                 loadingRepository.stopLoading()

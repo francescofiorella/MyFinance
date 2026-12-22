@@ -212,6 +212,17 @@ class FirestoreRemoteDataSourceTest {
         assertThat(raw("purchases/$email").data).isEqualTo(mapOf("monthly_budget" to 500.0, "currencyCode" to "USD"))
     }
 
+    // Why the label icons are a list: the removed entries of a map would survive the merge.
+    @Test
+    fun mergeUserFields_replacesAListWhole() = runBlocking {
+        val entry = { label: String -> mapOf("label" to label, "icon" to "emoji:💍") }
+        subject.mergeUserFields(email, mapOf("labelIcons" to listOf(entry("a"), entry("b"))))
+
+        subject.mergeUserFields(email, mapOf("labelIcons" to listOf(entry("b"))))
+
+        assertThat(raw("purchases/$email").data).isEqualTo(mapOf("labelIcons" to listOf(entry("b"))))
+    }
+
     @Test
     fun listenUser_reportsAbsence_thenTheMergedData() = runBlocking {
         val events = Channel<Pair<Boolean, Map<String, Any?>?>>(Channel.UNLIMITED)

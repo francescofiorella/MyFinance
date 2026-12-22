@@ -77,6 +77,7 @@ import com.frafio.myfinance.core.components.TotalItem
 import com.frafio.myfinance.core.components.TransactionListItem
 import com.frafio.myfinance.core.components.preview.PreviewTransactions
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.ExpenseCategories
 import com.frafio.myfinance.core.theme.MyFinanceTheme
@@ -109,6 +110,7 @@ fun ExpensesScreen(
     val dateRange by viewModel.dateRange.collectAsStateWithLifecycle()
     val itemMetadata by viewModel.itemMetadata.collectAsStateWithLifecycle()
     val labels by viewModel.labels.collectAsStateWithLifecycle()
+    val labelIcons by viewModel.labelIcons.collectAsStateWithLifecycle()
     val editingExpense by viewModel.editingExpense.collectAsStateWithLifecycle()
 
     var showFilterSheet by remember { mutableStateOf(value = false) }
@@ -227,6 +229,7 @@ fun ExpensesScreen(
         },
         expense = editingExpense,
         labels = labels,
+        labelIcons = labelIcons,
         selectedLabels = selectedLabels,
         onLabelCheckedChanged = { label, checked ->
             if (editingExpense == null) {
@@ -267,6 +270,7 @@ fun ExpensesScreen(
         isSearchExpanded = isSearchExpanded,
         selectedCategories = selectedCategories,
         selectedLabels = selectedLabels,
+        labelIcons = labelIcons,
         dateRange = dateRange,
         scrollRequests = viewModel.scrollRequests,
         itemMetadata = itemMetadata,
@@ -301,6 +305,7 @@ fun ExpensesContent(
     isSearchExpanded: Boolean,
     selectedCategories: List<Int>,
     selectedLabels: List<String>,
+    labelIcons: Map<String, CustomIcon>,
     dateRange: Pair<LocalDate, LocalDate>?,
     scrollRequests: Flow<ScrollRequest?>,
     itemMetadata: Map<Int, Pair<Int, Int>>,
@@ -440,6 +445,7 @@ fun ExpensesContent(
                                         .weight(1f),
                                     categories = selectedCategories,
                                     labels = selectedLabels,
+                                    labelIcons = labelIcons,
                                     dateFilter = dateRange,
                                     getDateLabel = getDateLabel,
                                     onCategoryRemoved = onCategoryFilterChanged,
@@ -515,6 +521,7 @@ fun ExpensesContent(
 
                     ExpensesList(
                         expenses = expenses,
+                        labelIcons = labelIcons,
                         onItemLongClick = onItemLongClick,
                         onCategoryClick = onCategoryClick,
                         onLoadMore = onLoadMore,
@@ -539,6 +546,7 @@ fun ExpensesContent(
 @Composable
 fun ExpensesList(
     expenses: List<Expense>,
+    labelIcons: Map<String, CustomIcon>,
     onItemLongClick: (Expense, Int) -> Unit,
     onCategoryClick: (Expense, Int) -> Unit,
     onLoadMore: () -> Unit,
@@ -614,6 +622,7 @@ fun ExpensesList(
                             indexInGroup = metadata.first,
                             countInGroup = metadata.second,
                             onLongClick = { onItemLongClick(expense, index) },
+                            labelIcons = labelIcons,
                         ) {
                             onCategoryClick(expense, index)
                         }
@@ -639,6 +648,7 @@ fun ExpensesPreview() {
             isSearchExpanded = false,
             selectedCategories = emptyList(),
             selectedLabels = emptyList(),
+            labelIcons = emptyMap(),
             dateRange = null,
             scrollRequests = flowOf(null),
             onSearchExpandedChange = {},

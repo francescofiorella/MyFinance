@@ -57,9 +57,10 @@ class LabelsScreenScreenshotTests {
             onStartEditing = {},
             onBackClick = {},
             onLabelClick = {},
-            onAddLabel = {},
+            onAddLabel = { _, _ -> },
             onDeleteLabel = {},
             onEditLabel = { _, _ -> },
+            onSetIcon = { _, _ -> },
             snackbarHost = {}
         )
     }

@@ -2,6 +2,7 @@ package com.frafio.myfinance.features.add
 
 import com.frafio.myfinance.core.data.enums.db.FinanceCode
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.FinanceResult
 import com.frafio.myfinance.core.data.repository.LoadingRepository
 import com.frafio.myfinance.core.navigation.RootKey
@@ -115,11 +116,13 @@ class AddViewModelTest {
     fun allLabelsAndCurrency_followPreferences() = runTest {
         val viewModel = viewModel(addExpense)
         backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.allLabels.collect() }
+        backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.labelIcons.collect() }
         backgroundScope.launch(UnconfinedTestDispatcher()) { viewModel.currencyCode.collect() }
 
-        userPreferencesRepository.setPreferences(testPreferences(labels = listOf("z"), currencyCode = "GBP"))
+        userPreferencesRepository.setPreferences(testPreferences(labels = listOf("z"), labelIcons = mapOf("z" to CustomIcon.Emoji("🍝")), currencyCode = "GBP"))
 
         assertThat(viewModel.allLabels.value).containsExactly("z")
+        assertThat(viewModel.labelIcons.value).containsExactly("z", CustomIcon.Emoji("🍝"))
         assertThat(viewModel.currencyCode.value).isEqualTo("GBP")
     }
 

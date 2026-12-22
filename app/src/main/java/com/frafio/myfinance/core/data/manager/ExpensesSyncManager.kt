@@ -4,6 +4,7 @@ import com.frafio.myfinance.core.data.dao.ExpenseDao
 import androidx.room.withTransaction
 import com.frafio.myfinance.core.data.enums.db.FinanceCode
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.DeleteLabelResult
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.FinanceResult
@@ -100,27 +101,47 @@ class ExpensesSyncManager @Inject constructor(
         }
     }
 
+    /** Writes the [labels] and their [icons] together; the icons of other labels are dropped. */
     suspend fun setLabels(
         labels: List<String>,
+        icons: Map<String, CustomIcon>,
         successCode: FinanceCode = FinanceCode.LABELS_UPDATE_SUCCESS
     ): FinanceResult = withContext(ioDispatcher) {
         val email = getUserEmail() ?: return@withContext FinanceResult(FinanceCode.LABELS_UPDATE_FAILURE)
         val sortedLabels = labels.sorted()
+        val labelIcons = icons.filterKeys { it in labels }
         return@withContext try {
-            remote.mergeUserFields(email, hashMapOf(FirestoreEnums.FIELDS.LABELS.value to sortedLabels))
-            userPreferencesRepository.updateLabels(sortedLabels)
+            remote.mergeUserFields(
+                email,
+                hashMapOf(
+                    FirestoreEnums.FIELDS.LABELS.value to sortedLabels,
+                    FirestoreEnums.FIELDS.LABEL_ICONS.value to labelIcons.toFirestoreList()
+                )
+            )
+            userPreferencesRepository.updateLabels(sortedLabels, labelIcons)
             FinanceResult(successCode)
         } catch (_: Exception) {
             FinanceResult(FinanceCode.LABELS_UPDATE_FAILURE)
         }
     }
 
-    suspend fun addLabel(label: String): FinanceResult = withContext(ioDispatcher) {
+    suspend fun addLabel(label: String, icon: CustomIcon?): FinanceResult = withContext(ioDispatcher) {
         val trimmedLabel = label.trim()
         if (trimmedLabel.isEmpty()) return@withContext FinanceResult(FinanceCode.LABELS_UPDATE_FAILURE)
-        val currentLabels = userPreferencesRepository.userPreferencesFlow.first().labels
-        if (currentLabels.contains(trimmedLabel)) return@withContext FinanceResult(FinanceCode.LABELS_UPDATE_FAILURE)
-        setLabels(currentLabels + trimmedLabel, FinanceCode.LABEL_ADD_SUCCESS)
+        val preferences = userPreferencesRepository.userPreferencesFlow.first()
+        if (preferences.labels.contains(trimmedLabel)) return@withContext FinanceResult(FinanceCode.LABELS_UPDATE_FAILURE)
+        setLabels(
+            preferences.labels + trimmedLabel,
+            preferences.labelIcons.with(trimmedLabel, icon),
+            FinanceCode.LABEL_ADD_SUCCESS
+        )
+    }
+
+    /** A null [icon] goes back to the default one. */
+    suspend fun setLabelIcon(label: String, icon: CustomIcon?): FinanceResult = withContext(ioDispatcher) {
+        val preferences = userPreferencesRepository.userPreferencesFlow.first()
+        if (!preferences.labels.contains(label)) return@withContext FinanceResult(FinanceCode.LABELS_UPDATE_FAILURE)
+        setLabels(preferences.labels, preferences.labelIcons.with(label, icon), FinanceCode.LABEL_UPDATE_SUCCESS)
     }
 
     suspend fun updateExpenseLabels(
@@ -156,10 +177,11 @@ class ExpensesSyncManager @Inject constructor(
     }
 
     suspend fun deleteLabel(label: String): DeleteLabelResult = withContext(ioDispatcher) {
-        val currentLabels = userPreferencesRepository.userPreferencesFlow.first().labels.toMutableList()
+        val preferences = userPreferencesRepository.userPreferencesFlow.first()
+        val currentLabels = preferences.labels.toMutableList()
         if (!currentLabels.remove(label)) return@withContext DeleteLabelResult(FinanceResult(FinanceCode.LABELS_UPDATE_FAILURE))
 
-        val result = setLabels(currentLabels, FinanceCode.LABEL_DELETE_SUCCESS)
+        val result = setLabels(currentLabels, preferences.labelIcons, FinanceCode.LABEL_DELETE_SUCCESS)
         if (result.code == FinanceCode.LABELS_UPDATE_FAILURE.code) {
             return@withContext DeleteLabelResult(result)
         }
@@ -181,14 +203,17 @@ class ExpensesSyncManager @Inject constructor(
             edit(updatedExpense)
         }
 
-        DeleteLabelResult(result, affectedExpenses)
+        DeleteLabelResult(result, affectedExpenses, preferences.labelIcons[label])
     }
 
-    suspend fun undoDeleteLabel(label: String, affectedExpenses: List<Expense>): FinanceResult = withContext(ioDispatcher) {
-        val currentLabels = userPreferencesRepository.userPreferencesFlow.first().labels.toMutableList()
-        if (!currentLabels.contains(label)) {
-            currentLabels.add(label)
-            val result = setLabels(currentLabels, FinanceCode.LABEL_ADD_SUCCESS)
+    suspend fun undoDeleteLabel(
+        label: String,
+        icon: CustomIcon?,
+        affectedExpenses: List<Expense>
+    ): FinanceResult = withContext(ioDispatcher) {
+        val preferences = userPreferencesRepository.userPreferencesFlow.first()
+        if (!preferences.labels.contains(label)) {
+            val result = setLabels(preferences.labels + label, preferences.labelIcons.with(label, icon), FinanceCode.LABEL_ADD_SUCCESS)
             if (result.code == FinanceCode.LABELS_UPDATE_FAILURE.code) return@withContext result
         }
 
@@ -201,12 +226,14 @@ class ExpensesSyncManager @Inject constructor(
     suspend fun editLabel(oldName: String, newName: String): FinanceResult = withContext(ioDispatcher) {
         val trimmedNewName = newName.trim()
         if (trimmedNewName.isEmpty()) return@withContext FinanceResult(FinanceCode.LABELS_UPDATE_FAILURE)
-        val currentLabels = userPreferencesRepository.userPreferencesFlow.first().labels.toMutableList()
+        val preferences = userPreferencesRepository.userPreferencesFlow.first()
+        val currentLabels = preferences.labels.toMutableList()
         val index = currentLabels.indexOf(oldName)
         if (index == -1) return@withContext FinanceResult(FinanceCode.LABELS_UPDATE_FAILURE)
 
         currentLabels[index] = trimmedNewName
-        val result = setLabels(currentLabels, FinanceCode.LABEL_UPDATE_SUCCESS)
+        val icons = preferences.labelIcons.with(trimmedNewName, preferences.labelIcons[oldName])
+        val result = setLabels(currentLabels, icons, FinanceCode.LABEL_UPDATE_SUCCESS)
         if (result.code == FinanceCode.LABELS_UPDATE_FAILURE.code) return@withContext result
 
         val allExpenses = expensesLocalRepository.getAllSync()
@@ -262,7 +289,8 @@ class ExpensesSyncManager @Inject constructor(
 
                         val labelsValue = data?.get(FirestoreEnums.FIELDS.LABELS.value) as? List<*>
                         val labels = (labelsValue?.filterIsInstance<String>() ?: emptyList()).sorted()
-                        userPreferencesRepository.updateLabels(labels)
+                        val labelIcons = labelIconsFrom(data?.get(FirestoreEnums.FIELDS.LABEL_ICONS.value))
+                        userPreferencesRepository.updateLabels(labels, labelIcons)
 
                         val proPicChoice = data?.get(FirestoreEnums.FIELDS.PRO_PIC_CHOICE.value) as? String
                         if (proPicChoice != null) {
@@ -286,5 +314,21 @@ class ExpensesSyncManager @Inject constructor(
         super.stopSnapshotListener()
         rootListener?.remove()
         rootListener = null
+    }
+
+    private fun Map<String, CustomIcon>.with(label: String, icon: CustomIcon?): Map<String, CustomIcon> =
+        if (icon == null) this - label else this + (label to icon)
+
+    // A list and not a map: merging the user document would keep the removed keys of a map.
+    private fun Map<String, CustomIcon>.toFirestoreList(): List<Map<String, String>> = toSortedMap().map { [label, icon] ->
+        mapOf(FirestoreEnums.FIELDS.LABEL.value to label, FirestoreEnums.FIELDS.ICON.value to icon.encoded)
+    }
+
+    private fun labelIconsFrom(value: Any?): Map<String, CustomIcon> = buildMap {
+        (value as? List<*>)?.filterIsInstance<Map<*, *>>()?.forEach { entry ->
+            val label = entry[FirestoreEnums.FIELDS.LABEL.value] as? String ?: return@forEach
+            val icon = (entry[FirestoreEnums.FIELDS.ICON.value] as? String)?.let(CustomIcon::decode) ?: return@forEach
+            put(label, icon)
+        }
     }
 }

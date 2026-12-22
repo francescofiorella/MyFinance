@@ -2,6 +2,7 @@ package com.frafio.myfinance.core.data.manager
 
 import com.frafio.myfinance.core.data.enums.db.FinanceCode
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.repository.ExpensesLocalRepositoryImpl
 import com.frafio.myfinance.testing.data.testExpense
 import com.frafio.myfinance.testing.data.testPreferences
@@ -36,6 +37,9 @@ class ExpensesSyncManagerTest : DatabaseTest() {
     private lateinit var subject: ExpensesSyncManager
 
     private val prefs get() = preferences.userPreferencesFlow.value
+
+    private val pasta = CustomIcon.Emoji("🍝")
+    private val desk = CustomIcon.Symbol("desk", 0xf8f4)
 
     @Before
     fun setup() {
@@ -91,19 +95,28 @@ class ExpensesSyncManagerTest : DatabaseTest() {
     }
 
     @Test
-    fun setLabels_sortsThem_mergesRootField_andUpdatesPreferences() = runBlocking {
-        val result = subject.setLabels(listOf("Work", "Dinner", "Gift"))
+    fun setLabels_sortsThem_mergesThemWithTheirIcons_andUpdatesPreferences() = runBlocking<Unit> {
+        val result = subject.setLabels(listOf("Work", "Dinner", "Gift"), mapOf("Work" to desk, "Dinner" to pasta, "Retired" to pasta))
 
         assertThat(result.code).isEqualTo(FinanceCode.LABELS_UPDATE_SUCCESS.code)
-        assertThat(remote.mergedUserFields).containsExactly(mapOf(FirestoreEnums.FIELDS.LABELS.value to listOf("Dinner", "Gift", "Work")))
+        assertThat(remote.mergedUserFields).containsExactly(
+            mapOf(
+                FirestoreEnums.FIELDS.LABELS.value to listOf("Dinner", "Gift", "Work"),
+                FirestoreEnums.FIELDS.LABEL_ICONS.value to listOf(
+                    mapOf("label" to "Dinner", "icon" to "emoji:🍝"),
+                    mapOf("label" to "Work", "icon" to "symbol:desk:f8f4"),
+                ),
+            )
+        )
         assertThat(prefs.labels).containsExactly("Dinner", "Gift", "Work").inOrder()
+        assertThat(prefs.labelIcons).containsExactly("Dinner", pasta, "Work", desk)
     }
 
     @Test
     fun setLabels_withoutUser_fails() = runBlocking {
         preferences.setUser(null)
 
-        val result = subject.setLabels(listOf("Gift"))
+        val result = subject.setLabels(listOf("Gift"), emptyMap())
 
         assertThat(result.code).isEqualTo(FinanceCode.LABELS_UPDATE_FAILURE.code)
         assertThat(remote.mergedUserFields).isEmpty()
@@ -114,17 +127,37 @@ class ExpensesSyncManagerTest : DatabaseTest() {
     // region labels
 
     @Test
-    fun addLabel_trimsAndAppends() = runBlocking {
-        val result = subject.addLabel("  Gift ")
+    fun addLabel_trimsAndAppends() = runBlocking<Unit> {
+        val result = subject.addLabel("  Gift ", pasta)
 
         assertThat(result.code).isEqualTo(FinanceCode.LABEL_ADD_SUCCESS.code)
         assertThat(prefs.labels).containsExactly("Dinner", "Gift", "Work").inOrder()
+        assertThat(prefs.labelIcons).containsExactly("Gift", pasta)
+    }
+
+    @Test
+    fun setLabelIcon_replacesTheIcon_andNullRemovesIt() = runBlocking {
+        preferences.setLabels(listOf("Dinner", "Work"), mapOf("Dinner" to pasta))
+
+        assertThat(subject.setLabelIcon("Work", pasta).code).isEqualTo(FinanceCode.LABEL_UPDATE_SUCCESS.code)
+        subject.setLabelIcon("Work", desk)
+        assertThat(prefs.labelIcons).containsExactly("Dinner", pasta, "Work", desk)
+
+        subject.setLabelIcon("Dinner", null)
+        assertThat(prefs.labelIcons).containsExactly("Work", desk)
+        assertThat(prefs.labels).containsExactly("Dinner", "Work").inOrder()
+    }
+
+    @Test
+    fun setLabelIcon_unknownLabel_fails() = runBlocking {
+        assertThat(subject.setLabelIcon("Gift", pasta).code).isEqualTo(FinanceCode.LABELS_UPDATE_FAILURE.code)
+        assertThat(remote.mergedUserFields).isEmpty()
     }
 
     @Test
     fun addLabel_rejectsBlankAndDuplicates() = runBlocking {
-        assertThat(subject.addLabel("   ").code).isEqualTo(FinanceCode.LABELS_UPDATE_FAILURE.code)
-        assertThat(subject.addLabel("Dinner").code).isEqualTo(FinanceCode.LABELS_UPDATE_FAILURE.code)
+        assertThat(subject.addLabel("   ", null).code).isEqualTo(FinanceCode.LABELS_UPDATE_FAILURE.code)
+        assertThat(subject.addLabel("Dinner", null).code).isEqualTo(FinanceCode.LABELS_UPDATE_FAILURE.code)
         assertThat(remote.mergedUserFields).isEmpty()
     }
 
@@ -190,22 +223,26 @@ class ExpensesSyncManagerTest : DatabaseTest() {
     }
 
     @Test
-    fun undoDeleteLabel_restoresLabelAndExpenses() = runBlocking<Unit> {
+    fun undoDeleteLabel_restoresLabel_icon_andExpenses() = runBlocking<Unit> {
+        preferences.setLabels(listOf("Dinner", "Work"), mapOf("Work" to desk))
         val pizza = testExpense(name = "Pizza", id = "p", labels = listOf("Dinner", "Work"))
         onIo { expenseDao.upsert(pizza) }
-        subject.deleteLabel("Work")
+        val deleted = subject.deleteLabel("Work")
+        assertThat(prefs.labelIcons).isEmpty()
         remote.sets.clear()
 
-        val result = subject.undoDeleteLabel("Work", listOf(pizza))
+        val result = subject.undoDeleteLabel("Work", deleted.icon, listOf(pizza))
 
         assertThat(result.code).isEqualTo(FinanceCode.LABELS_UPDATE_SUCCESS.code)
         assertThat(prefs.labels).containsExactly("Dinner", "Work")
+        assertThat(prefs.labelIcons).containsExactly("Work", desk)
         assertThat(expenseDao.getById("p")!!.labels).containsExactly("Dinner", "Work")
         assertThat(remote.sets.map { it.second }).containsExactly("p")
     }
 
     @Test
-    fun editLabel_renamesItEverywhere() = runBlocking<Unit> {
+    fun editLabel_renamesItEverywhere_andKeepsItsIcon() = runBlocking<Unit> {
+        preferences.setLabels(listOf("Dinner", "Work"), mapOf("Work" to desk))
         onIo { expenseDao.upsert(testExpense(name = "Pizza", id = "p", labels = listOf("Dinner", "Work"))) }
         onIo { expenseDao.upsert(testExpense(name = "Milk", id = "m", labels = listOf("Dinner"))) }
 
@@ -213,6 +250,7 @@ class ExpensesSyncManagerTest : DatabaseTest() {
 
         assertThat(result.code).isEqualTo(FinanceCode.LABEL_UPDATE_SUCCESS.code)
         assertThat(prefs.labels).containsExactly("Dinner", "Office").inOrder()
+        assertThat(prefs.labelIcons).containsExactly("Office", desk)
         assertThat(expenseDao.getById("p")!!.labels).containsExactly("Dinner", "Office")
         assertThat(expenseDao.getById("m")!!.labels).containsExactly("Dinner")
         assertThat(remote.sets.map { it.second }).containsExactly("p")
@@ -266,6 +304,11 @@ class ExpensesSyncManagerTest : DatabaseTest() {
                 FirestoreEnums.FIELDS.MONTHLY_BUDGET.value to 300L,
                 FirestoreEnums.FIELDS.CURRENCY_CODE.value to "GBP",
                 FirestoreEnums.FIELDS.LABELS.value to listOf("Work", "Dinner", 42),
+                FirestoreEnums.FIELDS.LABEL_ICONS.value to listOf(
+                    mapOf("label" to "Work", "icon" to "symbol:desk:f8f4"),
+                    mapOf("label" to "Dinner", "icon" to "from a later version"),
+                    42,
+                ),
                 FirestoreEnums.FIELDS.PRO_PIC_CHOICE.value to "pana",
             ),
         )
@@ -274,12 +317,13 @@ class ExpensesSyncManagerTest : DatabaseTest() {
         assertThat(prefs.monthlyBudget).isEqualTo(300.0)
         assertThat(prefs.currencyCode).isEqualTo("GBP")
         assertThat(prefs.labels).containsExactly("Dinner", "Work").inOrder()
+        assertThat(prefs.labelIcons).containsExactly("Work", desk)
         assertThat(prefs.proPicChoice).isEqualTo("pana")
     }
 
     @Test
     fun startRootSnapshotListener_missingFields_fallBackToDefaults() = runBlocking {
-        preferences.setPreferences(testPreferences(user = testUser(), monthlyBudget = 900.0, currencyCode = "USD", labels = listOf("Old"), proPicChoice = "cuate"))
+        preferences.setPreferences(testPreferences(user = testUser(), monthlyBudget = 900.0, currencyCode = "USD", labels = listOf("Old"), proPicChoice = "cuate", labelIcons = mapOf("Old" to pasta)))
         val initialSync = CompletableDeferred<Unit>()
         subject.startRootSnapshotListener(scope, initialSync)
         awaitUntil { remote.activeListeners == 1 }
@@ -290,6 +334,7 @@ class ExpensesSyncManagerTest : DatabaseTest() {
         assertThat(prefs.monthlyBudget).isEqualTo(0.0)
         assertThat(prefs.currencyCode).isEqualTo("EUR")
         assertThat(prefs.labels).isEmpty()
+        assertThat(prefs.labelIcons).isEmpty()
         // A missing choice is not a reset: the local choice stays.
         assertThat(prefs.proPicChoice).isEqualTo("cuate")
     }

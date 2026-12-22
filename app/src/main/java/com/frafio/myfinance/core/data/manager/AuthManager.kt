@@ -162,7 +162,7 @@ class AuthManager @Inject constructor(
         userPreferencesRepository.clearProPicChoice()
 
         userPreferencesRepository.updateMonthlyBudget(0.0)
-        userPreferencesRepository.updateLabels(emptyList())
+        userPreferencesRepository.updateLabels(emptyList(), emptyMap())
         userPreferencesRepository.resetSyncTimestamps()
         userPreferencesRepository.clearUserData()
 

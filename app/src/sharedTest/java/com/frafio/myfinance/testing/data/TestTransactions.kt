@@ -1,6 +1,7 @@
 package com.frafio.myfinance.testing.data
 
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.Income
 import com.frafio.myfinance.core.data.model.User
@@ -74,6 +75,7 @@ fun testPreferences(
     labels: List<String> = emptyList(),
     user: User? = null,
     proPicChoice: String? = null,
+    labelIcons: Map<String, CustomIcon> = emptyMap(),
 ): UserPreferencesData = UserPreferencesData(
     dynamicColor = dynamicColor,
     monthlyBudget = monthlyBudget,
@@ -81,4 +83,5 @@ fun testPreferences(
     labels = labels,
     user = user,
     proPicChoice = proPicChoice,
+    labelIcons = labelIcons,
 )

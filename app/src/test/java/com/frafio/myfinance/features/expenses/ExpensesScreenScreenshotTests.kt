@@ -19,6 +19,7 @@ import org.robolectric.annotation.LooperMode
 import com.frafio.myfinance.features.expenses.components.CategorySheet
 import com.frafio.myfinance.features.expenses.components.FilterExpensesSheet
 import com.frafio.myfinance.features.expenses.components.LabelsSheet
+import com.frafio.myfinance.testing.screenshot.screenshotLabelIcons
 import com.frafio.myfinance.testing.screenshot.screenshotLabels
 
 @RunWith(RobolectricTestRunner::class)
@@ -52,7 +53,7 @@ class ExpensesScreenScreenshotTests {
         composeTestRule.captureForDevice(DefaultTestDevices.PHONE.spec, "LabelsSheet", deviceName = "phone") {
             LabelsSheet(
                 show = true, onDismiss = {}, expense = screenshotExpenses[1],
-                labels = screenshotLabels, selectedLabels = screenshotExpenses[1].labels,
+                labels = screenshotLabels, labelIcons = screenshotLabelIcons, selectedLabels = screenshotExpenses[1].labels,
                 onLabelCheckedChanged = { _, _ -> },
             )
         }
@@ -76,7 +77,7 @@ class ExpensesScreenScreenshotTests {
                 isEmpty = false,
                 searchQuery = "Pizza",
                 selectedCategories = listOf(FirestoreEnums.CATEGORIES.DINING.value),
-                selectedLabels = listOf("Dinner"),
+                selectedLabels = listOf("Dinner", "Holiday"),
                 dateRange = screenshotToday.minusDays(2) to screenshotToday,
             )
         }

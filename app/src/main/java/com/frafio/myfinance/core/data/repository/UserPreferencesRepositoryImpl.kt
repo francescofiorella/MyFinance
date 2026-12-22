@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.User
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.serialization.json.Json
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -35,6 +37,8 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val MONTHLY_BUDGET = floatPreferencesKey("monthly_budget")
         val CURRENCY_CODE = stringPreferencesKey("currencyCode")
         val LABELS = stringSetPreferencesKey("labels")
+        // A JSON object of the encoded icons by label.
+        val LABEL_ICONS = stringPreferencesKey("label_icons")
         val USER_FULL_NAME = stringPreferencesKey("user_full_name")
         val USER_EMAIL = stringPreferencesKey("user_email")
         val USER_PHOTO_URL = stringPreferencesKey("user_photo_url")
@@ -66,6 +70,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
             val monthlyBudget = preferences[PreferencesKeys.MONTHLY_BUDGET]?.toDouble() ?: 0.0
             val currencyCode = preferences[PreferencesKeys.CURRENCY_CODE] ?: "EUR"
             val labels = preferences[PreferencesKeys.LABELS]?.toList()?.sorted() ?: emptyList()
+            val labelIcons = preferences[PreferencesKeys.LABEL_ICONS]?.let(::decodeLabelIcons).orEmpty()
             val lastExpensesSync = preferences[PreferencesKeys.LAST_EXPENSES_SYNC] ?: 0L
             val lastIncomesSync = preferences[PreferencesKeys.LAST_INCOMES_SYNC] ?: 0L
             val lastExpensesAppSync = preferences[PreferencesKeys.LAST_EXPENSES_APP_SYNC] ?: 0L
@@ -99,7 +104,8 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 lastIncomesSync,
                 lastExpensesAppSync,
                 lastIncomesAppSync,
-                proPicChoice
+                proPicChoice,
+                labelIcons
             )
         }
         .stateIn(
@@ -145,9 +151,16 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun updateLabels(labels: List<String>) {
+    override suspend fun updateLabels(labels: List<String>, icons: Map<String, CustomIcon>) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.LABELS] = labels.toSet()
+            preferences[PreferencesKeys.LABEL_ICONS] = Json.encodeToString(icons.mapValues { it.value.encoded })
+        }
+    }
+
+    private fun decodeLabelIcons(json: String): Map<String, CustomIcon> = buildMap {
+        Json.decodeFromString<Map<String, String>>(json).forEach { [label, encoded] ->
+            CustomIcon.decode(encoded)?.let { put(label, it) }
         }
     }
 

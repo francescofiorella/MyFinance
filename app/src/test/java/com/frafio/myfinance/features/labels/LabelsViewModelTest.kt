@@ -1,6 +1,7 @@
 package com.frafio.myfinance.features.labels
 
 import com.frafio.myfinance.core.data.enums.db.FinanceCode
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.DeleteLabelResult
 import com.frafio.myfinance.core.data.model.FinanceResult
 import com.frafio.myfinance.core.data.repository.LoadingRepository
@@ -120,11 +121,11 @@ class LabelsViewModelTest {
     fun addLabel_alwaysEmitsSnackBar() = runTest {
         val events = collectEvents()
 
-        viewModel.addLabel("gift")
+        viewModel.addLabel("gift", CustomIcon.Emoji("🎁"))
         expensesRepository.addLabelResult = FinanceResult(FinanceCode.LABELS_UPDATE_FAILURE)
-        viewModel.addLabel("again")
+        viewModel.addLabel("again", null)
 
-        assertThat(expensesRepository.addedLabels).containsExactly("gift", "again").inOrder()
+        assertThat(expensesRepository.addedLabels).containsExactly("gift" to CustomIcon.Emoji("🎁"), "again" to null).inOrder()
         assertThat(events).containsExactly(
             LabelsUiEvent.ShowSnackBar(FinanceCode.LABEL_ADD_SUCCESS.messageRes),
             LabelsUiEvent.ShowSnackBar(FinanceCode.LABELS_UPDATE_FAILURE.messageRes),
@@ -132,18 +133,28 @@ class LabelsViewModelTest {
     }
 
     @Test
-    fun deleteLabel_success_emitsLabelDeletedWithAffectedExpenses() = runTest {
+    fun deleteLabel_success_emitsLabelDeletedWithIconAndAffectedExpenses() = runTest {
         val affected = listOf(testExpense(name = "A", labels = listOf("food")))
         expensesRepository.deleteLabelResult =
-            DeleteLabelResult(FinanceResult(FinanceCode.LABEL_DELETE_SUCCESS), affected)
+            DeleteLabelResult(FinanceResult(FinanceCode.LABEL_DELETE_SUCCESS), affected, CustomIcon.Emoji("🍝"))
         val events = collectEvents()
 
         viewModel.deleteLabel("food")
 
         assertThat(expensesRepository.deletedLabels).containsExactly("food")
         assertThat(events).containsExactly(
-            LabelsUiEvent.LabelDeleted("food", affected, FinanceCode.LABEL_DELETE_SUCCESS.messageRes)
+            LabelsUiEvent.LabelDeleted("food", CustomIcon.Emoji("🍝"), affected, FinanceCode.LABEL_DELETE_SUCCESS.messageRes)
         )
+    }
+
+    @Test
+    fun setLabelIcon_savesIt_andEmitsTheResult() = runTest {
+        val events = collectEvents()
+
+        viewModel.setLabelIcon("food", CustomIcon.Emoji("🍝"))
+
+        assertThat(expensesRepository.labelIconCalls).containsExactly("food" to CustomIcon.Emoji("🍝"))
+        assertThat(events).containsExactly(LabelsUiEvent.ShowSnackBar(FinanceCode.LABEL_UPDATE_SUCCESS.messageRes))
     }
 
     @Test
@@ -164,10 +175,10 @@ class LabelsViewModelTest {
         val affected = listOf(testExpense(name = "A"))
         val events = collectEvents()
 
-        viewModel.undoDeleteLabel(backgroundScope, "food", affected)
+        viewModel.undoDeleteLabel(backgroundScope, "food", CustomIcon.Emoji("🍝"), affected)
         advanceUntilIdle()
 
-        assertThat(expensesRepository.undoneLabels).containsExactly("food" to affected)
+        assertThat(expensesRepository.undoneLabels).containsExactly(Triple("food", CustomIcon.Emoji("🍝"), affected))
         assertThat(events).isEmpty()
     }
 
@@ -176,7 +187,7 @@ class LabelsViewModelTest {
         expensesRepository.undoDeleteLabelResult = FinanceResult(FinanceCode.LABELS_UPDATE_FAILURE)
         val events = collectEvents()
 
-        viewModel.undoDeleteLabel(backgroundScope, "food", emptyList())
+        viewModel.undoDeleteLabel(backgroundScope, "food", null, emptyList())
         advanceUntilIdle()
 
         assertThat(events).containsExactly(
@@ -205,10 +216,10 @@ class LabelsViewModelTest {
         val loading = collectLoading()
         collectEvents()
 
-        viewModel.addLabel("a")
+        viewModel.addLabel("a", null)
         viewModel.deleteLabel("a")
         viewModel.editLabel("a", "b")
-        viewModel.undoDeleteLabel(backgroundScope, "a", emptyList())
+        viewModel.undoDeleteLabel(backgroundScope, "a", null, emptyList())
         advanceUntilIdle()
 
         assertThat(loading).containsExactly(false, true, false, true, false, true, false, true, false).inOrder()
@@ -261,7 +272,7 @@ class LabelsViewModelTest {
             expensesLocalRepository.sendExpenses(expense)
         }
 
-        viewModel.undoDeleteLabel(backgroundScope, "food", listOf(expense))
+        viewModel.undoDeleteLabel(backgroundScope, "food", null, listOf(expense))
         runCurrent()
         assertThat(expensesRepository.undoneLabels).hasSize(1)
         assertThat(viewModel.groups.value).isEqualTo(before)

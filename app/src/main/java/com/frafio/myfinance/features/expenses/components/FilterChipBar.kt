@@ -21,7 +21,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.frafio.myfinance.R
+import com.frafio.myfinance.core.components.CustomIconImage
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.ExpenseCategories
 import com.frafio.myfinance.core.theme.MyFinanceTheme
 import java.time.LocalDate
@@ -31,6 +33,7 @@ fun FilterChipBar(
     modifier: Modifier = Modifier,
     categories: List<Int>,
     labels: List<String>,
+    labelIcons: Map<String, CustomIcon> = emptyMap(),
     dateFilter: Pair<LocalDate, LocalDate>?,
     getDateLabel: (LocalDate, LocalDate) -> String,
     onCategoryRemoved: (Int) -> Unit,
@@ -46,6 +49,7 @@ fun FilterChipBar(
             FilterInputChip(
                 text = label,
                 icon = R.drawable.ic_sell_filled,
+                customIcon = labelIcons[label],
                 onDismiss = { onLabelRemoved(label) }
             )
         }
@@ -70,7 +74,8 @@ fun FilterChipBar(
 private fun FilterInputChip(
     modifier: Modifier = Modifier,
     text: String,
-    @DrawableRes icon: Int?,
+    @DrawableRes icon: Int,
+    customIcon: CustomIcon? = null,
     onDismiss: () -> Unit
 ) {
     InputChip(
@@ -83,14 +88,12 @@ private fun FilterInputChip(
             )
         },
         leadingIcon = {
-            icon?.let {
-                Icon(
-                    modifier = Modifier.size(InputChipDefaults.IconSize),
-                    painter = painterResource(id = icon),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            CustomIconImage(
+                icon = customIcon,
+                defaultRes = icon,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                size = InputChipDefaults.IconSize
+            )
         },
         trailingIcon = {
             Icon(

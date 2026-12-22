@@ -21,7 +21,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,6 +47,7 @@ import com.frafio.charts.PieChart
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.AppTopBar
 import com.frafio.myfinance.core.components.CategoryShareItem
+import com.frafio.myfinance.core.components.CustomIconImage
 import com.frafio.myfinance.core.components.DetailRow
 import com.frafio.myfinance.core.components.EmptyListItem
 import com.frafio.myfinance.core.components.SectionTitle
@@ -57,6 +56,7 @@ import com.frafio.myfinance.core.components.SwipeableSnackbarHost
 import com.frafio.myfinance.core.components.TransactionListItem
 import com.frafio.myfinance.core.components.categoryPieChartItem
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums.CATEGORIES
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.ExpenseCategories
 import com.frafio.myfinance.core.data.model.ExpenseCategory
@@ -151,7 +151,7 @@ fun LabelDetailContent(
 
                     is LabelDetailUiState.Loaded -> {
                         val stats = state.stats
-                        Overview(stats = stats)
+                        Overview(stats = stats, icon = state.icon)
                         StatsGrid(stats = stats)
                         CategoriesCard(
                             categories = stats.categories,
@@ -218,7 +218,7 @@ fun LabelDetailContent(
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Overview(stats: LabelDetailStats) {
+private fun Overview(stats: LabelDetailStats, icon: CustomIcon?) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -232,11 +232,11 @@ private fun Overview(stats: LabelDetailStats) {
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_sell_filled),
-                contentDescription = null,
+            CustomIconImage(
+                icon = icon,
+                defaultRes = R.drawable.ic_sell_filled,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(IconButtonDefaults.largeIconSize)
+                size = IconButtonDefaults.largeIconSize
             )
         }
 

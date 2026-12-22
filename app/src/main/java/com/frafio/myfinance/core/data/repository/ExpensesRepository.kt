@@ -1,5 +1,6 @@
 package com.frafio.myfinance.core.data.repository
 
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.DeleteLabelResult
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.FinanceResult
@@ -24,13 +25,16 @@ interface ExpensesRepository {
 
     suspend fun updateExpenseLabels(expenseId: String, label: String, isAddition: Boolean): FinanceResult
 
-    suspend fun addLabel(label: String): FinanceResult
+    suspend fun addLabel(label: String, icon: CustomIcon?): FinanceResult
 
     suspend fun deleteLabel(label: String): DeleteLabelResult
 
     suspend fun editLabel(oldName: String, newName: String): FinanceResult
 
-    suspend fun undoDeleteLabel(label: String, affectedExpenses: List<Expense>): FinanceResult
+    /** A null [icon] goes back to the default one. */
+    suspend fun setLabelIcon(label: String, icon: CustomIcon?): FinanceResult
+
+    suspend fun undoDeleteLabel(label: String, icon: CustomIcon?, affectedExpenses: List<Expense>): FinanceResult
 
     fun startSnapshotListener(
         scope: CoroutineScope,

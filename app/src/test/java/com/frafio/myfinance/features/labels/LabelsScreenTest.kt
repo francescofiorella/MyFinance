@@ -212,7 +212,7 @@ class LabelsScreenTest {
         composeTestRule.onAllNodes(hasSetTextAction())[0].performTextInput("Gift")
         confirm().performClick()
 
-        assertThat(expensesRepository.addedLabels).containsExactly("Gift")
+        assertThat(expensesRepository.addedLabels).containsExactly("Gift" to null)
         composeTestRule.waitForIdle()
         assertThat(events).containsExactly(LabelsUiEvent.ShowSnackBar(FinanceCode.LABEL_ADD_SUCCESS.messageRes))
     }
@@ -227,7 +227,7 @@ class LabelsScreenTest {
 
         assertThat(expensesRepository.deletedLabels).containsExactly("travel")
         composeTestRule.waitForIdle()
-        assertThat(events).containsExactly(LabelsUiEvent.LabelDeleted("travel", emptyList(), FinanceCode.LABEL_DELETE_SUCCESS.messageRes))
+        assertThat(events).containsExactly(LabelsUiEvent.LabelDeleted("travel", null, emptyList(), FinanceCode.LABEL_DELETE_SUCCESS.messageRes))
     }
 
     @Test

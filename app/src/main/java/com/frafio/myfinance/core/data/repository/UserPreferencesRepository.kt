@@ -1,5 +1,6 @@
 package com.frafio.myfinance.core.data.repository
 
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.User
 import kotlinx.coroutines.flow.StateFlow
 
@@ -17,7 +18,8 @@ interface UserPreferencesRepository {
 
     suspend fun updateCurrencyCode(currencyCode: String)
 
-    suspend fun updateLabels(labels: List<String>)
+    /** Replaces both the labels and their [icons], by label. */
+    suspend fun updateLabels(labels: List<String>, icons: Map<String, CustomIcon>)
 
     suspend fun updateLastExpensesSync(timestamp: Long)
 
@@ -44,5 +46,6 @@ data class UserPreferencesData(
     val lastIncomesSync: Long = 0L,
     val lastExpensesAppSync: Long = 0L,
     val lastIncomesAppSync: Long = 0L,
-    val proPicChoice: String? = null
+    val proPicChoice: String? = null,
+    val labelIcons: Map<String, CustomIcon> = emptyMap()
 )

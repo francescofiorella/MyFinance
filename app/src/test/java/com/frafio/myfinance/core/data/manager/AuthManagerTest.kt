@@ -2,6 +2,7 @@ package com.frafio.myfinance.core.data.manager
 
 import com.frafio.myfinance.core.data.enums.auth.AuthCode
 import com.frafio.myfinance.core.data.enums.auth.SignupException
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.remote.AuthException
 import com.frafio.myfinance.core.data.remote.AuthException.Kind
 import com.frafio.myfinance.testing.data.testPreferences
@@ -313,7 +314,7 @@ class AuthManagerTest {
     fun logout_signsOut_andClearsEverythingLocal() = runTest {
         signedIn()
         preferences.setPreferences(
-            testPreferences(user = testUser(), monthlyBudget = 500.0, labels = listOf("Dinner"))
+            testPreferences(user = testUser(), monthlyBudget = 500.0, labels = listOf("Dinner"), labelIcons = mapOf("Dinner" to CustomIcon.Emoji("🍝")))
                 .copy(
                     lastExpensesSync = 10L,
                     lastIncomesSync = 20L,
@@ -332,6 +333,7 @@ class AuthManagerTest {
         assertThat(images.deleteCount).isEqualTo(1)
         assertThat(prefs.monthlyBudget).isEqualTo(0.0)
         assertThat(prefs.labels).isEmpty()
+        assertThat(prefs.labelIcons).isEmpty()
         assertThat(prefs.lastExpensesSync).isEqualTo(0L)
         assertThat(prefs.lastIncomesSync).isEqualTo(0L)
         assertThat(prefs.lastExpensesAppSync).isEqualTo(0L)

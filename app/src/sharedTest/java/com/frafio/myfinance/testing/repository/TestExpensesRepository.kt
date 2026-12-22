@@ -1,6 +1,7 @@
 package com.frafio.myfinance.testing.repository
 
 import com.frafio.myfinance.core.data.enums.db.FinanceCode
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.DeleteLabelResult
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.FinanceResult
@@ -34,10 +35,11 @@ class TestExpensesRepository : ExpensesRepository {
     val currencyCodeCalls = mutableListOf<String>()
     val proPicChoiceCalls = mutableListOf<String>()
     val expenseLabelCalls = mutableListOf<Triple<String, String, Boolean>>()
-    val addedLabels = mutableListOf<String>()
+    val addedLabels = mutableListOf<Pair<String, CustomIcon?>>()
     val deletedLabels = mutableListOf<String>()
     val editedLabels = mutableListOf<Pair<String, String>>()
-    val undoneLabels = mutableListOf<Pair<String, List<Expense>>>()
+    val labelIconCalls = mutableListOf<Pair<String, CustomIcon?>>()
+    val undoneLabels = mutableListOf<Triple<String, CustomIcon?, List<Expense>>>()
 
     /** When false, the deferred handed to [startSnapshotListener] is left pending. */
     var completeInitialSyncImmediately = true
@@ -98,8 +100,8 @@ class TestExpensesRepository : ExpensesRepository {
     /** Runs inside [editLabel] and [undoDeleteLabel], to observe or delay them midway. */
     var onRelabel: suspend () -> Unit = {}
 
-    override suspend fun addLabel(label: String): FinanceResult {
-        addedLabels += label
+    override suspend fun addLabel(label: String, icon: CustomIcon?): FinanceResult {
+        addedLabels += label to icon
         return addLabelResult
     }
 
@@ -114,8 +116,13 @@ class TestExpensesRepository : ExpensesRepository {
         return editLabelResult
     }
 
-    override suspend fun undoDeleteLabel(label: String, affectedExpenses: List<Expense>): FinanceResult {
-        undoneLabels += label to affectedExpenses
+    override suspend fun setLabelIcon(label: String, icon: CustomIcon?): FinanceResult {
+        labelIconCalls += label to icon
+        return editLabelResult
+    }
+
+    override suspend fun undoDeleteLabel(label: String, icon: CustomIcon?, affectedExpenses: List<Expense>): FinanceResult {
+        undoneLabels += Triple(label, icon, affectedExpenses)
         onRelabel()
         return undoDeleteLabelResult
     }

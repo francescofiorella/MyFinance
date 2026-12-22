@@ -1,5 +1,6 @@
 package com.frafio.myfinance.features.labels
 
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.Expense
 import java.time.LocalDate
 
@@ -9,7 +10,9 @@ data class LabelSummary(
     val count: Int,
     /** The days of the label's first and last expense; null without expenses. */
     val first: LocalDate?,
-    val last: LocalDate?
+    val last: LocalDate?,
+    /** Null for the default one. */
+    val icon: CustomIcon? = null
 )
 
 /** Labels whose last expense falls in [year]; a null [year] holds the labels without expenses. */
@@ -23,7 +26,11 @@ data class LabelGroup(
  * the labels without expenses come before them all. An expense counts toward each of its labels, and labels not in
  * [labels] are ignored.
  */
-fun buildLabelGroups(labels: List<String>, expenses: List<Expense>): List<LabelGroup> {
+fun buildLabelGroups(
+    labels: List<String>,
+    expenses: List<Expense>,
+    icons: Map<String, CustomIcon> = emptyMap()
+): List<LabelGroup> {
     val byLabel = expenses
         .flatMap { expense -> expense.labels.distinct().map { label -> label to expense } }
         .groupBy({ it.first }, { it.second })
@@ -31,7 +38,14 @@ fun buildLabelGroups(labels: List<String>, expenses: List<Expense>): List<LabelG
         .map { label ->
             val labelled = byLabel[label].orEmpty()
             val dates = labelled.map { it.getLocalDate() }
-            LabelSummary(label, labelled.sumOf { it.price }, labelled.size, dates.minOrNull(), dates.maxOrNull())
+            LabelSummary(
+                label = label,
+                total = labelled.sumOf { it.price },
+                count = labelled.size,
+                first = dates.minOrNull(),
+                last = dates.maxOrNull(),
+                icon = icons[label]
+            )
         }
         .sortedWith(compareBy<LabelSummary, LocalDate?>(nullsFirst(reverseOrder())) { it.last }.thenBy { it.label })
         .groupBy { it.last?.year }

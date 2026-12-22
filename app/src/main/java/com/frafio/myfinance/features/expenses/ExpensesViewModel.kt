@@ -10,6 +10,7 @@ import com.frafio.myfinance.core.components.ScrollRequest
 import com.frafio.myfinance.core.data.enums.db.FinanceCode
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
 import com.frafio.myfinance.core.data.manager.BaseSyncManager.Companion.DEFAULT_LIMIT_EXPENSES
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.ExpenseCategories
 import com.frafio.myfinance.core.data.repository.ExpensesLocalRepository
@@ -92,6 +93,10 @@ class ExpensesViewModel @Inject constructor(
     val labels: StateFlow<List<String>> = userPreferencesRepository.userPreferencesFlow
         .map { it.labels }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), userPreferencesRepository.userPreferencesFlow.value.labels)
+
+    val labelIcons: StateFlow<Map<String, CustomIcon>> = userPreferencesRepository.userPreferencesFlow
+        .map { it.labelIcons }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), userPreferencesRepository.userPreferencesFlow.value.labelIcons)
 
     val isExpensesEmpty: StateFlow<Boolean?> = combine(
         expensesLocalRepository.getCount(),

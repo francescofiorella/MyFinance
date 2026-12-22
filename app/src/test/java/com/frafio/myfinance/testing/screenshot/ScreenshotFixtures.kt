@@ -1,6 +1,7 @@
 package com.frafio.myfinance.testing.screenshot
 
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.Income
 import com.frafio.myfinance.core.data.model.MonthlyTotal
@@ -45,5 +46,7 @@ val screenshotBarChart: List<MonthlyTotal> = listOf(
 ).mapIndexed { index, value -> MonthlyTotal(value = value, year = 2024, month = index + 1) }
 
 val screenshotLabels: List<String> = listOf("Dinner", "Cheat Meal", "Work", "Holiday", "Gift")
+
+val screenshotLabelIcons: Map<String, CustomIcon> = mapOf("Dinner" to CustomIcon.Symbol("restaurant", 0xe56c), "Holiday" to CustomIcon.Emoji("🏝️"))
 
 fun screenshotDateLabel(start: LocalDate, end: LocalDate): String = "27 - 29 May 2024"

@@ -58,7 +58,7 @@ class NavigationTest {
         // The screens show an empty state without data; seed the in-memory database and preferences.
         runBlocking {
             expenseDao.upsert(testExpense())
-            userPreferencesRepository.updateLabels(listOf("Dinner"))
+            userPreferencesRepository.updateLabels(listOf("Dinner"), emptyMap())
         }
         // The splash screen holds the first frame until checkUser() completes.
         composeTestRule.waitUntilExactlyOneExists(hasTestTag("tab_dashboard"), timeoutMillis = 10_000)
