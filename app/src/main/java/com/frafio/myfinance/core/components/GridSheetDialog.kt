@@ -58,7 +58,7 @@ fun GridSheetDialog(
         LazyVerticalGrid(
             columns = GridCells.Fixed(rowSize),
             modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 24.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
