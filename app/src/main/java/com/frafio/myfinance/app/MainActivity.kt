@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -270,7 +271,13 @@ class MainActivity : ComponentActivity() {
                             onBack = { rootBackStack.removeAt(rootBackStack.size - 1) }
                         )
 
-                        if (appState.showProgress) {
+                        val progressFadeSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+                        AnimatedVisibility(
+                            visible = appState.showProgress,
+                            modifier = Modifier.align(Alignment.TopCenter),
+                            enter = fadeIn(progressFadeSpec),
+                            exit = fadeOut(progressFadeSpec)
+                        ) {
                             val density = LocalDensity.current
                             val amplitude = with(density) { 3.dp.toPx() }
                             val stroke = Stroke(
@@ -281,8 +288,7 @@ class MainActivity : ComponentActivity() {
                             LinearWavyProgressIndicator(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .statusBarsPadding()
-                                    .align(Alignment.TopCenter),
+                                    .statusBarsPadding(),
                                 stroke = stroke,
                                 trackStroke = stroke,
                                 amplitude = amplitude,
