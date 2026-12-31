@@ -32,6 +32,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.LastBaseline
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -205,6 +208,7 @@ private fun LabelChips(labels: List<String>, icons: Map<String, CustomIcon>?) {
 
     AnimatedVisibility(
         visible = labels.isNotEmpty(),
+        modifier = Modifier.singleBaseline(),
         enter = expandVertically(MaterialTheme.motionScheme.fastSpatialSpec()),
         exit = shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec())
     ) {
@@ -240,6 +244,17 @@ private fun LabelChips(labels: List<String>, icons: Map<String, CustomIcon>?) {
                 }
             }
         }
+    }
+}
+
+/**
+ * The list item takes different first and last baselines for a third line of text, and keeps that height once the chips
+ * are gone. An emoji or a symbol is text too, rarely on the baseline of its label.
+ */
+private fun Modifier.singleBaseline(): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    layout(placeable.width, placeable.height, mapOf(FirstBaseline to 0, LastBaseline to 0)) {
+        placeable.place(0, 0)
     }
 }
 

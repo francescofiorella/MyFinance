@@ -1,5 +1,10 @@
 package com.frafio.myfinance.core.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -7,11 +12,13 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.utils.activeCurrencyCode
 import com.frafio.myfinance.testing.data.testExpense
 import com.frafio.myfinance.testing.data.testIncome
@@ -24,6 +31,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
@@ -158,6 +167,29 @@ class TransactionItemsTest {
         }
 
         composeTestRule.onNodeWithText("Dinner").assertDoesNotExist()
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Config(qualifiers = "xhdpi")
+    fun listItem_expense_removingALabelWithAnEmoji_shrinksBack() {
+        var labels by mutableStateOf(emptyList<String>())
+        composeTestRule.setThemedContent {
+            TransactionListItem(
+                modifier = Modifier.testTag("item"),
+                transaction = testExpense(name = "Pizza", labels = labels),
+                indexInGroup = 0, countInGroup = 1, onClick = {}, onLongClick = {},
+                labelIcons = mapOf("Trip" to CustomIcon.Emoji("✈️")),
+            )
+        }
+        fun height() = composeTestRule.onNodeWithTag("item").fetchSemanticsNode().size.height
+        val unlabelledHeight = height()
+
+        labels = listOf("Trip")
+        assertThat(height()).isGreaterThan(unlabelledHeight)
+
+        labels = emptyList()
+        assertThat(height()).isEqualTo(unlabelledHeight)
     }
 
     @Test
