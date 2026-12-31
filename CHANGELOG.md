@@ -1,5 +1,24 @@
 # Changelog
 
+## 5.7.0
+
+### Features
+
+- Move the incomes title to the top bar when scrolling
+- Animate adding and removing chips
+- Blend the icon colors when selecting a label
+- Fade the error messages of the add and change password screens
+- Fade the loading bar in and out
+- Use the real weights of the font instead of an artificial bold
+- Give all the list titles the same style and spacing
+- Show the label icons in the add screen
+- Move the date of the detail screens to the top bar when scrolling
+
+### Bug fixes
+
+- Shrink the expense back when its last label with an icon is removed
+- Keep the error message visible while it fades out
+
 ## 5.6.0
 
 ### Features
