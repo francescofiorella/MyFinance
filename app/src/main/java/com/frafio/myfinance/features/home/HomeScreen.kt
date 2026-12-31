@@ -381,6 +381,7 @@ private fun MainScaffold(
                                         topBarCoordinates?.let { topBar ->
                                             tabTitlePosition = topBar.localPositionOf(title, Offset(0f, title.size.height / 2f)) -
                                                 Offset(0f, topBar.size.height.toFloat())
+                                            appState.incomesTitleTarget = tabTitlePosition.y
                                         }
                                     },
                                     currentTab = currentTab,

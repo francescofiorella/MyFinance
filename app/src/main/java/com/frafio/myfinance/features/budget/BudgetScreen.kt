@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -71,6 +72,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
+import kotlin.math.ceil
 
 private const val INCOMES_TITLE_INDEX = 1
 
@@ -80,6 +82,7 @@ fun BudgetScreen(
     onEditIncome: (Income, Int) -> Unit,
     onDuplicateIncome: (Income) -> Unit,
     modifier: Modifier = Modifier,
+    titleTarget: () -> Float = { 0f },
     onTitleProgressChange: (Float) -> Unit = {},
 ) {
     val incomes by viewModel.incomes.collectAsStateWithLifecycle()
@@ -170,6 +173,7 @@ fun BudgetScreen(
         onEditBudgetClick = { showEditBudgetSheet = true },
         onDeleteBudget = viewModel::deleteMonthlyBudget,
         modifier = modifier,
+        titleTarget = titleTarget,
         onTitleProgressChange = onTitleProgressChange
     )
 }
@@ -188,6 +192,7 @@ fun BudgetContent(
     onLoadMore: () -> Unit,
     scrollRequests: Flow<ScrollRequest?>,
     modifier: Modifier = Modifier,
+    titleTarget: () -> Float = { 0f },
     onTitleProgressChange: (Float) -> Unit = {},
 ) {
     val listState = rememberLazyListState()
@@ -226,15 +231,15 @@ fun BudgetContent(
     var titleProgress by remember { mutableFloatStateOf(0f) }
     val currentOnTitleProgressChange by rememberUpdatedState(onTitleProgressChange)
     LaunchedEffect(listState) {
-        snapshotFlow { listState.incomesTitleProgress() }.collect {
+        snapshotFlow { listState.incomesTitleProgress(titleTarget()) }.collect {
             titleProgress = it
             currentOnTitleProgressChange(it)
         }
     }
     LaunchedEffect(listState) {
-        snapshotFlow { !listState.isScrollInProgress && listState.incomesTitleProgress().isPartial() }
+        snapshotFlow { !listState.isScrollInProgress && listState.incomesTitleProgress(titleTarget()).isPartial() }
             .filter { it }
-            .collectLatest { listState.settleIncomesTitle() }
+            .collectLatest { listState.settleIncomesTitle(titleTarget()) }
     }
 
     if (isIncomesEmpty == null) {
@@ -312,12 +317,15 @@ fun BudgetContent(
     }
 }
 
-/** How much of the incomes title has scrolled past the top of the list, from 0 to 1. */
-private fun LazyListState.incomesTitleProgress(): Float = when {
+/** How much of its way to the [target] in the top bar the incomes title has made, from 0 to 1. */
+private fun LazyListState.incomesTitleProgress(target: Float): Float = when {
     firstVisibleItemIndex < INCOMES_TITLE_INDEX -> 0f
     firstVisibleItemIndex > INCOMES_TITLE_INDEX -> 1f
-    else -> incomesTitleItem()?.let { (-it.offset / it.size.toFloat()).coerceIn(0f, 1f) } ?: 0f
+    else -> incomesTitleItem()?.let { (-it.offset / it.distanceTo(target)).coerceIn(0f, 1f) } ?: 0f
 }
+
+/** The way from the top of the list to the top bar. The list scrolls as much, so the title follows the finger. */
+private fun LazyListItemInfo.distanceTo(target: Float): Float = (size / 2f - target).coerceAtMost(size.toFloat())
 
 private fun LazyListState.incomesTitleItem() =
     layoutInfo.visibleItemsInfo.find { it.index == INCOMES_TITLE_INDEX && it.size > 0 }
@@ -325,14 +333,14 @@ private fun LazyListState.incomesTitleItem() =
 private fun Float.isPartial() = this > 0f && this < 1f
 
 /** Scrolls to the nearest end of the title's movement, or back if the list is too short to complete it. */
-private suspend fun LazyListState.settleIncomesTitle() {
+private suspend fun LazyListState.settleIncomesTitle(target: Float) {
     val title = incomesTitleItem() ?: return
     val scrolled = -title.offset
-    val missing = title.size - scrolled
+    val missing = title.distanceTo(target) - scrolled
     val last = layoutInfo.visibleItemsInfo.last()
     val canComplete = last.index < layoutInfo.totalItemsCount - 1 ||
         last.offset + last.size - layoutInfo.viewportEndOffset >= missing
-    animateScrollBy(if (canComplete && missing <= scrolled) missing.toFloat() else -scrolled.toFloat())
+    animateScrollBy(if (canComplete && missing <= scrolled) ceil(missing) else -scrolled.toFloat())
 }
 
 @Composable
