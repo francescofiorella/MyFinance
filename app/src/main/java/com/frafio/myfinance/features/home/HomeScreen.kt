@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -39,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -48,13 +46,10 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.lerp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
@@ -62,6 +57,7 @@ import androidx.window.core.layout.WindowSizeClass
 import com.frafio.myfinance.R
 import com.frafio.myfinance.app.HomeUiEvent
 import com.frafio.myfinance.app.HomeViewModel
+import com.frafio.myfinance.core.components.MovingTitle
 import com.frafio.myfinance.features.add.AddViewModel
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
 import com.frafio.myfinance.features.budget.navigation.budgetEntry
@@ -423,8 +419,13 @@ private fun MainScaffold(
                         )
                     )
                     if (currentTab == HomeTabKey.Budget) {
-                        MovingIncomesTitle(
+                        MovingTitle(
                             modifier = Modifier.align(Alignment.BottomStart),
+                            text = stringResource(id = R.string.incomes),
+                            startStyle = MaterialTheme.typography.headlineSmall,
+                            startColor = MaterialTheme.colorScheme.onSurface,
+                            endStyle = tabTitleStyle,
+                            endColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             progress = { appState.incomesTitleProgress },
                             target = { tabTitlePosition }
                         )
@@ -486,32 +487,4 @@ private fun TabTitle(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
-}
-
-/** The incomes title on its way from the top of the budget list, right below the top bar, to the [target]. */
-@Composable
-private fun MovingIncomesTitle(
-    progress: () -> Float,
-    target: () -> Offset,
-    modifier: Modifier = Modifier,
-) {
-    val startStyle = MaterialTheme.typography.headlineSmall
-    val endStyle = tabTitleStyle
-    val startColor = MaterialTheme.colorScheme.onSurface
-    val endColor = MaterialTheme.colorScheme.onSurfaceVariant
-    BasicText(
-        modifier = modifier
-            // The list and the top bar already have this title.
-            .clearAndSetSemantics {}
-            .graphicsLayer {
-                val fraction = progress()
-                alpha = if (fraction > 0f && fraction < 1f) 1f else 0f
-                translationX = target().x
-                translationY = lerp(size.height, target().y + size.height / 2, fraction)
-            },
-        text = stringResource(R.string.incomes),
-        // Unlike a scale, it also blends the letter spacing.
-        style = lerp(startStyle, endStyle, progress()),
-        color = { lerp(startColor, endColor, progress()) }
-    )
 }

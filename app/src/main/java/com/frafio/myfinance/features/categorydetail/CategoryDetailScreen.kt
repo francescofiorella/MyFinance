@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -38,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -45,15 +44,19 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.frafio.charts.LineChartDefaults
 import com.frafio.myfinance.R
-import com.frafio.myfinance.core.components.AppTopBar
 import com.frafio.myfinance.core.components.CategoryIcon
 import com.frafio.myfinance.core.components.DetailRow
+import com.frafio.myfinance.core.components.DockingSubtitleState
+import com.frafio.myfinance.core.components.DockingSubtitleTopBar
 import com.frafio.myfinance.core.components.MonthlyRangeLineChart
 import com.frafio.myfinance.core.components.SectionTitle
 import com.frafio.myfinance.core.components.SpendingChangeChip
 import com.frafio.myfinance.core.components.StatCard
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
 import com.frafio.myfinance.core.components.TransactionListItem
+import com.frafio.myfinance.core.components.dockingSubtitle
+import com.frafio.myfinance.core.components.dockingSubtitleScroll
+import com.frafio.myfinance.core.components.rememberDockingSubtitleState
 import com.frafio.myfinance.core.data.model.CategoryColors
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.ExpenseCategories
@@ -140,6 +143,8 @@ fun CategoryDetailContent(
     trendTrackingStart: LocalDate? = null,
     snackbarHost: @Composable () -> Unit = {}
 ) {
+    val period = if (annual) month.year.toString() else monthToString(month)
+    val periodState = rememberDockingSubtitleState()
     Scaffold(
         snackbarHost = snackbarHost,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -149,8 +154,12 @@ fun CategoryDetailContent(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            AppTopBar(
-                title = { Text(text = stringResource(id = category.nameRes), maxLines = 1) },
+            DockingSubtitleTopBar(
+                title = stringResource(id = category.nameRes),
+                subtitle = period,
+                subtitleStyle = periodStyle,
+                subtitleColor = MaterialTheme.colorScheme.onSurface,
+                state = periodState,
                 onNavigationClick = onBackClick
             )
 
@@ -160,9 +169,9 @@ fun CategoryDetailContent(
                     .widthIn(max = BottomSheetDefaults.SheetMaxWidth)
                     .fillMaxHeight()
                     .align(Alignment.CenterHorizontally)
-                    .verticalScroll(rememberScrollState())
+                    .dockingSubtitleScroll(periodState)
             ) {
-                Header(category = category, title = if (annual) month.year.toString() else monthToString(month))
+                Header(category = category, period = period, periodState = periodState)
 
                 if (stats != null) {
                     StatsGrid(stats = stats, year = month.year, annual = annual)
@@ -244,9 +253,13 @@ fun CategoryDetailContent(
     }
 }
 
+// Shared by the header and the top bar, where the period moves on scroll.
+private val periodStyle: TextStyle
+    @Composable get() = MaterialTheme.typography.titleLarge
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Header(category: ExpenseCategory, title: String) {
+private fun Header(category: ExpenseCategory, period: String, periodState: DockingSubtitleState) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -261,8 +274,9 @@ private fun Header(category: ExpenseCategory, title: String) {
         )
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.dockingSubtitle(periodState),
+            text = period,
+            style = periodStyle,
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(

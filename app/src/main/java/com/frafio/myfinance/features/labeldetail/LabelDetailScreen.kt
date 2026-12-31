@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -45,16 +44,20 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.frafio.charts.PieChart
 import com.frafio.myfinance.R
-import com.frafio.myfinance.core.components.AppTopBar
 import com.frafio.myfinance.core.components.CategoryShareItem
 import com.frafio.myfinance.core.components.CustomIconImage
 import com.frafio.myfinance.core.components.DetailRow
+import com.frafio.myfinance.core.components.DockingSubtitleState
+import com.frafio.myfinance.core.components.DockingSubtitleTopBar
 import com.frafio.myfinance.core.components.EmptyListItem
 import com.frafio.myfinance.core.components.SectionTitle
 import com.frafio.myfinance.core.components.StatCard
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
 import com.frafio.myfinance.core.components.TransactionListItem
 import com.frafio.myfinance.core.components.categoryPieChartItem
+import com.frafio.myfinance.core.components.dockingSubtitle
+import com.frafio.myfinance.core.components.dockingSubtitleScroll
+import com.frafio.myfinance.core.components.rememberDockingSubtitleState
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums.CATEGORIES
 import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.Expense
@@ -122,6 +125,8 @@ fun LabelDetailContent(
     onCategoryClick: (ExpenseCategory) -> Unit,
     snackbarHost: @Composable () -> Unit = {}
 ) {
+    val dates = (state as? LabelDetailUiState.Loaded)?.stats?.let { dateRangeToString(it.first, it.last) }
+    val datesState = rememberDockingSubtitleState()
     Scaffold(
         snackbarHost = snackbarHost,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -131,8 +136,12 @@ fun LabelDetailContent(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            AppTopBar(
-                title = { Text(text = label, maxLines = 1) },
+            DockingSubtitleTopBar(
+                title = label,
+                subtitle = dates,
+                subtitleStyle = datesStyle,
+                subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                state = datesState,
                 onNavigationClick = onBackClick
             )
 
@@ -142,7 +151,7 @@ fun LabelDetailContent(
                     .widthIn(max = BottomSheetDefaults.SheetMaxWidth)
                     .fillMaxHeight()
                     .align(Alignment.CenterHorizontally)
-                    .verticalScroll(rememberScrollState())
+                    .dockingSubtitleScroll(datesState)
             ) {
                 when (state) {
                     LabelDetailUiState.Loading -> Unit
@@ -151,7 +160,7 @@ fun LabelDetailContent(
 
                     is LabelDetailUiState.Loaded -> {
                         val stats = state.stats
-                        Overview(stats = stats, icon = state.icon)
+                        Overview(stats = stats, icon = state.icon, datesState = datesState)
                         StatsGrid(stats = stats)
                         CategoriesCard(
                             categories = stats.categories,
@@ -212,13 +221,17 @@ fun LabelDetailContent(
     }
 }
 
+// Shared by the overview and the top bar, where the dates move on scroll.
+private val datesStyle: TextStyle
+    @Composable get() = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold)
+
 /**
  * The label icon over the total in big, styled as BudgetScreen's overview and spaced as CategoryDetail's header,
  * with the date range below.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun Overview(stats: LabelDetailStats, icon: CustomIcon?) {
+private fun Overview(stats: LabelDetailStats, icon: CustomIcon?, datesState: DockingSubtitleState) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -251,10 +264,10 @@ private fun Overview(stats: LabelDetailStats, icon: CustomIcon?) {
         )
 
         Text(
+            modifier = Modifier.dockingSubtitle(datesState),
             text = dateRangeToString(stats.first, stats.last),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.SemiBold
+            style = datesStyle,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

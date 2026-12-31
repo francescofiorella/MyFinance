@@ -11,7 +11,8 @@ import com.frafio.myfinance.R
 private fun googleSansFlex(roundness: Float, vararg weights: Int) =
     FontFamily(weights.map { GoogleSansFlexFont(FontWeight(it), roundness) })
 
-val GoogleSansFlexFamily = googleSansFlex(roundness = 0f, 400, 500, 600, 700)
+// 450 and 550 are only steps for the texts that change weight while they move.
+val GoogleSansFlexFamily = googleSansFlex(roundness = 0f, 400, 450, 500, 550, 600, 700)
 
 val GoogleSansFlexRoundFamily = googleSansFlex(roundness = 100f, 400, 500, 600, 700)
 
