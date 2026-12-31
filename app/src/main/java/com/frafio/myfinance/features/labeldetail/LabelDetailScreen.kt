@@ -351,8 +351,8 @@ private fun CategoriesCard(
         Text(
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 32.dp),
             text = stringResource(id = R.string.expenses_by_category),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(16.dp))
         Box(

@@ -2,7 +2,6 @@ package com.frafio.myfinance.core.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -26,23 +25,20 @@ fun TotalItem(
     showPrice: Boolean = true
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
+        modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        SectionTitle(
+            modifier = Modifier.weight(1f),
             text = if (transaction is Income) {
                 transaction.year.toString()
             } else {
                 transaction.getDateString(extended = true)
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface
+            }
         )
-        Spacer(modifier = Modifier.weight(1f))
         if (showPrice && transaction.price >= 0) {
             Text(
+                modifier = Modifier.padding(end = 24.dp, top = 16.dp, bottom = 8.dp),
                 text = transaction.getPriceString(true),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant

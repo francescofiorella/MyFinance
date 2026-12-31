@@ -42,6 +42,7 @@ import com.frafio.myfinance.core.components.AppTopBar
 import com.frafio.myfinance.core.components.CategoryShareItem
 import com.frafio.myfinance.core.components.MonthlyAnnualToggle
 import com.frafio.myfinance.core.components.PeriodStepper
+import com.frafio.myfinance.core.components.SectionTitle
 import com.frafio.myfinance.core.components.SpendingChangeChip
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
 import com.frafio.myfinance.core.data.model.CategorySum
@@ -154,13 +155,10 @@ fun CategoriesContent(
 
                 if (unspent.isNotEmpty()) {
                     item(key = "no_spending_label") {
-                        Text(
-                            modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
+                        SectionTitle(
                             text = stringResource(
                                 id = if (state.monthShown) R.string.no_spending_this_month else R.string.no_spending_this_year
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         )
                     }
                 }

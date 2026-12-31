@@ -49,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.ConfirmationSheetDialog
+import com.frafio.myfinance.core.components.SectionTitle
 import com.frafio.myfinance.core.data.model.User
 import com.frafio.myfinance.core.components.rememberProfilePicturePainter
 import com.frafio.myfinance.core.theme.MyFinanceTheme
@@ -209,7 +210,7 @@ internal fun ProfileContent(
 
         ProfileHeader(user = user, profilePicture = profilePicture, proPicChoice = proPicChoice)
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         ProfileCards(
             user = user,
@@ -280,14 +281,7 @@ private fun ProfileCards(
         containerColor = MaterialTheme.colorScheme.surfaceContainer
     )
 
-    Text(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
-        text = stringResource(id = R.string.profile),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurface
-    )
+    SectionTitle(text = stringResource(id = R.string.profile), modifier = Modifier.fillMaxWidth())
 
     var expanded by rememberSaveable { mutableStateOf(false) }
 
@@ -670,17 +664,9 @@ private fun ProfileCards(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .padding(bottom = 2.dp)
     )
 
-    Text(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
-        text = stringResource(id = R.string.manage),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurface
-    )
+    SectionTitle(text = stringResource(id = R.string.manage), modifier = Modifier.fillMaxWidth())
 
     val currencyName = remember(currencyCode) {
         runCatching { Currency.getInstance(currencyCode).displayName.capitalizeWords() }.getOrDefault(currencyCode)
@@ -809,18 +795,10 @@ private fun ProfileCards(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("profile_manage_labels")
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 2.dp),
+            .padding(horizontal = 16.dp),
     )
 
-    Text(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
-        text = stringResource(id = R.string.preferences),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurface
-    )
+    SectionTitle(text = stringResource(id = R.string.preferences), modifier = Modifier.fillMaxWidth())
 
     SegmentedListItem(
         verticalAlignment = Alignment.CenterVertically,

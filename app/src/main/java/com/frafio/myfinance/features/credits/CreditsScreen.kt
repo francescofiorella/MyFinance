@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.frafio.myfinance.BuildConfig
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.AppTopBar
+import com.frafio.myfinance.core.components.SectionTitle
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
 import com.frafio.myfinance.core.navigation.MyFinanceAppState
 import com.frafio.myfinance.core.theme.MyFinanceTheme
@@ -142,20 +143,20 @@ fun CreditsContent(
                     .align(Alignment.CenterHorizontally),
                 contentPadding = PaddingValues(bottom = 16.dp)
             ) {
-                item(key = "app_header") { SectionHeader(text = stringResource(id = R.string.app_name)) }
+                item(key = "app_header") { SectionTitle(text = stringResource(id = R.string.app_name)) }
                 itemsIndexed(appCredits, key = { _, credit -> credit.tag }) { index, credit ->
                     LinkCreditRow(credit = credit, index = index, count = appCredits.size, onOpenLink = onOpenLink)
                 }
 
                 item(key = "design_header") {
-                    SectionHeader(text = stringResource(id = R.string.credits_design), modifier = Modifier.padding(top = 16.dp))
+                    SectionTitle(text = stringResource(id = R.string.credits_design))
                 }
                 itemsIndexed(designCredits, key = { _, credit -> credit.tag }) { index, credit ->
                     LinkCreditRow(credit = credit, index = index, count = designCredits.size, onOpenLink = onOpenLink)
                 }
 
                 item(key = "software_header") {
-                    SectionHeader(text = stringResource(id = R.string.credits_software), modifier = Modifier.padding(top = 16.dp))
+                    SectionTitle(text = stringResource(id = R.string.credits_software))
                 }
                 item(key = "credits_open_source_licenses") {
                     CreditRow(
@@ -171,11 +172,13 @@ fun CreditsContent(
                 }
 
                 item(key = "credits_version") {
-                    SectionHeader(
-                        text = stringResource(id = R.string.credits_version, versionName),
+                    Text(
                         modifier = Modifier
                             .testTag("credits_version")
-                            .padding(top = 16.dp)
+                            .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
+                        text = stringResource(id = R.string.credits_version, versionName),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -194,18 +197,6 @@ private fun LinkCreditRow(credit: LinkCredit, index: Int, count: Int, onOpenLink
         index = index,
         count = count,
         onClick = { onOpenLink(credit.url) }
-    )
-}
-
-@Composable
-private fun SectionHeader(text: String, modifier: Modifier = Modifier) {
-    Text(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurface
     )
 }
 
