@@ -355,7 +355,7 @@ private fun BudgetOverview(
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.displaySmall,
             color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.SemiBold
         )
 
         Row(
@@ -371,7 +371,7 @@ private fun BudgetOverview(
                 text = doubleToPrice(annualBudget),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
             )
         }
 

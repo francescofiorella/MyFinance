@@ -29,7 +29,7 @@ import kotlin.math.abs
 fun SpendingChangeChip(
     modifier: Modifier = Modifier,
     change: SpendingChange,
-    textStyle: TextStyle = MaterialTheme.typography.labelLarge
+    textStyle: TextStyle = MaterialTheme.typography.bodyMedium
 ) {
     when (change) {
         SpendingChange.None -> {

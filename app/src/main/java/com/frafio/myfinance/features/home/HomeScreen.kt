@@ -38,7 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
@@ -50,7 +49,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.lerp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
@@ -377,7 +378,7 @@ private fun MainScaffold(
                                 Text(
                                     text = stringResource(id = R.string.app_name),
                                     style = MaterialTheme.typography.headlineSmall,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.SemiBold
                                 )
                                 TabTitle(
                                     modifier = Modifier.onGloballyPositioned { title ->
@@ -453,6 +454,10 @@ private fun MainScaffold(
     }
 }
 
+// Shared by the tab title and the incomes title, which ends exactly like it.
+private val tabTitleStyle: TextStyle
+    @Composable get() = MaterialTheme.typography.bodyMedium
+
 /** The name of the tab. In the budget, the incomes title pushes it out and replaces it. */
 @Composable
 private fun TabTitle(
@@ -477,7 +482,7 @@ private fun TabTitle(
                     HomeTabKey.Profile -> R.string.profile
                 }
             ),
-            style = MaterialTheme.typography.labelLarge,
+            style = tabTitleStyle,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -491,7 +496,7 @@ private fun MovingIncomesTitle(
     modifier: Modifier = Modifier,
 ) {
     val startStyle = MaterialTheme.typography.headlineSmall
-    val endStyle = MaterialTheme.typography.labelLarge
+    val endStyle = tabTitleStyle
     val startColor = MaterialTheme.colorScheme.onSurface
     val endColor = MaterialTheme.colorScheme.onSurfaceVariant
     BasicText(
@@ -501,15 +506,12 @@ private fun MovingIncomesTitle(
             .graphicsLayer {
                 val fraction = progress()
                 alpha = if (fraction > 0f && fraction < 1f) 1f else 0f
-                transformOrigin = TransformOrigin(0f, 0.5f)
-                val scale = lerp(1f, endStyle.fontSize.toPx() / startStyle.fontSize.toPx(), fraction)
-                scaleX = scale
-                scaleY = scale
                 translationX = target().x
                 translationY = lerp(size.height, target().y + size.height / 2, fraction)
             },
         text = stringResource(R.string.incomes),
-        style = startStyle,
+        // Unlike a scale, it also blends the letter spacing.
+        style = lerp(startStyle, endStyle, progress()),
         color = { lerp(startColor, endColor, progress()) }
     )
 }

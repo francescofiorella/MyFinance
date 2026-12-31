@@ -67,7 +67,7 @@ fun BudgetIndicatorCard(
                 modifier = Modifier.fillMaxWidth(),
                 text = doubleToPrice(amount),
                 style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = if (monthlyBudget > 0.0) TextAlign.Start else TextAlign.Center
             )

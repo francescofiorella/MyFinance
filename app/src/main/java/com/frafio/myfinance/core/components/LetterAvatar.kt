@@ -36,7 +36,7 @@ fun LetterAvatar(
                 .height(32.dp),
             text = text.firstOrNull()?.uppercaseChar()?.toString() ?: "",
             color = MaterialTheme.colorScheme.onSecondaryContainer,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             fontFamily = GoogleSansFlexRoundFamily,
             textAlign = TextAlign.Center,
             autoSize = TextAutoSize.StepBased()

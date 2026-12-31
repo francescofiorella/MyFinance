@@ -68,7 +68,7 @@ fun MonthlyExpensesChartCard(
                 Text(
                     modifier = Modifier.weight(1f),
                     text = stringResource(R.string.monthly_expenses),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 PeriodStepper(

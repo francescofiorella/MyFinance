@@ -414,7 +414,7 @@ fun ChangePasswordForm(
             Text(
                 text = stringResource(id = R.string.or),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(vertical = 16.dp)
             )
 

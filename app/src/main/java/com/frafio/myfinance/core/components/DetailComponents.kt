@@ -55,7 +55,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, horizontalPadding:
             .padding(start = horizontalPadding, end = horizontalPadding, top = 16.dp, bottom = 8.dp)
             .semantics { heading() },
         text = text,
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 }

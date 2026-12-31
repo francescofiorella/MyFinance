@@ -159,7 +159,7 @@ fun CategoriesContent(
                             text = stringResource(
                                 id = if (state.monthShown) R.string.no_spending_this_month else R.string.no_spending_this_year
                             ),
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -199,7 +199,7 @@ private fun PeriodHeader(
                 Text(
                     modifier = Modifier.testTag("categories_period"),
                     text = if (state.monthShown) monthToString(state.month) else state.year.toString(),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(

@@ -226,7 +226,7 @@ internal fun <E> StripAxis(
             Text(
                 text = label(item.entry, isExtended),
                 style = MaterialTheme.typography.labelSmall,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (isSelected) selectedColor else color,
                 modifier = Modifier
                     .weight(1f)

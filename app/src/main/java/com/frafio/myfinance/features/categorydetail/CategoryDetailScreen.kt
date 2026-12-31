@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -290,7 +291,7 @@ private fun StatsGrid(stats: CategoryDetailStats, year: Int, annual: Boolean) {
                 extra = {
                     SpendingChangeChip(
                         change = stats.change,
-                        textStyle = MaterialTheme.typography.labelSmall
+                        textStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal)
                     )
                 }
             )
@@ -346,7 +347,8 @@ private fun StatExtra(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontWeight = FontWeight.Normal
     )
 }
 
@@ -375,7 +377,7 @@ private fun TrendCard(
             Text(
                 modifier = Modifier.padding(bottom = 8.dp),
                 text = stringResource(id = R.string.spending_trend),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             MonthlyRangeLineChart(

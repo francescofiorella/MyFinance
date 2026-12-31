@@ -95,6 +95,7 @@ import com.frafio.myfinance.features.expenses.components.CategorySheet
 import com.frafio.myfinance.features.expenses.components.LabelsSheet
 import java.time.LocalDate
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.ui.text.font.FontWeight
 import com.frafio.myfinance.core.data.enums.db.FinanceCode
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
 
@@ -586,6 +587,7 @@ fun LabelChip(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
+                fontWeight = FontWeight.Normal
             )
             Icon(
                 modifier = Modifier.size(16.dp),

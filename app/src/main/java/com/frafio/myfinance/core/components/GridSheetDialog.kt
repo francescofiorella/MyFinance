@@ -111,7 +111,7 @@ private fun GridItem(
                         autoSize = TextAutoSize.StepBased(),
                         textAlign = TextAlign.Center,
                         fontFamily = GoogleSansFlexRoundFamily,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.SemiBold
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                 }
@@ -131,6 +131,7 @@ private fun GridItem(
                     is MenuItem.Resource -> stringResource(id = item.textRes)
                 },
                 style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Normal,
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

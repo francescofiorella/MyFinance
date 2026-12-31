@@ -492,14 +492,14 @@ fun ExpensesContent(
                                     content = {
                                         Text(
                                             text = stringResource(id = R.string.total_expenses),
-                                            style = MaterialTheme.typography.titleMedium,
+                                            style = MaterialTheme.typography.bodyLarge,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                     },
                                     supportingContent = {
                                         Text(
                                             text = stringResource(id = R.string.on_filters),
-                                            style = MaterialTheme.typography.labelMedium,
+                                            style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     },

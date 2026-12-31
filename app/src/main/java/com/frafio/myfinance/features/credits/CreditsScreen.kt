@@ -204,7 +204,7 @@ private fun SectionHeader(text: String, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
         text = text,
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurface
     )
 }

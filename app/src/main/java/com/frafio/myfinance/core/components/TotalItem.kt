@@ -37,14 +37,14 @@ fun TotalItem(
             } else {
                 transaction.getDateString(extended = true)
             },
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.weight(1f))
         if (showPrice && transaction.price >= 0) {
             Text(
                 text = transaction.getPriceString(true),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

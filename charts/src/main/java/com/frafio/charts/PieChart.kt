@@ -409,7 +409,7 @@ fun PieChart(
             Text(
                 text = title,
                 color = labelColor,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center
             )

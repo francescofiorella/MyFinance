@@ -73,7 +73,7 @@ fun FrequentExpensesContent(
                         Text(text = title, maxLines = 1)
                         Text(
                             text = subtitle,
-                            style = MaterialTheme.typography.labelMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1
                         )

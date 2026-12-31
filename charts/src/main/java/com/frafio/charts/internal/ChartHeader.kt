@@ -51,7 +51,8 @@ internal fun ChartHeader(value: String, label: String, color: Color) {
             modifier = Modifier.padding(bottom = 5.dp),
             text = label,
             color = color,
-            style = MaterialTheme.typography.labelSmall
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Normal
         )
     }
 }

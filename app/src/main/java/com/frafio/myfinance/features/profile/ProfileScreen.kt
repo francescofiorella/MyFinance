@@ -285,7 +285,7 @@ private fun ProfileCards(
             .fillMaxWidth()
             .padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
         text = stringResource(id = R.string.profile),
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurface
     )
 
@@ -678,7 +678,7 @@ private fun ProfileCards(
             .fillMaxWidth()
             .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
         text = stringResource(id = R.string.manage),
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurface
     )
 
@@ -818,7 +818,7 @@ private fun ProfileCards(
             .fillMaxWidth()
             .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp),
         text = stringResource(id = R.string.preferences),
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurface
     )
 

@@ -80,12 +80,13 @@ fun AnnualBalanceCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.annual_balance),
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = balanceYear.toString(),
                         style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Normal,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -158,7 +159,7 @@ fun AnnualBalanceCard(
                 ) {
                     Text(
                         text = stringResource(R.string.incomes),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
@@ -205,7 +206,7 @@ fun AnnualBalanceCard(
                 ) {
                     Text(
                         text = stringResource(R.string.expenses),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(

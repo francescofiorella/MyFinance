@@ -4,33 +4,16 @@ import androidx.compose.material3.Typography
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
 import com.frafio.myfinance.R
 
-val GoogleSansFlexFamily = FontFamily(
-    Font(
-        resId = R.font.google_sans_flex,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(400),
-            FontVariation.grade(0),
-            FontVariation.slant(0f),
-            FontVariation.width(100f),
-            FontVariation.Setting(name = "ROND", value = 0f)
-        )
-    )
-)
+/** The font at each of the [weights]: a missing bold would be faked by thickening the letters. */
+private fun googleSansFlex(roundness: Float, vararg weights: Int) =
+    FontFamily(weights.map { GoogleSansFlexFont(FontWeight(it), roundness) })
 
-val GoogleSansFlexRoundFamily = FontFamily(
-    Font(
-        resId = R.font.google_sans_flex,
-        variationSettings = FontVariation.Settings(
-            FontVariation.weight(400),
-            FontVariation.grade(0),
-            FontVariation.slant(0f),
-            FontVariation.width(100f),
-            FontVariation.Setting(name = "ROND", value = 100f)
-        )
-    )
-)
+val GoogleSansFlexFamily = googleSansFlex(roundness = 0f, 400, 500, 600, 700)
+
+val GoogleSansFlexRoundFamily = googleSansFlex(roundness = 100f, 400, 500, 600, 700)
 
 val GoogleSansFlexEmphasizedFamily = FontFamily(
     Font(
