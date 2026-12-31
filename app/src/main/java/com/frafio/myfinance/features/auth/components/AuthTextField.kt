@@ -21,6 +21,10 @@ import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.testTag
@@ -120,6 +124,12 @@ private fun AuthFieldLayout(
     error: String?,
     field: @Composable () -> Unit
 ) {
+    // Keeps the text while it fades out.
+    var shownError by remember { mutableStateOf("") }
+    if (error != null) {
+        shownError = error
+    }
+
     Column(modifier = modifier.fillMaxWidth()) {
         field()
 
@@ -129,7 +139,7 @@ private fun AuthFieldLayout(
             exit = shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(MaterialTheme.motionScheme.fastSpatialSpec())
         ) {
             Text(
-                text = error ?: "",
+                text = shownError,
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(start = 16.dp, top = 4.dp)
