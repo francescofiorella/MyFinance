@@ -10,7 +10,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -79,7 +78,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.frafio.myfinance.R
+import com.frafio.myfinance.core.components.AnimatedChipRow
 import com.frafio.myfinance.core.components.AppTopBar
+import com.frafio.myfinance.core.components.ChipItem
 import com.frafio.myfinance.core.components.rememberImeTargetInsets
 import com.frafio.myfinance.core.components.AppDatePickerDialog
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
@@ -551,23 +552,20 @@ fun NameAndLabelsCard(
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically()
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                            .horizontalScroll(rememberScrollState()),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        labels.forEach { label ->
+                    val labelChips = labels.distinct().map { label ->
+                        ChipItem(key = "label_$label") {
                             LabelChip(
                                 label = label,
                                 onClick = { onLabelCheckedChanged(label, false) }
                             )
                         }
-
-                        AddLabelChip(onClick = onLabelClick)
                     }
+                    AnimatedChipRow(
+                        chips = labelChips + ChipItem(key = "add") { AddLabelChip(onClick = onLabelClick) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                    )
                 }
             }
         }

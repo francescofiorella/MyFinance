@@ -93,6 +93,21 @@ class ExpensesComponentsTest {
         assertThat(events).containsExactly("label:Dinner")
     }
 
+    @Test
+    fun chipBar_showsALabelAddedBeforeTheOthers_whenTheyDoNotFit() {
+        var labels by mutableStateOf(emptyList<String>())
+        composeTestRule.setThemedContent {
+            FilterChipBar(
+                categories = ExpenseCategories.all.map { it.id }, labels = labels, dateFilter = today.minusDays(7) to today,
+                getDateLabel = { _, _ -> "Last 7 days" }, onCategoryRemoved = {}, onLabelRemoved = {}, onDateRemoved = {},
+            )
+        }
+
+        labels = listOf("Dinner")
+
+        composeTestRule.onNodeWithText("Dinner").assertIsDisplayed()
+    }
+
     // endregion
 
     // region FilterExpensesSheet

@@ -2,12 +2,8 @@ package com.frafio.myfinance.features.expenses.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
@@ -21,6 +17,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.frafio.myfinance.R
+import com.frafio.myfinance.core.components.AnimatedChipRow
+import com.frafio.myfinance.core.components.ChipItem
 import com.frafio.myfinance.core.components.CustomIconImage
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
 import com.frafio.myfinance.core.data.model.CustomIcon
@@ -40,34 +38,37 @@ fun FilterChipBar(
     onLabelRemoved: (String) -> Unit,
     onDateRemoved: () -> Unit
 ) {
-    Row(
-        modifier = modifier
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+    val chips = buildList {
         labels.forEach { label ->
-            FilterInputChip(
-                text = label,
-                icon = R.drawable.ic_sell_filled,
-                customIcon = labelIcons[label],
-                onDismiss = { onLabelRemoved(label) }
-            )
+            add(ChipItem(key = "label_$label") {
+                FilterInputChip(
+                    text = label,
+                    icon = R.drawable.ic_sell_filled,
+                    customIcon = labelIcons[label],
+                    onDismiss = { onLabelRemoved(label) }
+                )
+            })
         }
         dateFilter?.let {
-            FilterInputChip(
-                text = getDateLabel(it.first, it.second),
-                icon = R.drawable.ic_today_filled,
-                onDismiss = onDateRemoved
-            )
+            add(ChipItem(key = "date") {
+                FilterInputChip(
+                    text = getDateLabel(it.first, it.second),
+                    icon = R.drawable.ic_today_filled,
+                    onDismiss = onDateRemoved
+                )
+            })
         }
         categories.forEach { categoryId ->
-            FilterInputChip(
-                text = stringResource(id = ExpenseCategories.get(categoryId).nameRes),
-                icon = ExpenseCategories.get(categoryId).iconRes,
-                onDismiss = { onCategoryRemoved(categoryId) }
-            )
+            add(ChipItem(key = "category_$categoryId") {
+                FilterInputChip(
+                    text = stringResource(id = ExpenseCategories.get(categoryId).nameRes),
+                    icon = ExpenseCategories.get(categoryId).iconRes,
+                    onDismiss = { onCategoryRemoved(categoryId) }
+                )
+            })
         }
     }
+    AnimatedChipRow(chips = chips, modifier = modifier)
 }
 
 @Composable
