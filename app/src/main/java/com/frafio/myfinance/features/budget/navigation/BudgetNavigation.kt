@@ -101,7 +101,8 @@ fun EntryProviderScope<NavKey>.budgetEntry(
         BudgetScreen(
             viewModel = viewModel,
             onEditIncome = onEditIncome,
-            onDuplicateIncome = onDuplicateIncome
+            onDuplicateIncome = onDuplicateIncome,
+            onTitleProgressChange = { appState.incomesTitleProgress = it }
         )
     }
 }

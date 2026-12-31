@@ -1,5 +1,6 @@
 package com.frafio.myfinance.features.budget
 
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ButtonGroup
@@ -27,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -34,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -63,9 +67,12 @@ import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.core.utils.doubleToPrice
 import com.frafio.myfinance.features.budget.components.EditBudgetSheet
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
+
+private const val INCOMES_TITLE_INDEX = 1
 
 @Composable
 fun BudgetScreen(
@@ -73,6 +80,7 @@ fun BudgetScreen(
     onEditIncome: (Income, Int) -> Unit,
     onDuplicateIncome: (Income) -> Unit,
     modifier: Modifier = Modifier,
+    onTitleProgressChange: (Float) -> Unit = {},
 ) {
     val incomes by viewModel.incomes.collectAsStateWithLifecycle()
     val isIncomesEmpty by viewModel.isIncomesEmpty.collectAsStateWithLifecycle()
@@ -161,7 +169,8 @@ fun BudgetScreen(
         },
         onEditBudgetClick = { showEditBudgetSheet = true },
         onDeleteBudget = viewModel::deleteMonthlyBudget,
-        modifier = modifier
+        modifier = modifier,
+        onTitleProgressChange = onTitleProgressChange
     )
 }
 
@@ -179,6 +188,7 @@ fun BudgetContent(
     onLoadMore: () -> Unit,
     scrollRequests: Flow<ScrollRequest?>,
     modifier: Modifier = Modifier,
+    onTitleProgressChange: (Float) -> Unit = {},
 ) {
     val listState = rememberLazyListState()
     val currentIncomes by rememberUpdatedState(newValue = incomes)
@@ -213,6 +223,20 @@ fun BudgetContent(
         }
     }
 
+    var titleProgress by remember { mutableFloatStateOf(0f) }
+    val currentOnTitleProgressChange by rememberUpdatedState(onTitleProgressChange)
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.incomesTitleProgress() }.collect {
+            titleProgress = it
+            currentOnTitleProgressChange(it)
+        }
+    }
+    LaunchedEffect(listState) {
+        snapshotFlow { !listState.isScrollInProgress && listState.incomesTitleProgress().isPartial() }
+            .filter { it }
+            .collectLatest { listState.settleIncomesTitle() }
+    }
+
     if (isIncomesEmpty == null) {
         Box(
             modifier = modifier.fillMaxSize(),
@@ -240,7 +264,11 @@ fun BudgetContent(
                 }
 
                 item {
-                    SectionHeader(title = stringResource(R.string.incomes))
+                    SectionHeader(
+                        // The top bar draws the title while it moves.
+                        modifier = Modifier.graphicsLayer { alpha = if (titleProgress > 0f) 0f else 1f },
+                        title = stringResource(R.string.incomes)
+                    )
                 }
 
                 if (isIncomesEmpty) {
@@ -282,6 +310,29 @@ fun BudgetContent(
             }
         }
     }
+}
+
+/** How much of the incomes title has scrolled past the top of the list, from 0 to 1. */
+private fun LazyListState.incomesTitleProgress(): Float = when {
+    firstVisibleItemIndex < INCOMES_TITLE_INDEX -> 0f
+    firstVisibleItemIndex > INCOMES_TITLE_INDEX -> 1f
+    else -> incomesTitleItem()?.let { (-it.offset / it.size.toFloat()).coerceIn(0f, 1f) } ?: 0f
+}
+
+private fun LazyListState.incomesTitleItem() =
+    layoutInfo.visibleItemsInfo.find { it.index == INCOMES_TITLE_INDEX && it.size > 0 }
+
+private fun Float.isPartial() = this > 0f && this < 1f
+
+/** Scrolls to the nearest end of the title's movement, or back if the list is too short to complete it. */
+private suspend fun LazyListState.settleIncomesTitle() {
+    val title = incomesTitleItem() ?: return
+    val scrolled = -title.offset
+    val missing = title.size - scrolled
+    val last = layoutInfo.visibleItemsInfo.last()
+    val canComplete = last.index < layoutInfo.totalItemsCount - 1 ||
+        last.offset + last.size - layoutInfo.viewportEndOffset >= missing
+    animateScrollBy(if (canComplete && missing <= scrolled) missing.toFloat() else -scrolled.toFloat())
 }
 
 @Composable

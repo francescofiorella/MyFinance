@@ -6,6 +6,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,6 +55,9 @@ class MyFinanceAppState(
     val navigationState: NavigationState
 ) {
     var showProgress by mutableStateOf(false)
+
+    /** How far the incomes title is from its place in the budget list (0) to the top bar (1). */
+    var incomesTitleProgress by mutableFloatStateOf(0f)
 
     private val _reselectEvent = MutableSharedFlow<NavKey>(replay = 0)
     val reselectEvent: SharedFlow<NavKey> = _reselectEvent.asSharedFlow()

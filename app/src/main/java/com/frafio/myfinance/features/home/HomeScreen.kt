@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -26,20 +27,33 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.frafio.myfinance.core.navigation.Navigator
 import com.frafio.myfinance.core.navigation.toEntries
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
@@ -351,7 +365,10 @@ private fun MainScaffold(
         Scaffold(
             snackbarHost = { SwipeableSnackbarHost(hostState = appState.snackbarHostState) },
             topBar = {
-                Column {
+                var topBarCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+                // The start of the tab title, vertically centred, from the bottom left of the top bar.
+                var tabTitlePosition by remember { mutableStateOf(Offset.Zero) }
+                Box(modifier = Modifier.onPlaced { topBarCoordinates = it }) {
                     TopAppBar(
                         modifier = Modifier
                             .padding(start = 8.dp, end = 16.dp, top = 16.dp),
@@ -362,17 +379,15 @@ private fun MainScaffold(
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontWeight = FontWeight.Bold
                                 )
-                                Text(
-                                    text = stringResource(
-                                        id = when (currentTab) {
-                                            HomeTabKey.Dashboard -> R.string.dashboard
-                                            HomeTabKey.Expenses -> R.string.expenses
-                                            HomeTabKey.Budget -> R.string.budget
-                                            HomeTabKey.Profile -> R.string.profile
+                                TabTitle(
+                                    modifier = Modifier.onGloballyPositioned { title ->
+                                        topBarCoordinates?.let { topBar ->
+                                            tabTitlePosition = topBar.localPositionOf(title, Offset(0f, title.size.height / 2f)) -
+                                                Offset(0f, topBar.size.height.toFloat())
                                         }
-                                    ),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                    currentTab = currentTab,
+                                    incomesTitleProgress = { appState.incomesTitleProgress }
                                 )
                             }
                         },
@@ -406,6 +421,13 @@ private fun MainScaffold(
                             containerColor = MaterialTheme.colorScheme.surface
                         )
                     )
+                    if (currentTab == HomeTabKey.Budget) {
+                        MovingIncomesTitle(
+                            modifier = Modifier.align(Alignment.BottomStart),
+                            progress = { appState.incomesTitleProgress },
+                            target = { tabTitlePosition }
+                        )
+                    }
                 }
             },
             floatingActionButton = {
@@ -429,4 +451,65 @@ private fun MainScaffold(
             }
         }
     }
+}
+
+/** The name of the tab. In the budget, the incomes title pushes it out and replaces it. */
+@Composable
+private fun TabTitle(
+    currentTab: HomeTabKey,
+    incomesTitleProgress: () -> Float,
+    modifier: Modifier = Modifier,
+) {
+    val showIncomes by remember(currentTab) {
+        derivedStateOf { currentTab == HomeTabKey.Budget && incomesTitleProgress() >= 1f }
+    }
+    Box(modifier = modifier.clipToBounds()) {
+        Text(
+            modifier = Modifier.graphicsLayer {
+                val isPushed = currentTab == HomeTabKey.Budget && !showIncomes
+                translationY = if (isPushed) -size.height * incomesTitleProgress() else 0f
+            },
+            text = stringResource(
+                id = when (currentTab) {
+                    HomeTabKey.Dashboard -> R.string.dashboard
+                    HomeTabKey.Expenses -> R.string.expenses
+                    HomeTabKey.Budget -> if (showIncomes) R.string.incomes else R.string.budget
+                    HomeTabKey.Profile -> R.string.profile
+                }
+            ),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/** The incomes title on its way from the top of the budget list, right below the top bar, to the [target]. */
+@Composable
+private fun MovingIncomesTitle(
+    progress: () -> Float,
+    target: () -> Offset,
+    modifier: Modifier = Modifier,
+) {
+    val startStyle = MaterialTheme.typography.headlineSmall
+    val endStyle = MaterialTheme.typography.labelLarge
+    val startColor = MaterialTheme.colorScheme.onSurface
+    val endColor = MaterialTheme.colorScheme.onSurfaceVariant
+    BasicText(
+        modifier = modifier
+            // The list and the top bar already have this title.
+            .clearAndSetSemantics {}
+            .graphicsLayer {
+                val fraction = progress()
+                alpha = if (fraction > 0f && fraction < 1f) 1f else 0f
+                transformOrigin = TransformOrigin(0f, 0.5f)
+                val scale = lerp(1f, endStyle.fontSize.toPx() / startStyle.fontSize.toPx(), fraction)
+                scaleX = scale
+                scaleY = scale
+                translationX = target().x
+                translationY = lerp(size.height, target().y + size.height / 2, fraction)
+            },
+        text = stringResource(R.string.incomes),
+        style = startStyle,
+        color = { lerp(startColor, endColor, progress()) }
+    )
 }
