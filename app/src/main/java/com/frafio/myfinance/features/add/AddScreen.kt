@@ -81,6 +81,7 @@ import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.AnimatedChipRow
 import com.frafio.myfinance.core.components.AppTopBar
 import com.frafio.myfinance.core.components.ChipItem
+import com.frafio.myfinance.core.components.FieldErrorText
 import com.frafio.myfinance.core.components.rememberImeTargetInsets
 import com.frafio.myfinance.core.components.AppDatePickerDialog
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
@@ -441,10 +442,6 @@ fun NameAndLabelsCard(
     onLabelCheckedChanged: (String, Boolean) -> Unit
 ) {
     val focusManager = LocalFocusManager.current
-    var lastNonNullNameError by remember { mutableStateOf("") }
-    if (nameError != null) {
-        lastNonNullNameError = nameError
-    }
 
     Card(
         modifier = Modifier
@@ -534,16 +531,12 @@ fun NameAndLabelsCard(
                         },
                         lineLimits = TextFieldLineLimits.SingleLine
                     )
-                    if (nameError != null) {
-                        Text(
-                            text = lastNonNullNameError,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(start = 16.dp)
-                        )
-                    }
+                    FieldErrorText(
+                        error = nameError,
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(start = 16.dp)
+                    )
                 }
 // ...
 
@@ -801,16 +794,12 @@ fun AmountField(
                 },
                 lineLimits = TextFieldLineLimits.SingleLine
             )
-            if (priceError != null) {
-                Text(
-                    text = priceError,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(start = 16.dp)
-                )
-            }
+            FieldErrorText(
+                error = priceError,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 16.dp)
+            )
         }
     }
 }
@@ -948,16 +937,12 @@ fun CategoryField(
                 },
                 singleLine = true
             )
-            if (categoryError != null) {
-                Text(
-                    text = categoryError,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(start = 16.dp)
-                )
-            }
+            FieldErrorText(
+                error = categoryError,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 16.dp)
+            )
         }
     }
 }

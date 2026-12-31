@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.AppTopBar
+import com.frafio.myfinance.core.components.FieldErrorText
 import com.frafio.myfinance.core.components.rememberImeTargetInsets
 import com.frafio.myfinance.core.components.ConfirmationSheetDialog
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
@@ -527,17 +528,13 @@ fun PasswordField(
                     }
                 }
             )
-            if (error != null) {
-                Text(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(start = 16.dp),
-                    text = error,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1
-                )
-            }
+            FieldErrorText(
+                error = error,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 16.dp),
+                maxLines = 1
+            )
         }
     }
 }
