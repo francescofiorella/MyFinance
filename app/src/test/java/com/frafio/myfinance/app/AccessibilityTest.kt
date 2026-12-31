@@ -263,7 +263,7 @@ class AccessibilityTest {
     fun labelChips_removeByClickLabel_andAddIsLabelled() {
         composeTestRule.setThemedContent {
             Box {
-                LabelChip(label = "Travel", onClick = {})
+                LabelChip(label = "Travel", icon = null, onClick = {})
             }
         }
 

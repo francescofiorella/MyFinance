@@ -81,10 +81,12 @@ import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.AnimatedChipRow
 import com.frafio.myfinance.core.components.AppTopBar
 import com.frafio.myfinance.core.components.ChipItem
+import com.frafio.myfinance.core.components.CustomIconImage
 import com.frafio.myfinance.core.components.FieldErrorText
 import com.frafio.myfinance.core.components.rememberImeTargetInsets
 import com.frafio.myfinance.core.components.AppDatePickerDialog
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
+import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.ExpenseCategories
 import com.frafio.myfinance.core.navigation.MyFinanceAppState
 import com.frafio.myfinance.core.navigation.RootKey
@@ -147,6 +149,7 @@ fun AddScreen(
             showCategorySheet = true
         },
         labels = viewModel.labels,
+        labelIcons = labelIcons,
         onLabelClick = {
             focusManager.clearFocus()
             showLabelsSheet = true
@@ -271,6 +274,7 @@ fun AddScreen(
     category: Int,
     onCategoryClick: () -> Unit,
     labels: List<String>,
+    labelIcons: Map<String, CustomIcon>,
     onLabelClick: () -> Unit,
     onLabelCheckedChanged: (String, Boolean) -> Unit,
     navKey: RootKey.AddEditTransaction,
@@ -397,6 +401,7 @@ fun AddScreen(
                         isAdding = isAdding,
                         navKey = navKey,
                         labels = labels,
+                        labelIcons = labelIcons,
                         onLabelClick = onLabelClick,
                         onLabelCheckedChanged = onLabelCheckedChanged
                     )
@@ -439,6 +444,7 @@ fun NameAndLabelsCard(
     isAdding: Boolean,
     navKey: RootKey.AddEditTransaction,
     labels: List<String>,
+    labelIcons: Map<String, CustomIcon>,
     onLabelClick: () -> Unit,
     onLabelCheckedChanged: (String, Boolean) -> Unit
 ) {
@@ -550,6 +556,7 @@ fun NameAndLabelsCard(
                         ChipItem(key = "label_$label") {
                             LabelChip(
                                 label = label,
+                                icon = labelIcons[label],
                                 onClick = { onLabelCheckedChanged(label, false) }
                             )
                         }
@@ -569,6 +576,7 @@ fun NameAndLabelsCard(
 @Composable
 fun LabelChip(
     label: String,
+    icon: CustomIcon?,
     onClick: () -> Unit
 ) {
     Box(
@@ -583,6 +591,12 @@ fun LabelChip(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            CustomIconImage(
+                icon = icon,
+                defaultRes = R.drawable.ic_sell_filled,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                size = 16.dp
+            )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
@@ -1024,6 +1038,7 @@ fun AddScreenPreview() {
             category = 1,
             onCategoryClick = {},
             labels = listOf("Dinner", "Cheat Meal"),
+            labelIcons = mapOf("Dinner" to CustomIcon.Emoji("🍝")),
             onLabelClick = {},
             onLabelCheckedChanged = { _, _ -> },
             navKey = RootKey.AddEditTransaction(

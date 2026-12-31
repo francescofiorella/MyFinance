@@ -11,6 +11,7 @@ import com.frafio.myfinance.testing.screenshot.DefaultTestDevices
 import com.frafio.myfinance.testing.screenshot.captureForDevice
 import com.frafio.myfinance.testing.screenshot.captureMultiDevice
 import com.frafio.myfinance.testing.screenshot.capturePhoneDark
+import com.frafio.myfinance.testing.screenshot.screenshotLabelIcons
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -71,6 +72,7 @@ class AddScreenScreenshotTests {
             category = category,
             onCategoryClick = {},
             labels = labels,
+            labelIcons = screenshotLabelIcons,
             onLabelClick = {},
             onLabelCheckedChanged = { _, _ -> },
             navKey = RootKey.AddEditTransaction(requestType = RootKey.RequestType.Add, expenseCode = expenseCode),
