@@ -84,6 +84,17 @@ class EditBudgetSheetTest {
     }
 
     @Test
+    fun comma_isIgnored() {
+        setSheet(0.0)
+        type("12")
+
+        field().performTextInput(",")
+
+        field().assert(hasText("12"))
+        confirm().assertIsEnabled()
+    }
+
+    @Test
     fun nonNumericText_keepsConfirmDisabled() {
         setSheet(1000.0)
         type("abc")

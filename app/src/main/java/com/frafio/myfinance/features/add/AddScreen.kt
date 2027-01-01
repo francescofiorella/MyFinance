@@ -83,6 +83,7 @@ import com.frafio.myfinance.core.components.AppTopBar
 import com.frafio.myfinance.core.components.ChipItem
 import com.frafio.myfinance.core.components.CustomIconImage
 import com.frafio.myfinance.core.components.FieldErrorText
+import com.frafio.myfinance.core.components.NumbersOnly
 import com.frafio.myfinance.core.components.rememberImeTargetInsets
 import com.frafio.myfinance.core.components.AppDatePickerDialog
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
@@ -757,12 +758,7 @@ fun AmountField(
         Box(modifier = Modifier.fillMaxWidth()) {
             TextField(
                 state = priceState,
-                inputTransformation = {
-                    val newText = asCharSequence().toString()
-                    if (newText.isNotEmpty() && newText.toDoubleOrNull() == null && newText != ".") {
-                        revertAllChanges()
-                    }
-                },
+                inputTransformation = NumbersOnly,
                 placeholder = {
                     Text(
                         text = stringResource(id = R.string.amount),

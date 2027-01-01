@@ -10,6 +10,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.then
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -34,6 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.AppBottomSheet
+import com.frafio.myfinance.core.components.NumbersOnly
 import com.frafio.myfinance.core.components.SheetDialog
 import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.core.utils.doubleToString
@@ -103,7 +105,7 @@ fun EditBudgetSheet(
                         imeAction = ImeAction.Done,
                         keyboardType = KeyboardType.Decimal
                     ),
-                    inputTransformation = MaxTwoDecimals,
+                    inputTransformation = NumbersOnly.then(MaxTwoDecimals),
                     onKeyboardAction = { confirm() },
                     lineLimits = TextFieldLineLimits.SingleLine
                 )
