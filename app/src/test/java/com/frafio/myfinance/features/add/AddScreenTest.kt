@@ -24,6 +24,7 @@ import com.frafio.myfinance.core.data.repository.LoadingRepository
 import com.frafio.myfinance.core.navigation.RootKey
 import com.frafio.myfinance.core.navigation.rememberMyFinanceAppState
 import com.frafio.myfinance.features.add.AddViewModel.Companion.REQUEST_EXPENSE_CODE
+import com.frafio.myfinance.features.add.AddViewModel.Companion.REQUEST_INCOME_CODE
 import com.frafio.myfinance.testing.data.testExpense
 import com.frafio.myfinance.testing.repository.TestExpensesLocalRepository
 import com.frafio.myfinance.testing.repository.TestExpensesRepository
@@ -196,6 +197,17 @@ class AddScreenTest {
         assertThat(added.name).isEqualTo("Salary")
         assertThat(added.price).isEqualTo(2500.0)
         assertThat(expensesRepository.addedExpenses).isEmpty()
+    }
+
+    @Test
+    fun income_showsTheFirstLetterOfItsName() {
+        setScreen(RootKey.AddEditTransaction(RootKey.RequestType.Add, REQUEST_INCOME_CODE))
+
+        composeTestRule.onNodeWithTag("add_name_field").performTextInput("salary")
+        composeTestRule.onNodeWithText("S").assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("add_name_field").performTextClearance()
+        composeTestRule.onNodeWithText("S").assertDoesNotExist()
     }
 
     @Test

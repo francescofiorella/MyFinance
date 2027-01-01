@@ -30,18 +30,26 @@ fun LetterAvatar(
     modifier: Modifier = Modifier
 ) {
     AvatarCircle(size = size, modifier = modifier) {
-        Text(
-            modifier = Modifier
-                .width(24.dp)
-                .height(32.dp),
-            text = text.firstOrNull()?.uppercaseChar()?.toString() ?: "",
-            color = MaterialTheme.colorScheme.onSecondaryContainer,
-            fontWeight = FontWeight.SemiBold,
-            fontFamily = GoogleSansFlexRoundFamily,
-            textAlign = TextAlign.Center,
-            autoSize = TextAutoSize.StepBased()
-        )
+        AvatarLetter(text = text)
     }
+}
+
+@Composable
+internal fun AvatarLetter(
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        modifier = modifier
+            .width(24.dp)
+            .height(32.dp),
+        text = text.firstOrNull()?.uppercaseChar()?.toString() ?: "",
+        color = MaterialTheme.colorScheme.onSecondaryContainer,
+        fontWeight = FontWeight.SemiBold,
+        fontFamily = GoogleSansFlexRoundFamily,
+        textAlign = TextAlign.Center,
+        autoSize = TextAutoSize.StepBased()
+    )
 }
 
 @Composable

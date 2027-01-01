@@ -63,6 +63,8 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
@@ -71,6 +73,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.AnimatedChipRow
 import com.frafio.myfinance.core.components.AppTopBar
+import com.frafio.myfinance.core.components.AvatarLetter
 import com.frafio.myfinance.core.components.ChipItem
 import com.frafio.myfinance.core.components.ConnectedPair
 import com.frafio.myfinance.core.components.CustomIconImage
@@ -79,6 +82,7 @@ import com.frafio.myfinance.core.components.rememberImeTargetInsets
 import com.frafio.myfinance.core.components.AppDatePickerDialog
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
 import com.frafio.myfinance.core.data.model.CustomIcon
+import com.frafio.myfinance.core.data.model.ExpenseCategories
 import com.frafio.myfinance.core.navigation.MyFinanceAppState
 import com.frafio.myfinance.core.navigation.RootKey
 import com.frafio.myfinance.core.navigation.rememberMyFinanceAppState
@@ -351,6 +355,7 @@ fun AddScreen(
                     nameError = nameError,
                     isAdding = isAdding,
                     navKey = navKey,
+                    category = category,
                     labels = labels,
                     labelIcons = labelIcons,
                     onLabelClick = onLabelClick,
@@ -389,6 +394,7 @@ fun NameAndLabelsCard(
     nameError: String?,
     isAdding: Boolean,
     navKey: RootKey.AddEditTransaction,
+    category: Int,
     labels: List<String>,
     labelIcons: Map<String, CustomIcon>,
     onLabelClick: () -> Unit,
@@ -411,21 +417,14 @@ fun NameAndLabelsCard(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
+            TransactionIcon(
+                isExpense = navKey.expenseCode == AddViewModel.REQUEST_EXPENSE_CODE,
+                name = nameState.text.toString().trim(),
+                category = category,
                 modifier = Modifier
                     .padding(start = 16.dp)
                     .padding(vertical = 16.dp)
-                    .size(64.dp)
-                    .clip(MaterialShapes.Cookie12Sided.toShape())
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_edit_filled),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            )
 
             Column(modifier = Modifier.fillMaxWidth()) {
                 Box(modifier = Modifier.fillMaxWidth()) {
@@ -513,6 +512,42 @@ fun NameAndLabelsCard(
                     )
                 }
             }
+        }
+    }
+}
+
+/** The category of an expense or the first letter of an income, as in the lists; the type until then. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun TransactionIcon(
+    isExpense: Boolean,
+    name: String,
+    category: Int,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .size(64.dp)
+            .clip(MaterialShapes.Cookie12Sided.toShape())
+            .background(MaterialTheme.colorScheme.secondaryContainer),
+        contentAlignment = Alignment.Center
+    ) {
+        if (!isExpense && name.isNotEmpty()) {
+            AvatarLetter(
+                text = name,
+                modifier = Modifier.semantics { hideFromAccessibility() }
+            )
+        } else {
+            val iconRes = if (isExpense) {
+                ExpenseCategories.all.find { it.id == category }?.iconRes ?: R.drawable.ic_shortcut_payments_outline
+            } else {
+                R.drawable.ic_shortcut_account_balance_filled
+            }
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
