@@ -48,5 +48,3 @@ val screenshotBarChart: List<MonthlyTotal> = listOf(
 val screenshotLabels: List<String> = listOf("Dinner", "Cheat Meal", "Work", "Holiday", "Gift")
 
 val screenshotLabelIcons: Map<String, CustomIcon> = mapOf("Dinner" to CustomIcon.Symbol("restaurant", 0xe56c), "Holiday" to CustomIcon.Emoji("🏝️"))
-
-fun screenshotDateLabel(start: LocalDate, end: LocalDate): String = "27 - 29 May 2024"

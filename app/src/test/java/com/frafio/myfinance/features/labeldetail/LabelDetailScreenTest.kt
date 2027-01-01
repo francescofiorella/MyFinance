@@ -75,7 +75,7 @@ class LabelDetailScreenTest {
         assertStat("21%", doubleToPrice(458.0))
         // The flight.
         assertStat(string(R.string.most_expensive_day), doubleToPrice(920.0))
-        assertStat(doubleToPrice(920.0), "3 Feb 2025")
+        assertStat(string(R.string.most_expensive_day), "3 Feb 2025")
     }
 
     // [value] sits in the same stat card as [label].

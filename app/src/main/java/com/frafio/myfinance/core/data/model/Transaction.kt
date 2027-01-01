@@ -23,7 +23,7 @@ sealed interface Transaction : Parcelable {
     val deleteAt: Long?
     val id: String
 
-    fun getDateString(extended: Boolean = false): String
+    fun getDateString(): String
     fun getPriceString(showDecimal: Boolean = true): String
     fun getLocalDate(): LocalDate
 }

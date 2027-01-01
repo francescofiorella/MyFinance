@@ -99,7 +99,7 @@ class AddViewModelTest {
     @Test
     fun dateString_reflectsTheCurrentDateFields() {
         val viewModel = viewModel(RootKey.AddEditTransaction(RootKey.RequestType.Edit, REQUEST_EXPENSE_CODE, testExpense(date = LocalDate.of(2024, 1, 5))))
-        assertThat(viewModel.dateString).isEqualTo("05 Jan 2024")
+        assertThat(viewModel.dateString).isEqualTo("5 Jan 2024")
 
         viewModel.month = 12
         viewModel.day = 25

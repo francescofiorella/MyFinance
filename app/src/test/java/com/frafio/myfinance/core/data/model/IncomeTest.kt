@@ -40,10 +40,9 @@ class IncomeTest {
     }
 
     @Test
-    fun getDateString_formatsCompactAndExtended() {
+    fun getDateString_formatsTheDate() {
         val income = testIncome(date = LocalDate.of(2024, 1, 31))
-        assertThat(income.getDateString(extended = false)).isEqualTo("31/01/2024")
-        assertThat(income.getDateString(extended = true)).isEqualTo("31 Jan 2024")
+        assertThat(income.getDateString()).isEqualTo("31 Jan 2024")
     }
 
     @Test

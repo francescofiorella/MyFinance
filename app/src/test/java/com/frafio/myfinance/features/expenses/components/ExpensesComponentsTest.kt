@@ -182,7 +182,7 @@ class ExpensesComponentsTest {
         }
 
         composeTestRule.onNodeWithText("Pizza").assertIsDisplayed()
-        composeTestRule.onNodeWithText("29/05/2024").assertIsDisplayed()
+        composeTestRule.onNodeWithText("29 May 2024").assertIsDisplayed()
         composeTestRule.onNodeWithText("€ 8.50").assertIsDisplayed()
     }
 

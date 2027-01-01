@@ -33,7 +33,7 @@ fun TotalItem(
             text = if (transaction is Income) {
                 transaction.year.toString()
             } else {
-                transaction.getDateString(extended = true)
+                transaction.getDateString()
             }
         )
         if (showPrice && transaction.price >= 0) {

@@ -84,37 +84,17 @@ class FormatUtilsTest {
     }
 
     @Test
-    fun dateToString_zeroPadsDayAndMonth() {
-        assertThat(dateToString(5, 3, 2024)).isEqualTo("05/03/2024")
-        assertThat(dateToString(15, 11, 2024)).isEqualTo("15/11/2024")
-    }
-
-    @Test
-    fun dateToString_isNullWhenAnyPartIsNull() {
-        assertThat(dateToString(null, 3, 2024)).isNull()
-        assertThat(dateToString(5, null, 2024)).isNull()
-        assertThat(dateToString(5, 3, null)).isNull()
-    }
-
-    @Test
-    fun dateToString_localDateOverloadAgreesWithIntOverload() {
-        val date = LocalDate.of(2024, 3, 5)
-        assertThat(dateToString(date)).isEqualTo(dateToString(5, 3, 2024))
-        assertThat(dateToString(null as LocalDate?)).isNull()
-    }
-
-    @Test
-    fun dateToExtendedString_usesShortMonthName() {
-        assertThat(dateToExtendedString(5, 3, 2024)).isEqualTo("05 Mar 2024")
+    fun dateToExtendedString_usesShortMonthName_withoutPaddingTheDay() {
+        assertThat(dateToExtendedString(5, 3, 2024)).isEqualTo("5 Mar 2024")
         assertThat(dateToExtendedString(LocalDate.of(2024, 12, 25))).isEqualTo("25 Dec 2024")
     }
 
     @Test
-    fun dateToExtendedString_isNullWhenAnyPartIsNull() {
+    fun dateToExtendedString_isNullWithoutAFullDate() {
         assertThat(dateToExtendedString(null, 3, 2024)).isNull()
         assertThat(dateToExtendedString(5, null, 2024)).isNull()
         assertThat(dateToExtendedString(5, 3, null)).isNull()
-        assertThat(dateToExtendedString(null as LocalDate?)).isNull()
+        assertThat(dateToExtendedString(0, 0, 0)).isNull()
     }
 
     @Test

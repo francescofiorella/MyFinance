@@ -8,6 +8,7 @@ import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.Income
 import com.frafio.myfinance.core.data.model.User
 import com.frafio.myfinance.core.utils.ALL_MONTH_RANGES
+import com.frafio.myfinance.core.utils.dateRangeToString
 import com.frafio.myfinance.core.utils.doubleToPrice
 import com.frafio.myfinance.features.budget.BudgetContent
 import com.frafio.myfinance.features.dashboard.DashboardContent
@@ -115,7 +116,7 @@ internal fun ScreenshotExpenses(
         onCategoryClick = { _, _ -> },
         onCategoriesClick = {},
         onLabelsClick = {},
-        getDateLabel = ::screenshotDateLabel,
+        getDateLabel = ::dateRangeToString,
     )
 }
 

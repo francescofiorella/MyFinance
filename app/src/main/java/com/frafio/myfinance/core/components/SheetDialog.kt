@@ -181,7 +181,7 @@ fun ExpenseSheetDialogPreview() {
         SheetDialog(
             icon = R.drawable.ic_home_filled,
             title = stringResource(id = R.string.expense),
-            label = "01/01/1970",
+            label = "1 Jan 1970",
             labelFirst = false,
             endContent = "€ 0.00",
             modifier = Modifier
@@ -201,7 +201,7 @@ fun IncomeSheetDialogPreview() {
     MyFinanceTheme {
         SheetDialog(
             title = stringResource(id = R.string.income),
-            label = "01/01/1970",
+            label = "1 Jan 1970",
             labelFirst = false,
             endContent = "€ 0.00",
             modifier = Modifier

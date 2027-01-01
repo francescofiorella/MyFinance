@@ -79,7 +79,7 @@ class EditTransactionSheetTest {
         setSheet(transaction = testExpense(name = "Pizza", price = 13.0))
 
         composeTestRule.onNodeWithText("Pizza").assertIsDisplayed()
-        composeTestRule.onNodeWithText("15/01/2024").assertIsDisplayed()
+        composeTestRule.onNodeWithText("15 Jan 2024").assertIsDisplayed()
         composeTestRule.onNodeWithText("€ 13.00").assertIsDisplayed()
     }
 

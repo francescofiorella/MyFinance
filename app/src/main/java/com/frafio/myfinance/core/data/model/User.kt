@@ -1,6 +1,6 @@
 package com.frafio.myfinance.core.data.model
 
-import com.frafio.myfinance.core.utils.dateToString
+import com.frafio.myfinance.core.utils.dateToExtendedString
 
 data class User(
     val fullName: String? = null,
@@ -21,6 +21,6 @@ data class User(
     }
 
     fun getCreationDataString(): String {
-        return dateToString(creationDay, creationMonth, creationYear) ?: ""
+        return dateToExtendedString(creationDay, creationMonth, creationYear) ?: ""
     }
 }

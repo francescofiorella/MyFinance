@@ -94,7 +94,7 @@ class UserMapperTest {
         assertThat(user.creationYear).isEqualTo(2024)
         assertThat(user.creationMonth).isEqualTo(3)
         assertThat(user.creationDay).isEqualTo(15)
-        assertThat(user.getCreationDataString()).isEqualTo("15/03/2024")
+        assertThat(user.getCreationDataString()).isEqualTo("15 Mar 2024")
     }
 
     @Test

@@ -48,7 +48,7 @@ import com.frafio.myfinance.core.navigation.RootKey
 import com.frafio.myfinance.core.navigation.rememberMyFinanceAppState
 import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.core.utils.activeCurrencyCode
-import com.frafio.myfinance.core.utils.dateToExtendedString
+import com.frafio.myfinance.core.utils.dateRangeToString
 import com.frafio.myfinance.features.add.AddViewModel
 import com.frafio.myfinance.features.add.navigation.addEntry
 import com.frafio.myfinance.features.auth.navigation.authEntry
@@ -63,9 +63,6 @@ import com.frafio.myfinance.features.labels.navigation.labelsEntry
 import com.frafio.myfinance.features.managecategories.navigation.manageCategoriesEntry
 import com.frafio.myfinance.features.password.navigation.changePasswordEntry
 import dagger.hilt.android.AndroidEntryPoint
-import java.time.LocalDate
-import java.time.format.TextStyle
-import java.util.Locale
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -181,7 +178,7 @@ class MainActivity : ComponentActivity() {
                                 onNavigateToRoot = { rootKey ->
                                     rootBackStack.add(rootKey)
                                 },
-                                getDateLabel = { start, end -> getDateChipLabel(start, end) }
+                                getDateLabel = ::dateRangeToString
                             )
                         }
                         addEntry(
@@ -307,26 +304,5 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         shortcutAction.value = intent.action
-    }
-
-    private fun getDateChipLabel(startDate: LocalDate, endDate: LocalDate): String {
-        return when (startDate.year) {
-            endDate.year -> {
-                if (startDate.monthValue == endDate.monthValue) {
-                    val startDayOfMonth =
-                        if (startDate.dayOfMonth < 10) "0${startDate.dayOfMonth}" else startDate.dayOfMonth.toString()
-                    "$startDayOfMonth - ${dateToExtendedString(endDate)}"
-                } else {
-                    val startDayOfMonth =
-                        if (startDate.dayOfMonth < 10) "0${startDate.dayOfMonth}" else startDate.dayOfMonth.toString()
-                    val startMonth =
-                        startDate.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())
-                            .replaceFirstChar { it.uppercase() }
-                    "$startDayOfMonth $startMonth - ${dateToExtendedString(endDate)}"
-                }
-            }
-
-            else -> "${dateToExtendedString(startDate)} - ${dateToExtendedString(endDate)}"
-        }
     }
 }

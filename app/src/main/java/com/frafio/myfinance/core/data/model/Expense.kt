@@ -6,7 +6,6 @@ import androidx.compose.runtime.Immutable
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.frafio.myfinance.core.utils.dateToExtendedString
-import com.frafio.myfinance.core.utils.dateToString
 import com.frafio.myfinance.core.utils.doubleToPrice
 import com.frafio.myfinance.core.utils.doubleToPriceWithoutDecimals
 import com.google.firebase.firestore.Exclude
@@ -42,12 +41,8 @@ data class Expense(
     }
 
     @Exclude
-    override fun getDateString(extended: Boolean): String {
-        return if (extended) {
-            dateToExtendedString(day, month, year)
-        } else {
-            dateToString(day, month, year)
-        } ?: ""
+    override fun getDateString(): String {
+        return dateToExtendedString(day, month, year) ?: ""
     }
 
     @Exclude

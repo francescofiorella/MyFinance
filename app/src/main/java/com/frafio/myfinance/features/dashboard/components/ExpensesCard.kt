@@ -24,10 +24,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.theme.MyFinanceTheme
+import com.frafio.myfinance.core.utils.dateToExtendedString
 import com.frafio.myfinance.core.utils.doubleToPrice
 import com.frafio.myfinance.core.utils.doubleToPriceWithoutDecimals
+import com.frafio.myfinance.core.utils.monthToString
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -38,12 +39,6 @@ fun ExpensesCard(
     thisYearSum: Double,
     today: LocalDate
 ) {
-    val day = today.format(DateTimeFormatter.ofPattern("dd"))
-    val month = today.format(DateTimeFormatter.ofPattern("MMMM")).replaceFirstChar {
-        if (it.isLowerCase()) it.titlecase() else it.toString()
-    }
-    val year = today.year
-
     val colors = ListItemDefaults.colors(
         containerColor = MaterialTheme.colorScheme.surfaceContainer
     )
@@ -79,7 +74,7 @@ fun ExpensesCard(
             },
             supportingContent = {
                 Text(
-                    text = "$day $month $year",
+                    text = dateToExtendedString(today),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -106,7 +101,7 @@ fun ExpensesCard(
         else
             stringResource(R.string.this_month)
 
-        val subTitle = if (monthShown) year.toString() else "$month $year"
+        val subTitle = if (monthShown) today.year.toString() else monthToString(today)
 
         val amount = if (monthShown) thisYearSum else thisMonthSum
 

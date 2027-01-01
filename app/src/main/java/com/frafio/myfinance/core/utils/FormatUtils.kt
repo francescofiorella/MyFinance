@@ -12,7 +12,6 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
 import java.util.Currency
 import java.util.Locale
 import kotlin.math.round
@@ -77,66 +76,13 @@ fun dateRangeToString(first: LocalDate, last: LocalDate): String {
     }
 }
 
-fun dateToString(dayOfMonth: Int?, month: Int?, year: Int?): String? {
-    var formattedDate: String? = null
-    dayOfMonth?.let {
-        month?.let {
-            year?.let {
-                val dayString = if (dayOfMonth < 10) "0$dayOfMonth" else dayOfMonth.toString()
-                val monthString = if (month < 10) "0$month" else month.toString()
-                formattedDate = "$dayString/$monthString/$year"
-            }
-        }
-    }
-
-    return formattedDate
-}
-
-@Suppress("UNUSED")
-fun dateToString(date: LocalDate?): String? {
-    var formattedDate: String? = null
-    date?.let {
-        val dayString =
-            if (date.dayOfMonth < 10) "0${date.dayOfMonth}" else date.dayOfMonth.toString()
-        val monthString =
-            if (date.monthValue < 10) "0${date.monthValue}" else date.monthValue.toString()
-        formattedDate = "$dayString/$monthString/${date.year}"
-    }
-
-    return formattedDate
-}
-
+// One day in the device language, e.g. "5 Mar 2024". Null without a date, which is all zeros in an empty transaction.
 fun dateToExtendedString(dayOfMonth: Int?, month: Int?, year: Int?): String? {
-    var formattedDate: String? = null
-    dayOfMonth?.let {
-        month?.let {
-            year?.let {
-                val locale = Locale.getDefault()
-                val date = LocalDate.of(year, month, dayOfMonth)
-                val dayString = if (dayOfMonth < 10) "0$dayOfMonth" else dayOfMonth.toString()
-                val monthString = date.month.getDisplayName(TextStyle.SHORT, locale)
-                    .replaceFirstChar { it.uppercase() }
-                formattedDate = "$dayString $monthString $year"
-            }
-        }
-    }
-
-    return formattedDate
+    if (dayOfMonth == null || month == null || year == null || dayOfMonth == 0 || month == 0) return null
+    return dateToExtendedString(LocalDate.of(year, month, dayOfMonth))
 }
 
-fun dateToExtendedString(date: LocalDate?): String? {
-    var formattedDate: String? = null
-    date?.let {
-        val locale = Locale.getDefault()
-        val dayString =
-            if (date.dayOfMonth < 10) "0${date.dayOfMonth}" else date.dayOfMonth.toString()
-        val monthString = date.month.getDisplayName(TextStyle.SHORT, locale)
-            .replaceFirstChar { it.uppercase() }
-        formattedDate = "$dayString $monthString ${date.year}"
-    }
-
-    return formattedDate
-}
+fun dateToExtendedString(date: LocalDate): String = dateRangeToString(date, date)
 
 @Suppress("UNUSED")
 fun timeToString(hour: Int?, minute: Int?): String? {

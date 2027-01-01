@@ -45,10 +45,9 @@ class ExpenseTest {
     }
 
     @Test
-    fun getDateString_formatsCompactAndExtended() {
+    fun getDateString_formatsTheDate() {
         val expense = testExpense(date = LocalDate.of(2024, 1, 15))
-        assertThat(expense.getDateString(extended = false)).isEqualTo("15/01/2024")
-        assertThat(expense.getDateString(extended = true)).isEqualTo("15 Jan 2024")
+        assertThat(expense.getDateString()).isEqualTo("15 Jan 2024")
     }
 
     @Test

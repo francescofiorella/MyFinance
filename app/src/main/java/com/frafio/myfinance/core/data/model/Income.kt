@@ -5,7 +5,6 @@ import androidx.annotation.Keep
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.frafio.myfinance.core.utils.dateToExtendedString
-import com.frafio.myfinance.core.utils.dateToString
 import com.frafio.myfinance.core.utils.doubleToPrice
 import com.frafio.myfinance.core.utils.doubleToPriceWithoutDecimals
 import com.google.firebase.firestore.Exclude
@@ -35,12 +34,8 @@ data class Income(
     @PrimaryKey @get:Exclude override var id: String = "$name$price$timestamp$category$labels"
 ) : Transaction, Parcelable {
     @Exclude
-    override fun getDateString(extended: Boolean): String {
-        return if (extended) {
-            dateToExtendedString(day, month, year)
-        } else {
-            dateToString(day, month, year)
-        } ?: ""
+    override fun getDateString(): String {
+        return dateToExtendedString(day, month, year) ?: ""
     }
 
     @Exclude

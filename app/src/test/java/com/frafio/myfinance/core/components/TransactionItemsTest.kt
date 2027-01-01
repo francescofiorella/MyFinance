@@ -114,7 +114,7 @@ class TransactionItemsTest {
         }
 
         composeTestRule.onNodeWithText("Salary").assertIsDisplayed()
-        composeTestRule.onNodeWithText("15/01/2024").assertIsDisplayed()
+        composeTestRule.onNodeWithText("15 Jan 2024").assertIsDisplayed()
         composeTestRule.onNodeWithText("€ 2,500.00").assertIsDisplayed()
         composeTestRule.onNodeWithText(string(R.string.dining)).assertDoesNotExist()
     }
@@ -140,7 +140,7 @@ class TransactionItemsTest {
             )
         }
 
-        composeTestRule.onNodeWithText("31/01/2024").assertIsDisplayed()
+        composeTestRule.onNodeWithText("31 Jan 2024").assertIsDisplayed()
         composeTestRule.onNodeWithText("€ 1,000.00").assertIsDisplayed()
     }
 

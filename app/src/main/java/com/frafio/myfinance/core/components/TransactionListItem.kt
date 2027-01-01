@@ -70,7 +70,7 @@ fun TransactionListItem(
     val secondLine = supportingText ?: if (expense != null) {
         stringResource(ExpenseCategories.get(expense.category).nameRes)
     } else {
-        transaction.getDateString(extended = false)
+        transaction.getDateString()
     }
 
     val shapes = ListItemDefaults.segmentedShapes(
