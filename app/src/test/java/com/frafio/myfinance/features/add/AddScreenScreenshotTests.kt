@@ -65,7 +65,7 @@ class AddScreenScreenshotTests {
     ) {
         AddScreen(
             appState = rememberMyFinanceAppState(),
-            isAdding = true,
+            isAdding = false,
             nameState = rememberTextFieldState(name),
             priceState = rememberTextFieldState(price),
             date = LocalDate.of(2024, 5, 29),
