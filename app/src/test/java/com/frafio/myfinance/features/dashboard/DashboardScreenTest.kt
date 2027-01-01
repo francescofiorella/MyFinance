@@ -110,6 +110,6 @@ class DashboardScreenTest {
         composeTestRule.onAllNodesWithText(string(R.string.annual))[0].performClick()
 
         assertThat(viewModel.monthShown.value).isFalse()
-        composeTestRule.onNodeWithText("€ 3600.00").assertIsDisplayed()
+        composeTestRule.onNodeWithText("€ 3,600.00").assertIsDisplayed()
     }
 }

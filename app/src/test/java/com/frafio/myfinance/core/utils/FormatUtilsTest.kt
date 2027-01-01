@@ -41,32 +41,43 @@ class FormatUtilsTest {
     }
 
     @Test
-    fun doubleToStringWithoutDecimals_roundsInsteadOfTruncating() {
-        assertThat(doubleToStringWithoutDecimals(1234.56)).isEqualTo("1235")
-        assertThat(doubleToStringWithoutDecimals(1234.4)).isEqualTo("1234")
+    fun doubleToPriceWithoutDecimals_roundsInsteadOfTruncating() {
+        assertThat(doubleToPriceWithoutDecimals(1234.56)).isEqualTo("€ 1,235")
+        assertThat(doubleToPriceWithoutDecimals(1234.4)).isEqualTo("€ 1,234")
     }
 
     @Test
-    fun doubleToStringWithoutDecimals_roundsHalfEven() {
-        assertThat(doubleToStringWithoutDecimals(0.5)).isEqualTo("0")
-        assertThat(doubleToStringWithoutDecimals(1.5)).isEqualTo("2")
-        assertThat(doubleToStringWithoutDecimals(2.5)).isEqualTo("2")
+    fun doubleToPriceWithoutDecimals_roundsHalfEven() {
+        assertThat(doubleToPriceWithoutDecimals(0.5)).isEqualTo("€ 0")
+        assertThat(doubleToPriceWithoutDecimals(1.5)).isEqualTo("€ 2")
+        assertThat(doubleToPriceWithoutDecimals(2.5)).isEqualTo("€ 2")
+    }
+
+    @Test
+    fun doubleToPrice_usesTheSameSeparatorsInEveryLanguage() {
+        val defaultLocale = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.ITALY)
+            assertThat(doubleToPrice(-1_234_567.5)).isEqualTo("€ -1,234,567.50")
+        } finally {
+            Locale.setDefault(defaultLocale)
+        }
     }
 
     @Test
     fun doubleToPrice_usesActiveCurrencySymbol() {
-        assertThat(doubleToPrice(1234.5)).isEqualTo("€ 1234.50")
+        assertThat(doubleToPrice(1234.5)).isEqualTo("€ 1,234.50")
 
         activeCurrencyCode = "USD"
-        assertThat(doubleToPrice(1234.5)).isEqualTo("$ 1234.50")
+        assertThat(doubleToPrice(1234.5)).isEqualTo("$ 1,234.50")
 
         activeCurrencyCode = "GBP"
-        assertThat(doubleToPrice(1234.5)).isEqualTo("£ 1234.50")
+        assertThat(doubleToPrice(1234.5)).isEqualTo("£ 1,234.50")
     }
 
     @Test
     fun doubleToPriceWithoutDecimals_usesActiveCurrencySymbol() {
-        assertThat(doubleToPriceWithoutDecimals(1234.5)).isEqualTo("€ 1234")
+        assertThat(doubleToPriceWithoutDecimals(1234.5)).isEqualTo("€ 1,234")
 
         activeCurrencyCode = "USD"
         assertThat(doubleToPriceWithoutDecimals(99.9)).isEqualTo("$ 100")

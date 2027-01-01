@@ -48,8 +48,8 @@ class IncomeTest {
 
     @Test
     fun getPriceString_usesActiveCurrency() {
-        assertThat(testIncome(price = 1000.0).getPriceString(showDecimal = true)).isEqualTo("€ 1000.00")
-        assertThat(testIncome(price = 1000.6).getPriceString(showDecimal = false)).isEqualTo("€ 1001")
+        assertThat(testIncome(price = 1000.0).getPriceString(showDecimal = true)).isEqualTo("€ 1,000.00")
+        assertThat(testIncome(price = 1000.6).getPriceString(showDecimal = false)).isEqualTo("€ 1,001")
     }
 
     @Test

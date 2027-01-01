@@ -5,7 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.sql.Timestamp
 import java.text.DecimalFormat
-import java.text.NumberFormat
+import java.text.DecimalFormatSymbols
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -20,34 +20,23 @@ import kotlin.math.roundToInt
 
 var activeCurrencyCode by mutableStateOf("EUR")
 
-fun doubleToString(double: Double): String {
-    val locale = Locale.UK
-    val nf = NumberFormat.getInstance(locale)
-    val formatter = nf as DecimalFormat
-    formatter.applyPattern("########0.00")
+// The same separators in every language, like in the fields where the amounts are typed.
+private fun format(double: Double, pattern: String): String =
+    DecimalFormat(pattern, DecimalFormatSymbols.getInstance(Locale.UK)).format(double)
 
-    return formatter.format(double)
-}
-
-fun doubleToStringWithoutDecimals(double: Double): String {
-    val locale = Locale.UK
-    val nf = NumberFormat.getInstance(locale)
-    val formatter = nf as DecimalFormat
-    formatter.applyPattern("########0")
-
-    return formatter.format(double)
-}
+// Without the thousands separator, so that it can be edited and parsed back.
+fun doubleToString(double: Double): String = format(double, "0.00")
 
 fun doubleToPrice(double: Double): String {
     val currency = Currency.getInstance(activeCurrencyCode)
     val symbol = currency.getSymbol(getLocaleFromCurrency(activeCurrencyCode))
-    return "$symbol ${doubleToString(double)}"
+    return "$symbol ${format(double, "#,##0.00")}"
 }
 
 fun doubleToPriceWithoutDecimals(double: Double): String {
     val currency = Currency.getInstance(activeCurrencyCode)
     val symbol = currency.getSymbol(getLocaleFromCurrency(activeCurrencyCode))
-    return "$symbol ${doubleToStringWithoutDecimals(double)}"
+    return "$symbol ${format(double, "#,##0")}"
 }
 
 // A fraction as a whole percentage, e.g. 0.123 -> "12%".

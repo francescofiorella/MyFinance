@@ -71,7 +71,7 @@ class DashboardCardsTest {
 
         composeTestRule.onNodeWithText("€ 450.00").assertIsDisplayed()
         composeTestRule.onNodeWithText(string(R.string.expenses_budget)).assertIsDisplayed()
-        composeTestRule.onNodeWithText("€ 1000.00").assertIsDisplayed()
+        composeTestRule.onNodeWithText("€ 1,000.00").assertIsDisplayed()
         composeTestRule.onNodeWithText(string(R.string.annual)).performClick()
         composeTestRule.onNodeWithText(string(R.string.monthly)).performClick()
 
@@ -84,8 +84,8 @@ class DashboardCardsTest {
             BudgetIndicatorCard(monthShown = false, thisMonthSum = 450.0, thisYearSum = 5400.0, monthlyBudget = 1000.0, onToggleMonthShown = {})
         }
 
-        composeTestRule.onNodeWithText("€ 5400.00").assertIsDisplayed()
-        composeTestRule.onNodeWithText("€ 12000.00").assertIsDisplayed()
+        composeTestRule.onNodeWithText("€ 5,400.00").assertIsDisplayed()
+        composeTestRule.onNodeWithText("€ 12,000.00").assertIsDisplayed()
     }
 
     @Test
@@ -106,7 +106,7 @@ class DashboardCardsTest {
             BudgetIndicatorCard(monthShown = true, thisMonthSum = 1500.0, thisYearSum = 5400.0, monthlyBudget = 1000.0, onToggleMonthShown = {})
         }
 
-        composeTestRule.onNodeWithText("€ 1500.00").assertIsDisplayed()
+        composeTestRule.onNodeWithText("€ 1,500.00").assertIsDisplayed()
     }
 
     // endregion
@@ -314,9 +314,9 @@ class DashboardCardsTest {
             AnnualBalanceCard(balanceYear = 2024, incomesSum = 12000.0, expensesSum = 13500.0, onPreviousYear = {}, onNextYear = {}, onToday = {})
         }
 
-        composeTestRule.onNodeWithText("€ 12000").assertIsDisplayed()
-        composeTestRule.onNodeWithText("€ 13500").assertIsDisplayed()
-        composeTestRule.onNodeWithText("€ 1500.00").assertIsDisplayed()
+        composeTestRule.onNodeWithText("€ 12,000").assertIsDisplayed()
+        composeTestRule.onNodeWithText("€ 13,500").assertIsDisplayed()
+        composeTestRule.onNodeWithText("€ 1,500.00").assertIsDisplayed()
     }
 
     @Test
@@ -361,7 +361,7 @@ class DashboardCardsTest {
         composeTestRule.onNodeWithText(string(R.string.this_year_next)).assertIsDisplayed()
         composeTestRule.onNodeWithText("2024").assertIsDisplayed()
         // The amount's own size picks the format, not today's.
-        composeTestRule.onNodeWithText("€ 3350").assertIsDisplayed()
+        composeTestRule.onNodeWithText("€ 3,350").assertIsDisplayed()
     }
 
     @Test
@@ -370,7 +370,7 @@ class DashboardCardsTest {
             ExpensesCard(todaySum = 2000.0, monthShown = false, thisMonthSum = 450.0, thisYearSum = 3350.0, today = today)
         }
 
-        composeTestRule.onNodeWithText("€ 2000").assertIsDisplayed()
+        composeTestRule.onNodeWithText("€ 2,000").assertIsDisplayed()
         composeTestRule.onNodeWithText(string(R.string.this_month)).assertIsDisplayed()
         composeTestRule.onNodeWithText("May 2024").assertIsDisplayed()
         composeTestRule.onNodeWithText("€ 450.00").assertIsDisplayed()
