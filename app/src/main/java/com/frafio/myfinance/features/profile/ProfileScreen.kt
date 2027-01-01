@@ -51,6 +51,7 @@ import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.ConfirmationSheetDialog
 import com.frafio.myfinance.core.components.SectionTitle
 import com.frafio.myfinance.core.data.model.User
+import com.frafio.myfinance.core.components.pageWidth
 import com.frafio.myfinance.core.components.rememberProfilePicturePainter
 import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.core.utils.capitalizeWords
@@ -203,7 +204,8 @@ internal fun ProfileContent(
         modifier = modifier
             .testTag("profile_scroll")
             .fillMaxSize()
-            .verticalScroll(scrollState),
+            .verticalScroll(scrollState)
+            .pageWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.height(16.dp))

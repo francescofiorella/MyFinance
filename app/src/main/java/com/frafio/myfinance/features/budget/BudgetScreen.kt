@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -57,6 +58,7 @@ import com.frafio.myfinance.core.components.EmptyView
 import com.frafio.myfinance.core.components.ScrollRequest
 import com.frafio.myfinance.core.components.animateScrollToEntry
 import com.frafio.myfinance.core.components.awaitScrollTarget
+import com.frafio.myfinance.core.components.pageWidth
 import com.frafio.myfinance.core.components.inMotion
 import com.frafio.myfinance.core.components.rememberListGeneration
 import com.frafio.myfinance.core.components.TotalItem
@@ -245,8 +247,9 @@ fun BudgetContent(
             LazyColumn(
                 state = listState,
                 modifier = modifier
+                    .fillMaxHeight()
+                    .pageWidth()
                     .testTag("budget_list")
-                    .fillMaxSize()
             ) {
                 item {
                     BudgetOverview(
@@ -407,6 +410,7 @@ private fun BudgetOverview(
 // Shared by the list and the top bar, where the title moves on scroll.
 internal val incomesTitleStyle: TextStyle
     @Composable get() = MaterialTheme.typography.headlineSmall.inMotion()
+internal val IncomesTitlePadding = 24.dp
 
 @Composable
 private fun SectionHeader(
@@ -416,7 +420,7 @@ private fun SectionHeader(
     Text(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = IncomesTitlePadding),
         text = title,
         style = incomesTitleStyle,
         color = MaterialTheme.colorScheme.onSurface

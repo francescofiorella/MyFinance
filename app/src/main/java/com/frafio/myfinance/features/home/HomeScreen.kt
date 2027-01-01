@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -42,6 +43,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -57,10 +60,12 @@ import androidx.window.core.layout.WindowSizeClass
 import com.frafio.myfinance.R
 import com.frafio.myfinance.app.HomeUiEvent
 import com.frafio.myfinance.app.HomeViewModel
+import com.frafio.myfinance.core.components.MaxPageWidth
 import com.frafio.myfinance.core.components.MovingTitle
 import com.frafio.myfinance.core.components.inMotion
 import com.frafio.myfinance.features.add.AddViewModel
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
+import com.frafio.myfinance.features.budget.IncomesTitlePadding
 import com.frafio.myfinance.features.budget.incomesTitleStyle
 import com.frafio.myfinance.features.budget.navigation.budgetEntry
 import com.frafio.myfinance.features.dashboard.navigation.dashboardEntry
@@ -73,6 +78,7 @@ import com.frafio.myfinance.core.navigation.rememberMyFinanceAppState
 import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.core.components.rememberProfilePicturePainter
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 @Composable
 fun HomeScreen(
@@ -360,6 +366,10 @@ private fun MainScaffold(
     onProPicClick: () -> Unit,
     screenContent: @Composable () -> Unit,
 ) {
+    // Where the incomes title starts in the budget list.
+    var incomesTitleX by remember { mutableFloatStateOf(0f) }
+    val density = LocalDensity.current
+
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             snackbarHost = { SwipeableSnackbarHost(hostState = appState.snackbarHostState) },
@@ -430,7 +440,8 @@ private fun MainScaffold(
                             endStyle = tabTitleStyle,
                             endColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             progress = { appState.incomesTitleProgress() },
-                            target = { tabTitlePosition }
+                            target = { tabTitlePosition },
+                            startX = { incomesTitleX }
                         )
                     }
                 }
@@ -451,6 +462,13 @@ private fun MainScaffold(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
+                    // Not onPlaced: a layer that reads what changes during the layout can move the wrong title.
+                    .onGloballyPositioned { content ->
+                        incomesTitleX = with(density) {
+                            val margin = (content.size.width - MaxPageWidth.roundToPx()).coerceAtLeast(0) / 2f
+                            content.positionInParent().x + margin.roundToInt() + IncomesTitlePadding.roundToPx()
+                        }
+                    }
             ) {
                 screenContent()
             }

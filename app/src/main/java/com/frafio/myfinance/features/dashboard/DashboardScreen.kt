@@ -19,6 +19,7 @@ import java.time.LocalDate
 import androidx.compose.ui.tooling.preview.Preview
 import com.frafio.myfinance.core.components.EmptyStateTransition
 import com.frafio.myfinance.core.components.EmptyView
+import com.frafio.myfinance.core.components.pageWidth
 import com.frafio.myfinance.core.data.model.MonthlyTotal
 import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.core.utils.ALL_MONTH_RANGES
@@ -98,7 +99,8 @@ fun DashboardContent(
         modifier = Modifier
             .testTag("dashboard_scroll")
             .fillMaxSize()
-            .verticalScroll(scrollState),
+            .verticalScroll(scrollState)
+            .pageWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         BudgetIndicatorCard(
@@ -247,6 +249,7 @@ internal fun DashboardContent(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
+            .pageWidth()
             .padding(bottom = 88.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

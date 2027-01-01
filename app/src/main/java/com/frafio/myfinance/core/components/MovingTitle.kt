@@ -22,7 +22,8 @@ fun TextStyle.inMotion(): TextStyle = copy(textMotion = TextMotion.Animated)
 
 /**
  * A title on its way from the top of a page, right below the top bar, to its place in the bar. It must be aligned to the
- * bottom of the bar; the [target] is where the middle of its height ends, from there. Shown only while it moves.
+ * bottom of the bar; the [target] is where the middle of its height ends, from there, and [startX] where it starts from.
+ * Shown only while it moves.
  * Both styles must be [inMotion], here and where the title rests, or its width would jump when it starts and stops.
  */
 @Composable
@@ -35,6 +36,7 @@ fun MovingTitle(
     progress: () -> Float,
     target: () -> Offset,
     modifier: Modifier = Modifier,
+    startX: () -> Float = { target().x },
 ) {
     // Recomposes only while the title moves, however much the page scrolls.
     val styleProgress by remember(progress) { derivedStateOf { progress() } }
@@ -48,7 +50,7 @@ fun MovingTitle(
             .graphicsLayer {
                 val fraction = progress()
                 alpha = if (fraction > 0f && fraction < 1f) 1f else 0f
-                translationX = target().x
+                translationX = lerp(startX(), target().x, fraction)
                 // The middle moves at a steady pace, however the size changes.
                 translationY = lerp(startHeight / 2f, target().y, fraction) + size.height / 2
             },
