@@ -85,7 +85,7 @@
     <string name="sign_up_provider">Signed up with Google</string>
     <string name="sign_up_email">Signed up with email</string>
     <string name="sign_up_google_email">Signed up\ with email and Google</string>
-    <string name="signUpDate">Account created in %1$s</string>
+    <string name="signUpDate">Account created on %1$s</string>
 
     <string name="change_currency">Change currency</string>
     <string name="currency">Currency</string>
