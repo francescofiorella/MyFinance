@@ -145,7 +145,7 @@ fun HomeScreen(
             homeViewModel.navigateTo(
                 RootKey.AddEditTransaction(
                     requestType = RootKey.RequestType.Add,
-                    expenseCode = AddViewModel.REQUEST_EXPENSE_CODE
+                    expenseCode = if (currentTab == HomeTabKey.Budget) AddViewModel.REQUEST_INCOME_CODE else AddViewModel.REQUEST_EXPENSE_CODE
                 )
             )
         },
