@@ -26,17 +26,12 @@ private fun format(double: Double, pattern: String): String =
 // Without the thousands separator, so that it can be edited and parsed back.
 fun doubleToString(double: Double): String = format(double, "0.00")
 
-fun doubleToPrice(double: Double): String {
-    val currency = Currency.getInstance(activeCurrencyCode)
-    val symbol = currency.getSymbol(getLocaleFromCurrency(activeCurrencyCode))
-    return "$symbol ${format(double, "#,##0.00")}"
-}
+fun currencySymbol(currencyCode: String): String =
+    Currency.getInstance(currencyCode).getSymbol(getLocaleFromCurrency(currencyCode))
 
-fun doubleToPriceWithoutDecimals(double: Double): String {
-    val currency = Currency.getInstance(activeCurrencyCode)
-    val symbol = currency.getSymbol(getLocaleFromCurrency(activeCurrencyCode))
-    return "$symbol ${format(double, "#,##0")}"
-}
+fun doubleToPrice(double: Double): String = "${currencySymbol(activeCurrencyCode)} ${format(double, "#,##0.00")}"
+
+fun doubleToPriceWithoutDecimals(double: Double): String = "${currencySymbol(activeCurrencyCode)} ${format(double, "#,##0")}"
 
 // A fraction as a whole percentage, e.g. 0.123 -> "12%".
 fun doubleToPercent(fraction: Double): String = "${(fraction * 100).roundToInt()}%"

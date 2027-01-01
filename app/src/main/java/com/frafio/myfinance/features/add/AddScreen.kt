@@ -58,14 +58,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -73,7 +76,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -83,7 +85,6 @@ import com.frafio.myfinance.core.components.AppTopBar
 import com.frafio.myfinance.core.components.ChipItem
 import com.frafio.myfinance.core.components.CustomIconImage
 import com.frafio.myfinance.core.components.FieldErrorText
-import com.frafio.myfinance.core.components.NumbersOnly
 import com.frafio.myfinance.core.components.rememberImeTargetInsets
 import com.frafio.myfinance.core.components.AppDatePickerDialog
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
@@ -93,7 +94,7 @@ import com.frafio.myfinance.core.navigation.MyFinanceAppState
 import com.frafio.myfinance.core.navigation.RootKey
 import com.frafio.myfinance.core.navigation.rememberMyFinanceAppState
 import com.frafio.myfinance.core.theme.MyFinanceTheme
-import com.frafio.myfinance.core.utils.getCurrencyIcon
+import com.frafio.myfinance.features.add.components.AmountField
 import com.frafio.myfinance.features.expenses.components.CategorySheet
 import com.frafio.myfinance.features.expenses.components.LabelsSheet
 import java.time.LocalDate
@@ -101,6 +102,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.ui.text.font.FontWeight
 import com.frafio.myfinance.core.data.enums.db.FinanceCode
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
+import kotlinx.coroutines.flow.first
 
 @Composable
 fun AddScreen(
@@ -293,6 +295,19 @@ fun AddScreen(
         isTypeSelectionVisible = false
     }
 
+    val amountFocusRequester = remember { FocusRequester() }
+    val windowInfo = LocalWindowInfo.current
+    // Only once, and not when the form is already filled in.
+    var isAmountFocusPending by rememberSaveable { mutableStateOf(navKey.transaction == null) }
+    LaunchedEffect(Unit) {
+        if (isAmountFocusPending) {
+            // Before that the keyboard wouldn't open, such as when a launcher shortcut starts the app.
+            snapshotFlow { windowInfo.isWindowFocused }.first { it }
+            amountFocusRequester.requestFocus()
+            isAmountFocusPending = false
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             modifier = Modifier.blur(if (isTypeSelectionVisible) 16.dp else 0.dp),
@@ -396,6 +411,14 @@ fun AddScreen(
                         .verticalScroll(rememberScrollState())
                         .animateContentSize()
                 ) {
+                    AmountField(
+                        modifier = Modifier.focusRequester(amountFocusRequester),
+                        priceState = priceState,
+                        priceError = priceError,
+                        enabled = !isAdding,
+                        currencyCode = currencyCode
+                    )
+
                     NameAndLabelsCard(
                         nameState = nameState,
                         nameError = nameError,
@@ -408,17 +431,13 @@ fun AddScreen(
                     )
 
                     TransactionForm(
-                        priceState = priceState,
-                        priceError = priceError,
                         dateString = dateString,
                         onDateClick = onDateClick,
                         category = category,
                         onCategoryClick = onCategoryClick,
                         categoryError = categoryError,
                         isAdding = isAdding,
-                        navKey = navKey,
-                        onSaveClick = onSaveClick,
-                        currencyCode = currencyCode
+                        navKey = navKey
                     )
 
                     Spacer(modifier = Modifier.height(14.dp))
@@ -532,11 +551,9 @@ fun NameAndLabelsCard(
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.Sentences,
                             autoCorrectEnabled = false,
-                            imeAction = ImeAction.Next
+                            imeAction = ImeAction.Done
                         ),
-                        onKeyboardAction = {
-                            focusManager.moveFocus(FocusDirection.Down)
-                        },
+                        onKeyboardAction = { focusManager.clearFocus() },
                         lineLimits = TextFieldLineLimits.SingleLine
                     )
                     FieldErrorText(
@@ -636,51 +653,23 @@ fun AddLabelChip(onClick: () -> Unit) {
 
 @Composable
 fun TransactionForm(
-    priceState: TextFieldState,
-    priceError: String?,
     dateString: String,
     onDateClick: () -> Unit,
     category: Int,
     onCategoryClick: () -> Unit,
     categoryError: String?,
     isAdding: Boolean,
-    navKey: RootKey.AddEditTransaction,
-    onSaveClick: () -> Unit,
-    currencyCode: String
+    navKey: RootKey.AddEditTransaction
 ) {
     val colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
 
     Column {
-        // Amount Field
-        SegmentedListItem(
-            shapes = ListItemDefaults.segmentedShapes(
-                index = 0,
-                count = if (navKey.expenseCode == AddViewModel.REQUEST_EXPENSE_CODE) 3 else 2,
-                defaultShapes = ListItemDefaults.shapes()
-            ),
-            colors = colors,
-            content = {
-                AmountField(
-                    priceState = priceState,
-                    priceError = priceError,
-                    isAdding = isAdding,
-                    onSaveClick = onSaveClick,
-                    currencyCode = currencyCode
-                )
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 2.dp)
-        )
-// ...
-
         // Date Field
         SegmentedListItem(
             onClick = if (!isAdding) onDateClick else { {} },
             shapes = ListItemDefaults.segmentedShapes(
-                index = 1,
-                count = if (navKey.expenseCode == AddViewModel.REQUEST_EXPENSE_CODE) 3 else 2,
+                index = 0,
+                count = if (navKey.expenseCode == AddViewModel.REQUEST_EXPENSE_CODE) 2 else 1,
                 defaultShapes = ListItemDefaults.shapes()
             ),
             colors = colors,
@@ -705,8 +694,8 @@ fun TransactionForm(
             SegmentedListItem(
                 onClick = if (!isAdding) onCategoryClick else { {} },
                 shapes = ListItemDefaults.segmentedShapes(
-                    index = 2,
-                    count = 3,
+                    index = 1,
+                    count = 2,
                     defaultShapes = ListItemDefaults.shapes()
                 ),
                 colors = colors,
@@ -721,96 +710,6 @@ fun TransactionForm(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 2.dp)
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun AmountField(
-    priceState: TextFieldState,
-    priceError: String?,
-    isAdding: Boolean,
-    onSaveClick: () -> Unit,
-    currencyCode: String
-) {
-    val focusManager = LocalFocusManager.current
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .padding(vertical = 6.dp)
-                .size(48.dp)
-                .clip(MaterialShapes.Cookie7Sided.toShape())
-                .background(MaterialTheme.colorScheme.secondaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(id = getCurrencyIcon(currencyCode)),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Box(modifier = Modifier.fillMaxWidth()) {
-            TextField(
-                state = priceState,
-                inputTransformation = NumbersOnly,
-                placeholder = {
-                    Text(
-                        text = stringResource(id = R.string.amount),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                },
-                modifier = Modifier
-                    .testTag("add_amount_field")
-                    .fillMaxWidth(),
-                enabled = !isAdding,
-                textStyle = MaterialTheme.typography.bodyLarge,
-                trailingIcon = {
-                    if (priceError != null) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_error_filled),
-                            contentDescription = null
-                        )
-                    } else if (priceState.text.isNotEmpty() && !isAdding) {
-                        IconButton(onClick = { priceState.edit { replace(0, length, "") } }) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_cancel_filled),
-                                contentDescription = stringResource(id = R.string.clear)
-                            )
-                        }
-                    }
-                },
-                isError = priceError != null,
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    disabledContainerColor = Color.Transparent,
-                    errorContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    disabledIndicatorColor = Color.Transparent,
-                    errorIndicatorColor = Color.Transparent
-                ),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Decimal,
-                    imeAction = ImeAction.Done
-                ),
-                onKeyboardAction = {
-                    focusManager.clearFocus()
-                    if (!isAdding) onSaveClick()
-                },
-                lineLimits = TextFieldLineLimits.SingleLine
-            )
-            FieldErrorText(
-                error = priceError,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = 16.dp)
             )
         }
     }
