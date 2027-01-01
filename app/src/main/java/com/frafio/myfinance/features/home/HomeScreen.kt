@@ -1,30 +1,46 @@
 ﻿package com.frafio.myfinance.features.home
 
 import android.graphics.Bitmap
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFloatingActionButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailDefaults
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.WindowAdaptiveInfo
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldLayout
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
-import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -60,6 +76,8 @@ import androidx.window.core.layout.WindowSizeClass
 import com.frafio.myfinance.R
 import com.frafio.myfinance.app.HomeUiEvent
 import com.frafio.myfinance.app.HomeViewModel
+import com.frafio.myfinance.core.components.AddButtonSpace
+import com.frafio.myfinance.core.components.LocalTabBottomSpace
 import com.frafio.myfinance.core.components.MaxPageWidth
 import com.frafio.myfinance.core.components.MovingTitle
 import com.frafio.myfinance.core.components.inMotion
@@ -252,79 +270,111 @@ internal fun HomeScreenContent(
     onProPicClick: () -> Unit,
     screenContent: @Composable () -> Unit
 ) {
-    val navSuiteState = rememberNavigationSuiteScaffoldState()
-
-    val layoutType =
-        if (windowAdaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)) {
-            NavigationSuiteType.NavigationRail
-        } else {
-            NavigationSuiteType.NavigationBar
-        }
+    val hasRail = windowAdaptiveInfo.windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
 
     Box(modifier = Modifier.fillMaxSize()) {
-        NavigationSuiteScaffold(
-            navigationSuiteItems = {
-                val tabs = listOf(
-                    HomeTabKey.Dashboard,
-                    HomeTabKey.Expenses,
-                    HomeTabKey.Budget,
-                    HomeTabKey.Profile
-                )
-                tabs.forEach { navKey ->
-                    val isSelected = currentTab == navKey
-                    item(
-                        modifier = Modifier.testTag(
-                            when (navKey) {
-                                HomeTabKey.Dashboard -> "tab_dashboard"
-                                HomeTabKey.Expenses -> "tab_expenses"
-                                HomeTabKey.Budget -> "tab_budget"
-                                HomeTabKey.Profile -> "tab_profile"
-                            }
-                        ),
-                        selected = isSelected,
-                        onClick = { onTabClick(navKey) },
-                        icon = {
-                            Icon(
-                                painter = painterResource(
-                                    id = when (navKey) {
-                                        HomeTabKey.Dashboard -> if (isSelected) R.drawable.ic_home_filled else R.drawable.ic_home_outline
-                                        HomeTabKey.Expenses -> if (isSelected) R.drawable.ic_swap_horizontal_circle_filled else R.drawable.ic_swap_horizontal_circle_outline
-                                        HomeTabKey.Budget -> if (isSelected) R.drawable.ic_savings_filled else R.drawable.ic_savings_outline
-                                        HomeTabKey.Profile -> if (isSelected) R.drawable.ic_account_circle_filled else R.drawable.ic_account_circle_outline
-                                    }
-                                ),
-                                contentDescription = null,
-                            )
-                        },
-                        label = {
-                            Text(
-                                text = stringResource(
-                                    id = when (navKey) {
-                                        HomeTabKey.Dashboard -> R.string.dashboard
-                                        HomeTabKey.Expenses -> R.string.expenses
-                                        HomeTabKey.Budget -> R.string.budget
-                                        HomeTabKey.Profile -> R.string.profile
-                                    }
-                                )
+        // NavigationSuiteScaffold can't put the add button only in the rail: it also draws it elsewhere.
+        NavigationSuiteScaffoldLayout(
+            navigationSuite = {
+                if (hasRail) {
+                    NavigationRail(
+                        // A small phone in landscape is too low for all of it.
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        header = { AddButton(isInRail = true, onClick = onAddClick) }
+                    ) {
+                        homeTabs.forEach { tab ->
+                            NavigationRailItem(
+                                modifier = Modifier.testTag(tab.testTag),
+                                selected = currentTab == tab.key,
+                                onClick = { onTabClick(tab.key) },
+                                icon = { TabIcon(tab, isSelected = currentTab == tab.key) },
+                                label = { Text(text = stringResource(id = tab.label)) }
                             )
                         }
-                    )
+                    }
+                } else {
+                    NavigationBar {
+                        homeTabs.forEach { tab ->
+                            NavigationBarItem(
+                                modifier = Modifier.testTag(tab.testTag),
+                                selected = currentTab == tab.key,
+                                onClick = { onTabClick(tab.key) },
+                                icon = { TabIcon(tab, isSelected = currentTab == tab.key) },
+                                label = { Text(text = stringResource(id = tab.label)) }
+                            )
+                        }
+                    }
                 }
             },
-            layoutType = layoutType,
-            state = navSuiteState
+            layoutType = if (hasRail) NavigationSuiteType.NavigationRail else NavigationSuiteType.NavigationBar
         ) {
-            MainScaffold(
-                appState = appState,
-                currentTab = currentTab,
-                profilePicture = profilePicture,
-                proPicChoice = proPicChoice,
-                onAddClick = onAddClick,
-                onLogoutClick = onLogoutClick,
-                onProPicClick = onProPicClick,
-                screenContent = screenContent
-            )
+            // The bar and the rail already keep clear of these.
+            val navigationInsets = if (hasRail) {
+                NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start)
+            } else {
+                NavigationBarDefaults.windowInsets.only(WindowInsetsSides.Bottom)
+            }
+            Box(modifier = Modifier.consumeWindowInsets(navigationInsets)) {
+                MainScaffold(
+                    appState = appState,
+                    currentTab = currentTab,
+                    profilePicture = profilePicture,
+                    proPicChoice = proPicChoice,
+                    hasAddButton = !hasRail,
+                    onAddClick = onAddClick,
+                    onLogoutClick = onLogoutClick,
+                    onProPicClick = onProPicClick,
+                    screenContent = {
+                        CompositionLocalProvider(LocalTabBottomSpace provides if (hasRail) 24.dp else AddButtonSpace, content = screenContent)
+                    }
+                )
+            }
         }
+    }
+}
+
+private class HomeTab(
+    val key: HomeTabKey,
+    val testTag: String,
+    @param:StringRes val label: Int,
+    @param:DrawableRes val icon: Int,
+    @param:DrawableRes val selectedIcon: Int
+)
+
+private val homeTabs = listOf(
+    HomeTab(HomeTabKey.Dashboard, "tab_dashboard", R.string.dashboard, R.drawable.ic_home_outline, R.drawable.ic_home_filled),
+    HomeTab(
+        HomeTabKey.Expenses, "tab_expenses", R.string.expenses,
+        R.drawable.ic_swap_horizontal_circle_outline, R.drawable.ic_swap_horizontal_circle_filled
+    ),
+    HomeTab(HomeTabKey.Budget, "tab_budget", R.string.budget, R.drawable.ic_savings_outline, R.drawable.ic_savings_filled),
+    HomeTab(HomeTabKey.Profile, "tab_profile", R.string.profile, R.drawable.ic_account_circle_outline, R.drawable.ic_account_circle_filled)
+)
+
+@Composable
+private fun TabIcon(tab: HomeTab, isSelected: Boolean) {
+    Icon(painter = painterResource(id = if (isSelected) tab.selectedIcon else tab.icon), contentDescription = null)
+}
+
+/** Smaller in the rail, which is narrower than the medium button with its margins. */
+@Composable
+private fun AddButton(isInRail: Boolean, onClick: () -> Unit) {
+    val modifier = Modifier.testTag("add_fab")
+    val icon = @Composable {
+        Icon(painter = painterResource(R.drawable.ic_add_filled), contentDescription = stringResource(id = R.string.add))
+    }
+    if (isInRail) {
+        // Flat, as it doesn't float above anything.
+        FloatingActionButton(
+            modifier = modifier,
+            onClick = onClick,
+            elevation = FloatingActionButtonDefaults.bottomAppBarFabElevation(),
+            content = icon
+        )
+    } else {
+        MediumFloatingActionButton(modifier = modifier, onClick = onClick, content = icon)
     }
 }
 
@@ -361,6 +411,7 @@ private fun MainScaffold(
     currentTab: HomeTabKey,
     profilePicture: Bitmap?,
     proPicChoice: String?,
+    hasAddButton: Boolean,
     onAddClick: () -> Unit,
     onLogoutClick: () -> Unit,
     onProPicClick: () -> Unit,
@@ -447,15 +498,7 @@ private fun MainScaffold(
                 }
             },
             floatingActionButton = {
-                MediumFloatingActionButton(
-                    modifier = Modifier.testTag("add_fab"),
-                    onClick = onAddClick
-                ) {
-                    Icon(
-                        painterResource(R.drawable.ic_add_filled),
-                        contentDescription = stringResource(id = R.string.add)
-                    )
-                }
+                if (hasAddButton) AddButton(isInRail = false, onClick = onAddClick)
             }
         ) { paddingValues ->
             Box(

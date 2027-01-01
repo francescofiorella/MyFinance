@@ -19,6 +19,7 @@ import java.time.LocalDate
 import androidx.compose.ui.tooling.preview.Preview
 import com.frafio.myfinance.core.components.EmptyStateTransition
 import com.frafio.myfinance.core.components.EmptyView
+import com.frafio.myfinance.core.components.LocalTabBottomSpace
 import com.frafio.myfinance.core.components.pageWidth
 import com.frafio.myfinance.core.data.model.MonthlyTotal
 import com.frafio.myfinance.core.theme.MyFinanceTheme
@@ -153,7 +154,7 @@ fun DashboardContent(
             isNextDateEnabled = isNextPieDateEnabled,
             isPreviousDateEnabled = isPreviousPieDateEnabled
         )
-        Spacer(modifier = Modifier.height(112.dp)) // Floating Action Button space
+        Spacer(modifier = Modifier.height(LocalTabBottomSpace.current))
     }
 }
 

@@ -49,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.ConfirmationSheetDialog
+import com.frafio.myfinance.core.components.LocalTabBottomSpace
 import com.frafio.myfinance.core.components.SectionTitle
 import com.frafio.myfinance.core.data.model.User
 import com.frafio.myfinance.core.components.pageWidth
@@ -981,7 +982,7 @@ private fun ProfileCards(
             .padding(horizontal = 16.dp),
     )
 
-    Spacer(modifier = Modifier.height(112.dp)) // Floating Action Button space
+    Spacer(modifier = Modifier.height(LocalTabBottomSpace.current))
 }
 
 @Preview(showBackground = true)

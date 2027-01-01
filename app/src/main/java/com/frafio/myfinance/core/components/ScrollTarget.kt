@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.unit.dp
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums
@@ -18,8 +19,11 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
-/** The space below the last transaction, where the add button floats. */
+/** The space at the end of a tab, where the add button floats. */
 internal val AddButtonSpace = 112.dp
+
+/** The space at the end of a tab: [AddButtonSpace], or only a margin when the add button doesn't float there. */
+internal val LocalTabBottomSpace = staticCompositionLocalOf { AddButtonSpace }
 
 internal const val SCROLL_TARGET_TIMEOUT_MS = 500L
 private const val SCROLL_DURATION_MS = 400

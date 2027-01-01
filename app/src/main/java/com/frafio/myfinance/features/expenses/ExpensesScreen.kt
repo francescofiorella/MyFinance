@@ -63,7 +63,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.frafio.myfinance.R
-import com.frafio.myfinance.core.components.AddButtonSpace
+import com.frafio.myfinance.core.components.LocalTabBottomSpace
 import com.frafio.myfinance.core.components.AppDateRangePickerDialog
 import com.frafio.myfinance.core.components.ConfirmationSheetDialog
 import com.frafio.myfinance.core.components.EditTransactionSheet
@@ -594,7 +594,7 @@ fun ExpensesList(
             }
     }
 
-    val addButtonSpace = with(LocalDensity.current) { AddButtonSpace.roundToPx() }
+    val bottomSpace = with(LocalDensity.current) { LocalTabBottomSpace.current.roundToPx() }
     LaunchedEffect(scrollRequests) {
         scrollRequests.collect { request ->
             val target = request?.let { awaitScrollTarget(it) { currentExpenses } }
@@ -604,7 +604,7 @@ fun ExpensesList(
                 listState.animateScrollToEntry(
                     index = target.index,
                     headerIndex = target.headerIndex,
-                    coveredBottom = addButtonSpace
+                    coveredBottom = bottomSpace
                 )
             }
         }
@@ -656,7 +656,7 @@ fun ExpensesList(
                 }
             }
             item {
-                Spacer(modifier = Modifier.height(AddButtonSpace))
+                Spacer(modifier = Modifier.height(LocalTabBottomSpace.current))
             }
         }
     }
