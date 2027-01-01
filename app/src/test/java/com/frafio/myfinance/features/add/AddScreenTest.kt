@@ -26,6 +26,7 @@ import com.frafio.myfinance.core.navigation.rememberMyFinanceAppState
 import com.frafio.myfinance.features.add.AddViewModel.Companion.REQUEST_EXPENSE_CODE
 import com.frafio.myfinance.features.add.AddViewModel.Companion.REQUEST_INCOME_CODE
 import com.frafio.myfinance.testing.data.testExpense
+import com.frafio.myfinance.testing.data.testIncome
 import com.frafio.myfinance.testing.repository.TestExpensesLocalRepository
 import com.frafio.myfinance.testing.repository.TestExpensesRepository
 import com.frafio.myfinance.testing.repository.TestIncomeRepository
@@ -196,6 +197,17 @@ class AddScreenTest {
         val added = incomeRepository.addedIncomes.single()
         assertThat(added.name).isEqualTo("Salary")
         assertThat(added.price).isEqualTo(2500.0)
+        assertThat(expensesRepository.addedExpenses).isEmpty()
+    }
+
+    @Test
+    fun duplicatedIncome_switchedToExpense_asksForTheCategory() {
+        setScreen(RootKey.AddEditTransaction(RootKey.RequestType.Add, REQUEST_INCOME_CODE, testIncome()))
+        composeTestRule.onNodeWithText(string(R.string.expense)).performClick()
+
+        save()
+
+        composeTestRule.onNodeWithText(string(FinanceCode.EMPTY_CATEGORY.messageRes)).assertIsDisplayed()
         assertThat(expensesRepository.addedExpenses).isEmpty()
     }
 

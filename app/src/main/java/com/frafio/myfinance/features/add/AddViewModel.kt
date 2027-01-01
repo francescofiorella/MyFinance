@@ -90,7 +90,8 @@ class AddViewModel @AssistedInject constructor(
             if (it == it.toLong().toDouble()) it.toLong().toString() else it.toString()
         } ?: ""
     )
-    var category by mutableIntStateOf(initialNavKey.transaction?.category ?: -1)
+    // Not the one of an income, which would count as picked after switching to an expense.
+    var category by mutableIntStateOf((initialNavKey.transaction as? Expense)?.category ?: -1)
 
     var labels by mutableStateOf(initialNavKey.transaction?.labels ?: emptyList())
 
