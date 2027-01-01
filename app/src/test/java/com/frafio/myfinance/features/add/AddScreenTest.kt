@@ -164,6 +164,18 @@ class AddScreenTest {
     }
 
     @Test
+    fun amount_showsTheThousandsSeparator_andIsSavedWithoutIt() {
+        setScreen()
+        typeNameAndAmount("Car", "12500.5")
+        pickCategory(R.string.transportation)
+
+        composeTestRule.onNodeWithTag("add_amount_field").assert(hasText("12,500.5"))
+
+        save()
+        assertThat(expensesRepository.addedExpenses.single().price).isEqualTo(12500.5)
+    }
+
+    @Test
     fun typeToggle_toIncome_hidesTheCategory_andAddsAnIncome() {
         setScreen()
 

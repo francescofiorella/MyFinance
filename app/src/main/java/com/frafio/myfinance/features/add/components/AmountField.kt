@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.sp
 import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.FieldErrorText
 import com.frafio.myfinance.core.components.NumbersOnly
+import com.frafio.myfinance.core.components.ThousandsSeparator
+import com.frafio.myfinance.core.components.withThousandsSeparator
 import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.core.utils.currencySymbol
 
@@ -74,7 +76,7 @@ fun AmountField(
             .padding(horizontal = 16.dp)
     ) {
         val symbol = "${currencySymbol(currencyCode)} "
-        val number = priceState.text.toString().ifEmpty { "0" }
+        val number = withThousandsSeparator(priceState.text).ifEmpty { "0" }
         val (shownStyle, numberWidth) = rememberFittingStyle(symbol, number, style, constraints.maxWidth)
 
         BasicTextField(
@@ -90,6 +92,7 @@ fun AmountField(
                 },
             enabled = enabled,
             inputTransformation = NumbersOnly,
+            outputTransformation = ThousandsSeparator,
             // At the end, so that the cursor of an empty field comes after the zero.
             textStyle = shownStyle.copy(textAlign = TextAlign.End),
             keyboardOptions = KeyboardOptions(
