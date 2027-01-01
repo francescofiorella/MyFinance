@@ -85,6 +85,10 @@ class ExpensesViewModel @Inject constructor(
     private val _scrollRequests = Channel<ScrollRequest?>(Channel.CONFLATED)
     val scrollRequests: Flow<ScrollRequest?> = _scrollRequests.receiveAsFlow()
 
+    /** Only the first time the list is shown: coming back to the screen must keep its position. */
+    var opensOnToday = true
+        private set
+
     private val _editingExpense = MutableStateFlow<Expense?>(null)
     val editingExpense = _editingExpense.asStateFlow()
 
@@ -264,6 +268,10 @@ class ExpensesViewModel @Inject constructor(
     /** Null asks for the top of the list. */
     fun scrollTo(request: ScrollRequest?) {
         _scrollRequests.trySend(request)
+    }
+
+    fun onListOpened() {
+        opensOnToday = false
     }
 
     fun setEditingExpense(expense: Expense?) {

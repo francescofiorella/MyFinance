@@ -20,6 +20,9 @@ fun getCurrencyIcon(currencyCode: String): Int {
     }
 }
 
+/** The id of the total of [date] in the expenses list. */
+fun dayTotalId(date: LocalDate): String = "total_${date.dayOfMonth}_${date.monthValue}_${date.year}"
+
 // Groups consecutive rows by date, so expenses must already be sorted newest-first as the DAO returns them.
 fun addTotalsToExpenses(expenses: List<Expense>, today: LocalDate = LocalDate.now()): List<Expense> {
     if (expenses.isEmpty()) return emptyList()
@@ -49,7 +52,7 @@ fun addTotalsToExpenses(expenses: List<Expense>, today: LocalDate = LocalDate.no
         }
 
         // Add Total for the group
-        val totId = "total_${groupDate.dayOfMonth}_${groupDate.monthValue}_${groupDate.year}"
+        val totId = dayTotalId(groupDate)
         result.add(Expense(
             name = FirestoreEnums.NAMES.TOTAL.value,
             price = groupTotal,

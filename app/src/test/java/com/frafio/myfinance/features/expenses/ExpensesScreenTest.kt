@@ -254,6 +254,26 @@ class ExpensesScreenTest {
         composeTestRule.onNodeWithText("Row 30").assertIsDisplayed()
     }
 
+    @Test
+    fun withFutureExpenses_opensOnToday_onlyTheFirstTime() {
+        val future = (20 downTo 1).map { testExpense(name = "Future $it", price = 1.0, date = today.plusDays(it.toLong()), id = "future$it") }
+        val past = (1..20).map { testExpense(name = "Past $it", price = 1.0, date = today.minusDays(it.toLong()), id = "past$it") }
+        loadingRepository.stopFirstSync()
+        expensesLocalRepository.sendExpenses(future + pizza + past)
+        setScreen()
+
+        composeTestRule.onNodeWithText("Pizza").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Future 1").assertIsNotDisplayed()
+        composeTestRule.onNodeWithTag("expenses_list").performScrollToNode(hasText("Future 20"))
+
+        isShown = false
+        composeTestRule.waitForIdle()
+        isShown = true
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithText("Future 20").assertIsDisplayed()
+    }
+
     private fun manyExpenses(): List<Expense> {
         val rows = (1..40).map { testExpense(name = "Row $it", price = 1.0, date = today.minusDays(it.toLong()), id = "row$it") }
         loadingRepository.stopFirstSync()

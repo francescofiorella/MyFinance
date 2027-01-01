@@ -14,6 +14,7 @@ import com.frafio.myfinance.features.expenses.ExpensesUiEvent
 import com.frafio.myfinance.features.expenses.ExpensesViewModel
 import com.frafio.myfinance.core.navigation.MyFinanceAppState
 import com.frafio.myfinance.core.navigation.HomeTabKey
+import com.frafio.myfinance.core.utils.dayTotalId
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
@@ -37,9 +38,7 @@ fun EntryProviderScope<NavKey>.expensesEntry(
         LaunchedEffect(appState.reselectEvent) {
             appState.reselectEvent.collect { key ->
                 if (key == HomeTabKey.Expenses) {
-                    val today = LocalDate.now()
-                    val todayId = "total_${today.dayOfMonth}_${today.monthValue}_${today.year}"
-                    viewModel.scrollTo(ScrollRequest(todayId))
+                    viewModel.scrollTo(ScrollRequest(dayTotalId(LocalDate.now())))
                 }
             }
         }

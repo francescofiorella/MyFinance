@@ -40,6 +40,7 @@ import androidx.compose.material3.toShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -81,6 +82,7 @@ import com.frafio.myfinance.core.data.model.CustomIcon
 import com.frafio.myfinance.core.data.model.Expense
 import com.frafio.myfinance.core.data.model.ExpenseCategories
 import com.frafio.myfinance.core.theme.MyFinanceTheme
+import com.frafio.myfinance.core.utils.dayTotalId
 import com.frafio.myfinance.core.utils.doubleToPrice
 import com.frafio.myfinance.features.expenses.components.CategorySheet
 import com.frafio.myfinance.features.expenses.components.FilterChipBar
@@ -291,7 +293,9 @@ fun ExpensesScreen(
         onCategoriesClick = onCategoriesClick,
         onLabelsClick = onLabelsClick,
         getDateLabel = getDateLabel,
-        modifier = modifier
+        modifier = modifier,
+        opensOnToday = viewModel.opensOnToday,
+        onListOpened = viewModel::onListOpened
     )
 }
 
@@ -321,6 +325,8 @@ fun ExpensesContent(
     onLabelsClick: () -> Unit,
     getDateLabel: (LocalDate, LocalDate) -> String,
     modifier: Modifier = Modifier,
+    opensOnToday: Boolean = false,
+    onListOpened: () -> Unit = {},
 ) {
     EmptyStateTransition(isEmpty = isExpensesEmpty, modifier = modifier.fillMaxSize()) { isEmpty ->
         when (isEmpty) {
@@ -526,7 +532,9 @@ fun ExpensesContent(
                         onCategoryClick = onCategoryClick,
                         onLoadMore = onLoadMore,
                         scrollRequests = scrollRequests,
-                        itemMetadata = itemMetadata
+                        itemMetadata = itemMetadata,
+                        opensOnToday = opensOnToday,
+                        onListOpened = onListOpened
                     )
                 }
             }
@@ -552,9 +560,21 @@ fun ExpensesList(
     onLoadMore: () -> Unit,
     scrollRequests: Flow<ScrollRequest?>,
     itemMetadata: Map<Int, Pair<Int, Int>>,
+    opensOnToday: Boolean,
+    onListOpened: () -> Unit,
 ) {
     val listState = rememberLazyListState()
     val currentExpenses by rememberUpdatedState(newValue = expenses)
+
+    // Runs before the first layout of the rows, so the days after today don't flash.
+    DisposableEffect(expenses.isEmpty()) {
+        if (opensOnToday && expenses.isNotEmpty()) {
+            val todayIndex = expenses.indexOfFirst { it.id == dayTotalId(LocalDate.now()) }
+            if (todayIndex > 0) listState.requestScrollToItem(todayIndex)
+            onListOpened()
+        }
+        onDispose {}
+    }
 
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
