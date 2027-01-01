@@ -57,6 +57,7 @@ import com.frafio.myfinance.core.components.TransactionListItem
 import com.frafio.myfinance.core.components.categoryPieChartItem
 import com.frafio.myfinance.core.components.dockingSubtitle
 import com.frafio.myfinance.core.components.dockingSubtitleScroll
+import com.frafio.myfinance.core.components.inMotion
 import com.frafio.myfinance.core.components.rememberDockingSubtitleState
 import com.frafio.myfinance.core.data.enums.db.FirestoreEnums.CATEGORIES
 import com.frafio.myfinance.core.data.model.CustomIcon
@@ -223,7 +224,7 @@ fun LabelDetailContent(
 
 // Shared by the overview and the top bar, where the dates move on scroll.
 private val datesStyle: TextStyle
-    @Composable get() = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold)
+    @Composable get() = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold).inMotion()
 
 /**
  * The label icon over the total in big, styled as BudgetScreen's overview and spaced as CategoryDetail's header,

@@ -58,8 +58,10 @@ import com.frafio.myfinance.R
 import com.frafio.myfinance.app.HomeUiEvent
 import com.frafio.myfinance.app.HomeViewModel
 import com.frafio.myfinance.core.components.MovingTitle
+import com.frafio.myfinance.core.components.inMotion
 import com.frafio.myfinance.features.add.AddViewModel
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
+import com.frafio.myfinance.features.budget.incomesTitleStyle
 import com.frafio.myfinance.features.budget.navigation.budgetEntry
 import com.frafio.myfinance.features.dashboard.navigation.dashboardEntry
 import com.frafio.myfinance.features.expenses.navigation.expensesEntry
@@ -385,7 +387,7 @@ private fun MainScaffold(
                                         }
                                     },
                                     currentTab = currentTab,
-                                    incomesTitleProgress = { appState.incomesTitleProgress }
+                                    incomesTitleProgress = { appState.incomesTitleProgress() }
                                 )
                             }
                         },
@@ -423,11 +425,11 @@ private fun MainScaffold(
                         MovingTitle(
                             modifier = Modifier.align(Alignment.BottomStart),
                             text = stringResource(id = R.string.incomes),
-                            startStyle = MaterialTheme.typography.headlineSmall,
+                            startStyle = incomesTitleStyle,
                             startColor = MaterialTheme.colorScheme.onSurface,
                             endStyle = tabTitleStyle,
                             endColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            progress = { appState.incomesTitleProgress },
+                            progress = { appState.incomesTitleProgress() },
                             target = { tabTitlePosition }
                         )
                     }
@@ -458,7 +460,7 @@ private fun MainScaffold(
 
 // Shared by the tab title and the incomes title, which ends exactly like it.
 private val tabTitleStyle: TextStyle
-    @Composable get() = MaterialTheme.typography.bodyMedium
+    @Composable get() = MaterialTheme.typography.bodyMedium.inMotion()
 
 /** The name of the tab. In the budget, the incomes title pushes it out and replaces it. */
 @Composable

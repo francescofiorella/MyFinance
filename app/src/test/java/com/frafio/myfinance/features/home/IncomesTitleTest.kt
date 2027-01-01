@@ -101,7 +101,7 @@ class IncomesTitleTest {
                 onEditBudgetClick = {}, onDeleteBudget = {}, itemMetadata = emptyMap(), onItemLongClick = { _, _ -> },
                 onLoadMore = {}, scrollRequests = emptyFlow(),
                 titleTarget = { appState.incomesTitleTarget },
-                onTitleProgressChange = { appState.incomesTitleProgress = it },
+                onTitleProgress = { appState.incomesTitleProgress = it },
             )
         }
     }

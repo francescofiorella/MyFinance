@@ -56,6 +56,7 @@ import com.frafio.myfinance.core.components.SwipeableSnackbarHost
 import com.frafio.myfinance.core.components.TransactionListItem
 import com.frafio.myfinance.core.components.dockingSubtitle
 import com.frafio.myfinance.core.components.dockingSubtitleScroll
+import com.frafio.myfinance.core.components.inMotion
 import com.frafio.myfinance.core.components.rememberDockingSubtitleState
 import com.frafio.myfinance.core.data.model.CategoryColors
 import com.frafio.myfinance.core.data.model.Expense
@@ -255,7 +256,7 @@ fun CategoryDetailContent(
 
 // Shared by the header and the top bar, where the period moves on scroll.
 private val periodStyle: TextStyle
-    @Composable get() = MaterialTheme.typography.titleLarge
+    @Composable get() = MaterialTheme.typography.titleLarge.inMotion()
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

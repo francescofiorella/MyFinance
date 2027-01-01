@@ -56,8 +56,8 @@ class MyFinanceAppState(
 ) {
     var showProgress by mutableStateOf(false)
 
-    /** How far the incomes title is from its place in the budget list (0) to the top bar (1). */
-    var incomesTitleProgress by mutableFloatStateOf(0f)
+    /** How far the incomes title is from its place in the budget list (0) to the top bar (1). To be read while drawing. */
+    var incomesTitleProgress by mutableStateOf({ 0f })
 
     /** Where the middle of the incomes title ends in the top bar, from its bottom. */
     var incomesTitleTarget by mutableFloatStateOf(0f)

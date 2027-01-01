@@ -87,7 +87,7 @@ fun Modifier.dockingSubtitle(state: DockingSubtitleState): Modifier =
 
 /**
  * An [AppTopBar] right above a page, whose [subtitle] comes from there: [subtitleStyle] and [subtitleColor] are the ones it
- * has in the page. The bar always has room for it, and the [title] rises to give it. Null shows only the title.
+ * has in the page, [inMotion]. The bar always has room for it, and the [title] rises to give it. Null shows only the title.
  */
 @Composable
 fun DockingSubtitleTopBar(
@@ -99,7 +99,7 @@ fun DockingSubtitleTopBar(
     onNavigationClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val dockedStyle = MaterialTheme.typography.bodySmall
+    val dockedStyle = MaterialTheme.typography.bodySmall.inMotion()
     val dockedColor = MaterialTheme.colorScheme.onSurfaceVariant
     val isDocked by remember(state) { derivedStateOf { state.progress >= 1f } }
     var barCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
