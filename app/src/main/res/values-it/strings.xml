@@ -254,7 +254,7 @@
     <string name="error_name_total">Il nome non può essere \'Totale\'</string>
     <string name="error_empty_amount">Inserisci l\'importo</string>
     <string name="error_zero_amount">L\'importo non può essere zero</string>
-    <string name="error_empty_category">Inserisci la categoria</string>
+    <string name="error_empty_category">Scegli una categoria</string>
     <string name="expense_added">Spesa aggiunta</string>
     <string name="expense_not_added">Spesa non aggiunta</string>
     <string name="expense_updated">Spesa aggiornata</string>

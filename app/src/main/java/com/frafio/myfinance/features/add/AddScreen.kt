@@ -1,7 +1,7 @@
 ﻿package com.frafio.myfinance.features.add
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -12,9 +12,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -77,7 +80,6 @@ import com.frafio.myfinance.core.components.AvatarLetter
 import com.frafio.myfinance.core.components.ChipItem
 import com.frafio.myfinance.core.components.ConnectedPair
 import com.frafio.myfinance.core.components.CustomIconImage
-import com.frafio.myfinance.core.components.FieldErrorText
 import com.frafio.myfinance.core.components.rememberImeTargetInsets
 import com.frafio.myfinance.core.components.AppDatePickerDialog
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
@@ -90,6 +92,7 @@ import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.features.add.components.AmountField
 import com.frafio.myfinance.features.add.components.CategoryGrid
 import com.frafio.myfinance.features.add.components.DateButtons
+import com.frafio.myfinance.features.add.components.FormError
 import com.frafio.myfinance.features.expenses.components.LabelsSheet
 import java.time.LocalDate
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -340,7 +343,6 @@ fun AddScreen(
                     .widthIn(max = BottomSheetDefaults.SheetMaxWidth)
                     .align(Alignment.CenterHorizontally)
                     .verticalScroll(rememberScrollState())
-                    .animateContentSize()
             ) {
                 AmountField(
                     modifier = Modifier.focusRequester(amountFocusRequester),
@@ -364,8 +366,8 @@ fun AddScreen(
 
                 AnimatedVisibility(
                     visible = isExpense,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically()
+                    enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) + expandVertically(MaterialTheme.motionScheme.fastSpatialSpec()),
+                    exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec())
                 ) {
                     CategoryGrid(
                         category = category,
@@ -401,13 +403,17 @@ fun NameAndLabelsCard(
     onLabelCheckedChanged: (String, Boolean) -> Unit
 ) {
     val focusManager = LocalFocusManager.current
+    val isExpense = navKey.expenseCode == AddViewModel.REQUEST_EXPENSE_CODE
+    val placeholderColor by animateColorAsState(
+        targetValue = if (nameError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()
+    )
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp)
-            .padding(bottom = 16.dp)
-            .animateContentSize(),
+            .padding(bottom = 16.dp),
         shape = ListItemDefaults.shapes().selectedShape,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -418,7 +424,7 @@ fun NameAndLabelsCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             TransactionIcon(
-                isExpense = navKey.expenseCode == AddViewModel.REQUEST_EXPENSE_CODE,
+                isExpense = isExpense,
                 name = nameState.text.toString().trim(),
                 category = category,
                 modifier = Modifier
@@ -433,7 +439,7 @@ fun NameAndLabelsCard(
                         placeholder = {
                             Text(
                                 text = stringResource(
-                                    id = if (navKey.expenseCode == AddViewModel.REQUEST_EXPENSE_CODE)
+                                    id = if (isExpense)
                                         R.string.expense_name
                                     else
                                         R.string.income_name
@@ -448,12 +454,7 @@ fun NameAndLabelsCard(
                         enabled = !isAdding,
                         textStyle = MaterialTheme.typography.headlineSmall,
                         trailingIcon = {
-                            if (nameError != null) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_error_filled),
-                                    contentDescription = null
-                                )
-                            } else if (nameState.text.isNotEmpty() && !isAdding) {
+                            if (nameState.text.isNotEmpty() && !isAdding) {
                                 IconButton(onClick = { nameState.edit { replace(0, length, "") } }) {
                                     Icon(
                                         painter = painterResource(id = R.drawable.ic_cancel_filled),
@@ -471,7 +472,11 @@ fun NameAndLabelsCard(
                             focusedIndicatorColor = Color.Transparent,
                             unfocusedIndicatorColor = Color.Transparent,
                             disabledIndicatorColor = Color.Transparent,
-                            errorIndicatorColor = Color.Transparent
+                            errorIndicatorColor = Color.Transparent,
+                            focusedPlaceholderColor = placeholderColor,
+                            unfocusedPlaceholderColor = placeholderColor,
+                            errorPlaceholderColor = placeholderColor,
+                            errorTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant
                         ),
                         keyboardOptions = KeyboardOptions(
                             capitalization = KeyboardCapitalization.Sentences,
@@ -481,19 +486,29 @@ fun NameAndLabelsCard(
                         onKeyboardAction = { focusManager.clearFocus() },
                         lineLimits = TextFieldLineLimits.SingleLine
                     )
-                    FieldErrorText(
+                    FormError(
                         error = nameError,
                         modifier = Modifier
                             .align(Alignment.BottomStart)
+                            .offset(y = 2.dp)
                             .padding(start = 16.dp)
                     )
+                }
+
+                // Keeps the error away from the labels.
+                AnimatedVisibility(
+                    visible = isExpense && nameError != null,
+                    enter = expandVertically(MaterialTheme.motionScheme.fastSpatialSpec()),
+                    exit = shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec())
+                ) {
+                    Spacer(modifier = Modifier.height(10.dp))
                 }
 // ...
 
                 AnimatedVisibility(
-                    visible = navKey.expenseCode == AddViewModel.REQUEST_EXPENSE_CODE,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically()
+                    visible = isExpense,
+                    enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) + expandVertically(MaterialTheme.motionScheme.fastSpatialSpec()),
+                    exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec())
                 ) {
                     val labelChips = labels.distinct().map { label ->
                         ChipItem(key = "label_$label") {

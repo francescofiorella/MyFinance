@@ -253,7 +253,7 @@
     <string name="error_name_total">The name can\'t be \'Total\'</string>
     <string name="error_empty_amount">Enter the amount</string>
     <string name="error_zero_amount">The amount can\'t be zero</string>
-    <string name="error_empty_category">Enter the category</string>
+    <string name="error_empty_category">Pick a category</string>
     <string name="expense_added">Expense added</string>
     <string name="expense_not_added">Expense not added</string>
     <string name="expense_updated">Expense updated</string>

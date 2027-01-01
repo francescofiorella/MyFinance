@@ -1,5 +1,6 @@
 package com.frafio.myfinance.features.add.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +37,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.frafio.myfinance.R
-import com.frafio.myfinance.core.components.FieldErrorText
 import com.frafio.myfinance.core.components.NumbersOnly
 import com.frafio.myfinance.core.components.ThousandsSeparator
 import com.frafio.myfinance.core.components.withThousandsSeparator
@@ -62,13 +63,17 @@ fun AmountField(
     val style = MaterialTheme.typography.displayLarge.copy(
         fontSize = 52.sp,
         lineHeight = 64.sp,
-        fontWeight = FontWeight.SemiBold,
-        color = when {
-            !enabled -> colors.onSurface.copy(alpha = 0.38f)
-            isEmpty -> colors.outline
-            else -> colors.onSurface
-        }
+        fontWeight = FontWeight.SemiBold
     )
+    val zeroColor by animateColorAsState(
+        targetValue = if (priceError != null) colors.error else colors.outline,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()
+    )
+    val color = when {
+        !enabled -> colors.onSurface.copy(alpha = 0.38f)
+        isEmpty -> zeroColor
+        else -> colors.onSurface
+    }
 
     BoxWithConstraints(
         modifier = Modifier
@@ -77,7 +82,8 @@ fun AmountField(
     ) {
         val symbol = "${currencySymbol(currencyCode)} "
         val number = withThousandsSeparator(priceState.text).ifEmpty { "0" }
-        val (shownStyle, numberWidth) = rememberFittingStyle(symbol, number, style, constraints.maxWidth)
+        val (fittingStyle, numberWidth) = rememberFittingStyle(symbol, number, style, constraints.maxWidth)
+        val shownStyle = fittingStyle.copy(color = color)
 
         BasicTextField(
             state = priceState,
@@ -100,7 +106,7 @@ fun AmountField(
                 imeAction = ImeAction.Next
             ),
             lineLimits = TextFieldLineLimits.SingleLine,
-            cursorBrush = SolidColor(colors.primary),
+            cursorBrush = SolidColor(if (priceError != null) colors.error else colors.primary),
             decorator = { innerTextField ->
                 Box(contentAlignment = Alignment.Center) {
                     Row {
@@ -118,7 +124,7 @@ fun AmountField(
                 }
             }
         )
-        FieldErrorText(
+        FormError(
             error = priceError,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
