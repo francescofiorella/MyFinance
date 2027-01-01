@@ -20,7 +20,6 @@ import com.frafio.myfinance.core.data.repository.UserPreferencesRepository
 import com.frafio.myfinance.core.di.Dispatcher
 import com.frafio.myfinance.core.di.MyFinanceDispatchers.Default
 import com.frafio.myfinance.core.navigation.RootKey
-import com.frafio.myfinance.core.utils.dateToExtendedString
 import com.frafio.myfinance.core.utils.dateToUTCTimestamp
 import com.frafio.myfinance.features.labels.sortLabels
 import dagger.assisted.Assisted
@@ -41,6 +40,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Clock
 import java.time.LocalDate
 
 sealed class AddUiEvent {
@@ -68,6 +68,7 @@ class AddViewModel @AssistedInject constructor(
     userPreferencesRepository: UserPreferencesRepository,
     expensesLocalRepository: ExpensesLocalRepository,
     @Dispatcher(Default) defaultDispatcher: CoroutineDispatcher,
+    clock: Clock,
     @Assisted private val initialNavKey: RootKey.AddEditTransaction
 ) : ViewModel() {
 
@@ -118,12 +119,19 @@ class AddViewModel @AssistedInject constructor(
         }
     }
 
-    val dateString: String?
-        get() = dateToExtendedString(day, month, year)
+    val today: LocalDate = LocalDate.now(clock)
 
-    var year by mutableIntStateOf(initialNavKey.transaction?.year ?: LocalDate.now().year)
-    var month by mutableIntStateOf(initialNavKey.transaction?.month ?: LocalDate.now().monthValue)
-    var day by mutableIntStateOf(initialNavKey.transaction?.day ?: LocalDate.now().dayOfMonth)
+    var year by mutableIntStateOf(initialNavKey.transaction?.year ?: today.year)
+    var month by mutableIntStateOf(initialNavKey.transaction?.month ?: today.monthValue)
+    var day by mutableIntStateOf(initialNavKey.transaction?.day ?: today.dayOfMonth)
+
+    var date: LocalDate
+        get() = LocalDate.of(year, month, day)
+        set(value) {
+            year = value.year
+            month = value.monthValue
+            day = value.dayOfMonth
+        }
 
     var expenseId by mutableStateOf(initialNavKey.transaction?.id ?: "")
 

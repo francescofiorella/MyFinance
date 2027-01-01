@@ -26,7 +26,10 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 /**
  * To learn more about how this test handles Flows created with stateIn, see
@@ -42,10 +45,11 @@ class AddViewModelTest {
     private val incomeRepository = TestIncomeRepository()
     private val loadingRepository = LoadingRepository()
     private val userPreferencesRepository = TestUserPreferencesRepository()
+    private val clock = Clock.fixed(Instant.parse("2024-06-15T12:00:00Z"), ZoneOffset.UTC)
 
     private fun viewModel(navKey: RootKey.AddEditTransaction) = AddViewModel(
         expensesRepository, incomeRepository, loadingRepository, userPreferencesRepository,
-        expensesLocalRepository, UnconfinedTestDispatcher(), navKey,
+        expensesLocalRepository, UnconfinedTestDispatcher(), clock, navKey,
     )
 
     private val addExpense = RootKey.AddEditTransaction(RootKey.RequestType.Add, REQUEST_EXPENSE_CODE)
@@ -56,16 +60,13 @@ class AddViewModelTest {
     @Test
     fun addMode_startsBlankOnToday() {
         val viewModel = viewModel(addExpense)
-        val today = LocalDate.now()
 
         assertThat(viewModel.name).isEmpty()
         assertThat(viewModel.priceString).isEmpty()
         assertThat(viewModel.category).isEqualTo(-1)
         assertThat(viewModel.labels).isEmpty()
         assertThat(viewModel.expenseId).isEmpty()
-        assertThat(viewModel.year).isEqualTo(today.year)
-        assertThat(viewModel.month).isEqualTo(today.monthValue)
-        assertThat(viewModel.day).isEqualTo(today.dayOfMonth)
+        assertThat(viewModel.date).isEqualTo(LocalDate.of(2024, 6, 15))
         assertThat(viewModel.isAdding.value).isFalse()
     }
 
@@ -94,16 +95,6 @@ class AddViewModelTest {
 
         assertThat(whole.priceString).isEqualTo("12")
         assertThat(fractional.priceString).isEqualTo("12.5")
-    }
-
-    @Test
-    fun dateString_reflectsTheCurrentDateFields() {
-        val viewModel = viewModel(RootKey.AddEditTransaction(RootKey.RequestType.Edit, REQUEST_EXPENSE_CODE, testExpense(date = LocalDate.of(2024, 1, 5))))
-        assertThat(viewModel.dateString).isEqualTo("5 Jan 2024")
-
-        viewModel.month = 12
-        viewModel.day = 25
-        assertThat(viewModel.dateString).isEqualTo("25 Dec 2024")
     }
 
     @Test

@@ -28,7 +28,9 @@
     <string name="expense_name">Expense name</string>
     <string name="income_name">Income name</string>
     <string name="amount">Amount</string>
-    <string name="date">Date</string>
+    <string name="today">Today</string>
+    <string name="yesterday">Yesterday</string>
+    <string name="other_date">Other date</string>
     <string name="category">Category</string>
     <string name="labels">Labels</string>
     <string name="label">Label</string>

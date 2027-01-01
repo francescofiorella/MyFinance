@@ -6,6 +6,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -39,7 +41,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 /** The stateful Add/Edit screen: its own validation, then the ViewModel; navigation stays in the entry. */
 @RunWith(RobolectricTestRunner::class)
@@ -54,6 +59,7 @@ class AddScreenTest {
 
     private val expensesRepository = TestExpensesRepository()
     private val incomeRepository = TestIncomeRepository()
+    private val clock = Clock.fixed(Instant.parse("2024-06-01T12:00:00Z"), ZoneOffset.UTC)
     private val events = mutableListOf<AddUiEvent>()
     private var backClicks = 0
 
@@ -62,7 +68,7 @@ class AddScreenTest {
     private fun setScreen(navKey: RootKey.AddEditTransaction = addExpense, keyboard: FakeKeyboard = FakeKeyboard()) {
         val viewModel = AddViewModel(
             expensesRepository, incomeRepository, LoadingRepository(), TestUserPreferencesRepository(),
-            TestExpensesLocalRepository(), UnconfinedTestDispatcher(), navKey,
+            TestExpensesLocalRepository(), UnconfinedTestDispatcher(), clock, navKey,
         )
         composeTestRule.setThemedContent(inline = true) {
             LaunchedEffect(Unit) { viewModel.uiEvents.collect { events += it } }
@@ -193,13 +199,29 @@ class AddScreenTest {
     }
 
     @Test
+    fun yesterday_isSelected_andSavesThatDate() {
+        setScreen()
+        typeNameAndAmount("Pizza", "8.5")
+        pickCategory(R.string.dining)
+
+        composeTestRule.onNodeWithText(string(R.string.yesterday)).performScrollTo().performClick().assertIsOn()
+        composeTestRule.onNodeWithText(string(R.string.other_date)).assertIsOff()
+        save()
+
+        val added = expensesRepository.addedExpenses.single()
+        assertThat(LocalDate.of(added.year, added.month, added.day)).isEqualTo(LocalDate.of(2024, 5, 31))
+    }
+
+    @Test
     fun editMode_isPrefilled_andSavesAnEdit() {
         val expense = testExpense(name = "Pizza", price = 8.5, date = LocalDate.of(2024, 5, 29), category = FirestoreEnums.CATEGORIES.DINING.value, id = "abc")
         setScreen(RootKey.AddEditTransaction(RootKey.RequestType.Edit, REQUEST_EXPENSE_CODE, expense, position = 0))
 
         composeTestRule.onNodeWithTag("add_name_field").assert(hasText("Pizza"))
         composeTestRule.onNodeWithTag("add_amount_field").assert(hasText("8.5")).assertIsNotFocused()
-        composeTestRule.onNodeWithText("29 May 2024").assertIsDisplayed()
+        composeTestRule.onNodeWithText("29 May 2024").assertIsOn()
+        composeTestRule.onNodeWithText(string(R.string.today)).assertIsOff()
+        composeTestRule.onNodeWithText(string(R.string.yesterday)).assertIsOff()
         composeTestRule.onNodeWithText(string(R.string.dining)).assertIsSelected()
         composeTestRule.onNodeWithText(string(R.string.expense)).assertIsDisplayed()
         composeTestRule.onNodeWithText(string(R.string.income)).assertDoesNotExist()

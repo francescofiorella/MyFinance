@@ -12,11 +12,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,7 +39,6 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
-import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -88,6 +85,7 @@ import com.frafio.myfinance.core.navigation.rememberMyFinanceAppState
 import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.features.add.components.AmountField
 import com.frafio.myfinance.features.add.components.CategoryGrid
+import com.frafio.myfinance.features.add.components.DateButtons
 import com.frafio.myfinance.features.expenses.components.LabelsSheet
 import java.time.LocalDate
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -132,8 +130,10 @@ fun AddScreen(
         isAdding = isAdding,
         nameState = nameState,
         priceState = priceState,
-        dateString = viewModel.dateString ?: "",
-        onDateClick = {
+        date = viewModel.date,
+        today = viewModel.today,
+        onDateSelected = { viewModel.date = it },
+        onOtherDateClick = {
             focusManager.clearFocus()
             showDatePicker = true
         },
@@ -224,18 +224,12 @@ fun AddScreen(
             }
         },
         onDateSelected = {
-            viewModel.year = it.year
-            viewModel.month = it.monthValue
-            viewModel.day = it.dayOfMonth
+            viewModel.date = it
             if (showDatePicker) {
                 showDatePicker = false
             }
         },
-        initialDate = LocalDate.of(
-            viewModel.year,
-            viewModel.month,
-            viewModel.day
-        )
+        initialDate = viewModel.date
     )
 }
 
@@ -246,8 +240,10 @@ fun AddScreen(
     isAdding: Boolean,
     nameState: TextFieldState,
     priceState: TextFieldState,
-    dateString: String,
-    onDateClick: () -> Unit,
+    date: LocalDate,
+    today: LocalDate,
+    onDateSelected: (LocalDate) -> Unit,
+    onOtherDateClick: () -> Unit,
     category: Int,
     onCategorySelected: (Int) -> Unit,
     labels: List<String>,
@@ -374,23 +370,13 @@ fun AddScreen(
                     )
                 }
 
-                SegmentedListItem(
-                    onClick = if (!isAdding) onDateClick else { {} },
-                    shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1, defaultShapes = ListItemDefaults.shapes()),
-                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                    content = {
-                        DateField(
-                            dateString = dateString,
-                            isAdding = isAdding
-                        )
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 2.dp)
+                DateButtons(
+                    date = date,
+                    today = today,
+                    onDateSelected = onDateSelected,
+                    onOtherDateClick = onOtherDateClick,
+                    enabled = !isAdding
                 )
-
-                Spacer(modifier = Modifier.height(14.dp))
             }
         }
     }
@@ -591,68 +577,6 @@ fun AddLabelChip(onClick: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun DateField(
-    dateString: String,
-    isAdding: Boolean
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .padding(vertical = 6.dp)
-                .size(48.dp)
-                .clip(MaterialShapes.Pill.toShape())
-                .background(MaterialTheme.colorScheme.secondaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_today_filled),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        TextField(
-            value = dateString,
-            onValueChange = {},
-            placeholder = {
-                Text(
-                    text = stringResource(id = R.string.date),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            },
-            modifier = Modifier.fillMaxWidth(),
-            textStyle = MaterialTheme.typography.bodyLarge,
-            enabled = false,
-            colors = if (isAdding) {
-                TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    disabledContainerColor = Color.Transparent,
-                    errorContainerColor = Color.Transparent,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    disabledIndicatorColor = Color.Transparent,
-                    errorIndicatorColor = Color.Transparent
-                )
-            } else {
-                TextFieldDefaults.colors(
-                    disabledContainerColor = Color.Transparent,
-                    disabledIndicatorColor = Color.Transparent,
-                    errorContainerColor = Color.Transparent,
-                    errorIndicatorColor = Color.Transparent,
-                    disabledTextColor = MaterialTheme.colorScheme.onSurface,
-                    disabledPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
-            singleLine = true
-        )
-    }
-}
-
 @Preview(showBackground = true)
 @Composable
 fun AddScreenPreview() {
@@ -663,8 +587,10 @@ fun AddScreenPreview() {
             isAdding = false,
             nameState = rememberTextFieldState("Test Expense"),
             priceState = rememberTextFieldState("10.0"),
-            dateString = "29 May 2026",
-            onDateClick = {},
+            date = LocalDate.of(2026, 5, 29),
+            today = LocalDate.of(2026, 5, 29),
+            onDateSelected = {},
+            onOtherDateClick = {},
             category = 1,
             onCategorySelected = {},
             labels = listOf("Dinner", "Cheat Meal"),

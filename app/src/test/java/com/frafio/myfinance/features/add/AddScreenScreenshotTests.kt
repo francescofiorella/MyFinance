@@ -18,6 +18,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.annotation.LooperMode
+import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -67,8 +68,10 @@ class AddScreenScreenshotTests {
             isAdding = true,
             nameState = rememberTextFieldState(name),
             priceState = rememberTextFieldState(price),
-            dateString = "29 May 2024",
-            onDateClick = {},
+            date = LocalDate.of(2024, 5, 29),
+            today = LocalDate.of(2024, 5, 29),
+            onDateSelected = {},
+            onOtherDateClick = {},
             category = category,
             onCategorySelected = {},
             labels = labels,

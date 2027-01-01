@@ -28,7 +28,9 @@
     <string name="expense_name">Nome spesa</string>
     <string name="income_name">Nome entrata</string>
     <string name="amount">Importo</string>
-    <string name="date">Data</string>
+    <string name="today">Oggi</string>
+    <string name="yesterday">Ieri</string>
+    <string name="other_date">Altra data</string>
     <string name="category">Categoria</string>
     <string name="labels">Etichette</string>
     <string name="label">Etichetta</string>
