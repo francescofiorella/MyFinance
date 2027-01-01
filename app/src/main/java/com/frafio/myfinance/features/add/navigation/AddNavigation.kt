@@ -32,7 +32,6 @@ fun EntryProviderScope<NavKey>.addEntry(
                         onSaveSuccess(event)
                     }
                     is AddUiEvent.Error -> {
-                        viewModel.updateAddingState(true)
                         appState.showSnackBar(resources.getString(event.result.messageRes))
                     }
                     is AddUiEvent.ShowSnackBar -> {

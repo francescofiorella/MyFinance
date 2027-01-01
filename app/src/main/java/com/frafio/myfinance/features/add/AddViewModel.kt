@@ -141,7 +141,7 @@ class AddViewModel @AssistedInject constructor(
     private val _isAdding: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isAdding: StateFlow<Boolean> = _isAdding.asStateFlow()
 
-    fun updateAddingState(isAdding: Boolean) {
+    private fun updateAddingState(isAdding: Boolean) {
         _isAdding.value = isAdding
     }
 

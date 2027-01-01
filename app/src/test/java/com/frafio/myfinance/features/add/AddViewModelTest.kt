@@ -136,15 +136,6 @@ class AddViewModelTest {
         assertThat(viewModel.labels).containsExactly("b")
     }
 
-    @Test
-    fun updateAddingState_togglesIsAdding() {
-        val viewModel = viewModel(addExpense)
-        viewModel.updateAddingState(true)
-        assertThat(viewModel.isAdding.value).isTrue()
-        viewModel.updateAddingState(false)
-        assertThat(viewModel.isAdding.value).isFalse()
-    }
-
     // endregion
 
     // region onAddButtonClick
