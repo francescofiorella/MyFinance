@@ -6,12 +6,15 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import com.frafio.myfinance.R
@@ -27,7 +30,6 @@ import com.frafio.myfinance.testing.repository.TestExpensesRepository
 import com.frafio.myfinance.testing.repository.TestIncomeRepository
 import com.frafio.myfinance.testing.repository.TestUserPreferencesRepository
 import com.frafio.myfinance.testing.util.MainDispatcherRule
-import com.frafio.myfinance.testing.util.performClickAction
 import com.frafio.myfinance.testing.util.FakeKeyboard
 import com.frafio.myfinance.testing.util.setThemedContent
 import com.frafio.myfinance.testing.util.string
@@ -78,8 +80,7 @@ class AddScreenTest {
     }
 
     private fun pickCategory(nameRes: Int) {
-        composeTestRule.onNodeWithText(string(R.string.category)).performClick()
-        composeTestRule.onNodeWithText(string(nameRes)).performClickAction()
+        composeTestRule.onNodeWithText(string(nameRes)).performScrollTo().performClick()
     }
 
     private fun save() = composeTestRule.onNodeWithTag("add_save_button").performClick()
@@ -149,8 +150,10 @@ class AddScreenTest {
     fun expense_valid_isAdded_andTheEntryNavigates() {
         setScreen()
         typeNameAndAmount("Pizza", "8.5")
+        pickCategory(R.string.housing)
         pickCategory(R.string.dining)
-        composeTestRule.onNodeWithText(string(R.string.dining)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.housing)).assertIsNotSelected()
+        composeTestRule.onNodeWithText(string(R.string.dining)).assertIsSelected()
 
         save()
 
@@ -181,7 +184,7 @@ class AddScreenTest {
 
         composeTestRule.onNodeWithTag("add_type_button").performClick()
         composeTestRule.onAllNodesWithText(string(R.string.income))[0].performClick()
-        composeTestRule.onNodeWithText(string(R.string.category)).assertDoesNotExist()
+        composeTestRule.onNodeWithText(string(R.string.dining)).assertDoesNotExist()
         typeNameAndAmount("Salary", "2500")
         save()
 
@@ -199,7 +202,7 @@ class AddScreenTest {
         composeTestRule.onNodeWithTag("add_name_field").assert(hasText("Pizza"))
         composeTestRule.onNodeWithTag("add_amount_field").assert(hasText("8.5")).assertIsNotFocused()
         composeTestRule.onNodeWithText("29 May 2024").assertIsDisplayed()
-        composeTestRule.onNodeWithText(string(R.string.dining)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.dining)).assertIsSelected()
         composeTestRule.onNodeWithTag("add_type_button").assertIsNotEnabled()
 
         composeTestRule.onNodeWithTag("add_amount_field").performTextClearance()

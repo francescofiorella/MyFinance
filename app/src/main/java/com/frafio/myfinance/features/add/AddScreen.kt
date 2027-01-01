@@ -89,13 +89,12 @@ import com.frafio.myfinance.core.components.rememberImeTargetInsets
 import com.frafio.myfinance.core.components.AppDatePickerDialog
 import com.frafio.myfinance.core.components.SwipeableSnackbarHost
 import com.frafio.myfinance.core.data.model.CustomIcon
-import com.frafio.myfinance.core.data.model.ExpenseCategories
 import com.frafio.myfinance.core.navigation.MyFinanceAppState
 import com.frafio.myfinance.core.navigation.RootKey
 import com.frafio.myfinance.core.navigation.rememberMyFinanceAppState
 import com.frafio.myfinance.core.theme.MyFinanceTheme
 import com.frafio.myfinance.features.add.components.AmountField
-import com.frafio.myfinance.features.expenses.components.CategorySheet
+import com.frafio.myfinance.features.add.components.CategoryGrid
 import com.frafio.myfinance.features.expenses.components.LabelsSheet
 import java.time.LocalDate
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -120,7 +119,6 @@ fun AddScreen(
     val nameState = rememberTextFieldState(viewModel.name)
     val priceState = rememberTextFieldState(viewModel.priceString)
 
-    var showCategorySheet by rememberSaveable { mutableStateOf(false) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var showLabelsSheet by rememberSaveable { mutableStateOf(false) }
 
@@ -147,9 +145,9 @@ fun AddScreen(
             showDatePicker = true
         },
         category = viewModel.category,
-        onCategoryClick = {
-            focusManager.clearFocus()
-            showCategorySheet = true
+        onCategorySelected = {
+            viewModel.category = it
+            categoryError = null
         },
         labels = viewModel.labels,
         labelIcons = labelIcons,
@@ -213,22 +211,6 @@ fun AddScreen(
         currencyCode = currencyCode
     )
 
-    CategorySheet(
-        show = showCategorySheet,
-        onDismiss = {
-            if (showCategorySheet) {
-                showCategorySheet = false
-            }
-        },
-        onCategorySelected = {
-            viewModel.category = it
-            categoryError = null
-            if (showCategorySheet) {
-                showCategorySheet = false
-            }
-        }
-    )
-
     LabelsSheet(
         show = showLabelsSheet,
         onDismiss = {
@@ -275,7 +257,7 @@ fun AddScreen(
     dateString: String,
     onDateClick: () -> Unit,
     category: Int,
-    onCategoryClick: () -> Unit,
+    onCategorySelected: (Int) -> Unit,
     labels: List<String>,
     labelIcons: Map<String, CustomIcon>,
     onLabelClick: () -> Unit,
@@ -430,14 +412,33 @@ fun AddScreen(
                         onLabelCheckedChanged = onLabelCheckedChanged
                     )
 
-                    TransactionForm(
-                        dateString = dateString,
-                        onDateClick = onDateClick,
-                        category = category,
-                        onCategoryClick = onCategoryClick,
-                        categoryError = categoryError,
-                        isAdding = isAdding,
-                        navKey = navKey
+                    AnimatedVisibility(
+                        visible = navKey.expenseCode == AddViewModel.REQUEST_EXPENSE_CODE,
+                        enter = fadeIn() + expandVertically(),
+                        exit = fadeOut() + shrinkVertically()
+                    ) {
+                        CategoryGrid(
+                            category = category,
+                            onCategorySelected = onCategorySelected,
+                            error = categoryError,
+                            enabled = !isAdding
+                        )
+                    }
+
+                    SegmentedListItem(
+                        onClick = if (!isAdding) onDateClick else { {} },
+                        shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1, defaultShapes = ListItemDefaults.shapes()),
+                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                        content = {
+                            DateField(
+                                dateString = dateString,
+                                isAdding = isAdding
+                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .padding(bottom = 2.dp)
                     )
 
                     Spacer(modifier = Modifier.height(14.dp))
@@ -651,70 +652,6 @@ fun AddLabelChip(onClick: () -> Unit) {
     }
 }
 
-@Composable
-fun TransactionForm(
-    dateString: String,
-    onDateClick: () -> Unit,
-    category: Int,
-    onCategoryClick: () -> Unit,
-    categoryError: String?,
-    isAdding: Boolean,
-    navKey: RootKey.AddEditTransaction
-) {
-    val colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-
-    Column {
-        // Date Field
-        SegmentedListItem(
-            onClick = if (!isAdding) onDateClick else { {} },
-            shapes = ListItemDefaults.segmentedShapes(
-                index = 0,
-                count = if (navKey.expenseCode == AddViewModel.REQUEST_EXPENSE_CODE) 2 else 1,
-                defaultShapes = ListItemDefaults.shapes()
-            ),
-            colors = colors,
-            content = {
-                DateField(
-                    dateString = dateString,
-                    isAdding = isAdding
-                )
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 2.dp)
-        )
-
-        // Category Field
-        AnimatedVisibility(
-            visible = navKey.expenseCode == AddViewModel.REQUEST_EXPENSE_CODE,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
-        ) {
-            SegmentedListItem(
-                onClick = if (!isAdding) onCategoryClick else { {} },
-                shapes = ListItemDefaults.segmentedShapes(
-                    index = 1,
-                    count = 2,
-                    defaultShapes = ListItemDefaults.shapes()
-                ),
-                colors = colors,
-                content = {
-                    CategoryField(
-                        category = category,
-                        categoryError = categoryError,
-                        isAdding = isAdding
-                    )
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 2.dp)
-            )
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DateField(
@@ -774,87 +711,6 @@ fun DateField(
             },
             singleLine = true
         )
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-fun CategoryField(
-    category: Int,
-    categoryError: String?,
-    isAdding: Boolean
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .padding(vertical = 6.dp)
-                .size(48.dp)
-                .clip(MaterialShapes.Sunny.toShape())
-                .background(MaterialTheme.colorScheme.secondaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(id = ExpenseCategories.get(category).iconRes),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Box(modifier = Modifier.fillMaxWidth()) {
-            TextField(
-                value = if (category in ExpenseCategories.ids) stringResource(id = ExpenseCategories.get(category).nameRes) else "",
-                onValueChange = {},
-                placeholder = {
-                    Text(
-                        text = stringResource(id = R.string.category),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                },
-                modifier = Modifier.fillMaxWidth(),
-                textStyle = MaterialTheme.typography.bodyLarge,
-                isError = categoryError != null,
-                enabled = false,
-                trailingIcon = {
-                    if (categoryError != null) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_error_filled),
-                            contentDescription = null
-                        )
-                    }
-                },
-                colors = if (isAdding) {
-                    TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent,
-                        disabledContainerColor = Color.Transparent,
-                        errorContainerColor = Color.Transparent,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        disabledIndicatorColor = Color.Transparent,
-                        errorIndicatorColor = Color.Transparent
-                    )
-                } else {
-                    TextFieldDefaults.colors(
-                        disabledContainerColor = Color.Transparent,
-                        disabledIndicatorColor = Color.Transparent,
-                        errorContainerColor = Color.Transparent,
-                        errorIndicatorColor = Color.Transparent,
-                        disabledTextColor = MaterialTheme.colorScheme.onSurface,
-                        disabledPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        disabledTrailingIconColor = MaterialTheme.colorScheme.error
-                    )
-                },
-                singleLine = true
-            )
-            FieldErrorText(
-                error = categoryError,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = 16.dp)
-            )
-        }
     }
 }
 
@@ -931,7 +787,7 @@ fun AddScreenPreview() {
             dateString = "29 May 2026",
             onDateClick = {},
             category = 1,
-            onCategoryClick = {},
+            onCategorySelected = {},
             labels = listOf("Dinner", "Cheat Meal"),
             labelIcons = mapOf("Dinner" to CustomIcon.Emoji("🍝")),
             onLabelClick = {},

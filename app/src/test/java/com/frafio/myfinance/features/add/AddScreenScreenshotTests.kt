@@ -70,7 +70,7 @@ class AddScreenScreenshotTests {
             dateString = "29 May 2024",
             onDateClick = {},
             category = category,
-            onCategoryClick = {},
+            onCategorySelected = {},
             labels = labels,
             labelIcons = screenshotLabelIcons,
             onLabelClick = {},
