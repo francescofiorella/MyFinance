@@ -1,8 +1,8 @@
 package com.frafio.myfinance.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -52,7 +52,6 @@ class NavigationTest {
     lateinit var userPreferencesRepository: UserPreferencesRepository
 
     private val appName by composeTestRule.stringResource(R.string.app_name)
-    private val income by composeTestRule.stringResource(R.string.income)
 
     @Before
     fun setup() {
@@ -146,7 +145,7 @@ class NavigationTest {
     fun addFab_inTheBudget_opensANewIncome_andCloseReturnsToTheBudget() {
         composeTestRule.onNodeWithTag("tab_budget").performClick()
         composeTestRule.onNodeWithTag("add_fab").performClick()
-        composeTestRule.onNodeWithTag("add_type_button").assertTextContains(income)
+        composeTestRule.onNodeWithTag("add_type_income").assertIsOn()
 
         composeTestRule.onNodeWithTag("add_close_button").performClick()
 

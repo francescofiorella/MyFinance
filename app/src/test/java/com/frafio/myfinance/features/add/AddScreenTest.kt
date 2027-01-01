@@ -4,13 +4,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -181,11 +179,11 @@ class AddScreenTest {
     @Test
     fun typeToggle_toIncome_hidesTheCategory_andAddsAnIncome() {
         setScreen()
-
-        composeTestRule.onNodeWithTag("add_type_button").performClick()
-        composeTestRule.onAllNodesWithText(string(R.string.income))[0].performClick()
-        composeTestRule.onNodeWithText(string(R.string.dining)).assertDoesNotExist()
         typeNameAndAmount("Salary", "2500")
+
+        composeTestRule.onNodeWithText(string(R.string.income)).performClick()
+
+        composeTestRule.onNodeWithText(string(R.string.dining)).assertDoesNotExist()
         save()
 
         val added = incomeRepository.addedIncomes.single()
@@ -203,7 +201,8 @@ class AddScreenTest {
         composeTestRule.onNodeWithTag("add_amount_field").assert(hasText("8.5")).assertIsNotFocused()
         composeTestRule.onNodeWithText("29 May 2024").assertIsDisplayed()
         composeTestRule.onNodeWithText(string(R.string.dining)).assertIsSelected()
-        composeTestRule.onNodeWithTag("add_type_button").assertIsNotEnabled()
+        composeTestRule.onNodeWithText(string(R.string.expense)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(string(R.string.income)).assertDoesNotExist()
 
         composeTestRule.onNodeWithTag("add_amount_field").performTextClearance()
         composeTestRule.onNodeWithTag("add_amount_field").performTextInput("9")

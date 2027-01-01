@@ -481,10 +481,8 @@ class BaselineProfileGenerator {
         device.withObject("add_amount_field", 5_000) { it.typeText("12.34") }
         device.settle()
 
-        if (device.tap("add_type_button")) {
-            device.pressBack()
-            device.settle()
-        }
+        device.tap("add_type_income")
+        device.settle()
 
         closeAddScreen()
         confirmBack("tab_dashboard", "add_name_field") { closeAddScreen() }

@@ -1,7 +1,5 @@
 ﻿package com.frafio.myfinance.features.add
 
-import android.os.Build
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
@@ -10,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,7 +28,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,7 +43,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.toShape
@@ -62,7 +57,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -72,8 +66,6 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
@@ -83,6 +75,7 @@ import com.frafio.myfinance.R
 import com.frafio.myfinance.core.components.AnimatedChipRow
 import com.frafio.myfinance.core.components.AppTopBar
 import com.frafio.myfinance.core.components.ChipItem
+import com.frafio.myfinance.core.components.ConnectedPair
 import com.frafio.myfinance.core.components.CustomIconImage
 import com.frafio.myfinance.core.components.FieldErrorText
 import com.frafio.myfinance.core.components.rememberImeTargetInsets
@@ -158,7 +151,6 @@ fun AddScreen(
         onLabelCheckedChanged = viewModel::onLabelCheckedChanged,
         navKey = viewModel.navKey,
         onNavKeyChange = { newNavKey ->
-            focusManager.clearFocus()
             viewModel.navKey = newNavKey
             nameError = null
             priceError = null
@@ -271,11 +263,7 @@ fun AddScreen(
     categoryError: String? = null,
     currencyCode: String = "EUR"
 ) {
-    var isTypeSelectionVisible by remember { mutableStateOf(false) }
-
-    BackHandler(enabled = isTypeSelectionVisible) {
-        isTypeSelectionVisible = false
-    }
+    val isExpense = navKey.expenseCode == AddViewModel.REQUEST_EXPENSE_CODE
 
     val amountFocusRequester = remember { FocusRequester() }
     val windowInfo = LocalWindowInfo.current
@@ -290,170 +278,121 @@ fun AddScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Scaffold(
-            modifier = Modifier.blur(if (isTypeSelectionVisible) 16.dp else 0.dp),
-            containerColor = MaterialTheme.colorScheme.surface,
-            snackbarHost = {
-                SwipeableSnackbarHost(hostState = appState.snackbarHostState)
-            },
-            // Edge-to-edge disables adjustResize: the form must make room for the keyboard itself.
-            contentWindowInsets = ScaffoldDefaults.contentWindowInsets.union(rememberImeTargetInsets())
-        ) { paddingValues ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-            ) {
-                AppTopBar(
-                    title = {
-                        val focusManager = LocalFocusManager.current
-                        val typeSelectionState = stringResource(id = if (isTypeSelectionVisible) R.string.expanded else R.string.collapsed)
-                        TextButton(
-                            modifier = Modifier
-                                .testTag("add_type_button")
-                                .then(
-                                    if (navKey.requestType == RootKey.RequestType.Add) {
-                                        Modifier.semantics { stateDescription = typeSelectionState }
-                                    } else Modifier
-                                ),
-                            onClick = {
-                                focusManager.clearFocus()
-                                isTypeSelectionVisible = true
-                            },
-                            colors = ButtonDefaults.textButtonColors(
-                                contentColor = TextFieldDefaults.colors().focusedTextColor,
-                                disabledContentColor = if (isAdding) {
-                                    TextFieldDefaults.colors().disabledTextColor
-                                } else {
-                                    TextFieldDefaults.colors().focusedTextColor
-                                }
-                            ),
-                            enabled = navKey.requestType == RootKey.RequestType.Add && !isAdding
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = stringResource(
-                                        id = if (navKey.expenseCode == AddViewModel.REQUEST_EXPENSE_CODE) {
-                                            R.string.expense
-                                        } else {
-                                            R.string.income
-                                        }
-                                    ),
-                                    style = MaterialTheme.typography.titleLarge,
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
+        snackbarHost = {
+            SwipeableSnackbarHost(hostState = appState.snackbarHostState)
+        },
+        // Edge-to-edge disables adjustResize: the form must make room for the keyboard itself.
+        contentWindowInsets = ScaffoldDefaults.contentWindowInsets.union(rememberImeTargetInsets())
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+        ) {
+            AppTopBar(
+                title = {
+                    if (navKey.requestType == RootKey.RequestType.Add) {
+                        ConnectedPair(
+                            first = stringResource(R.string.expense),
+                            second = stringResource(R.string.income),
+                            selectedIndex = if (isExpense) 0 else 1,
+                            onSelect = { index ->
+                                onNavKeyChange(
+                                    navKey.copy(expenseCode = if (index == 0) AddViewModel.REQUEST_EXPENSE_CODE else AddViewModel.REQUEST_INCOME_CODE)
                                 )
-                                if (navKey.requestType == RootKey.RequestType.Add) {
-                                    Icon(
-                                        modifier = Modifier
-                                            .padding(start = 4.dp),
-                                        painter = painterResource(
-                                            id = if (isTypeSelectionVisible)
-                                                R.drawable.ic_keyboard_arrow_up_filled
-                                            else
-                                                R.drawable.ic_keyboard_arrow_down_filled
-                                        ),
-                                        contentDescription = null,
-                                    )
-                                }
-                            }
-                        }
-                    },
-                    onNavigationClick = {
-                        if (isTypeSelectionVisible) {
-                            isTypeSelectionVisible = false
-                        } else {
-                            onBackClick()
-                        }
-                    },
-                    navigationIcon = R.drawable.ic_close_filled,
-                    navigationContentDescription = stringResource(id = R.string.close),
-                    navigationModifier = Modifier.testTag("add_close_button"),
-                    action = {
-                        FilledIconButton(
-                            modifier = Modifier
-                                .testTag("add_save_button")
-                                .padding(end = 4.dp)
-                                .width(52.dp),
-                            onClick = onSaveClick,
-                            enabled = !isAdding,
-                            shapes = IconButtonDefaults.shapes()
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_check_filled),
-                                contentDescription = stringResource(R.string.save),
-                            )
-                        }
-                    }
-                )
-
-                Column(
-                    modifier = Modifier
-                        .widthIn(max = BottomSheetDefaults.SheetMaxWidth)
-                        .align(Alignment.CenterHorizontally)
-                        .verticalScroll(rememberScrollState())
-                        .animateContentSize()
-                ) {
-                    AmountField(
-                        modifier = Modifier.focusRequester(amountFocusRequester),
-                        priceState = priceState,
-                        priceError = priceError,
-                        enabled = !isAdding,
-                        currencyCode = currencyCode
-                    )
-
-                    NameAndLabelsCard(
-                        nameState = nameState,
-                        nameError = nameError,
-                        isAdding = isAdding,
-                        navKey = navKey,
-                        labels = labels,
-                        labelIcons = labelIcons,
-                        onLabelClick = onLabelClick,
-                        onLabelCheckedChanged = onLabelCheckedChanged
-                    )
-
-                    AnimatedVisibility(
-                        visible = navKey.expenseCode == AddViewModel.REQUEST_EXPENSE_CODE,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically()
-                    ) {
-                        CategoryGrid(
-                            category = category,
-                            onCategorySelected = onCategorySelected,
-                            error = categoryError,
+                            },
+                            secondModifier = Modifier.testTag("add_type_income"),
                             enabled = !isAdding
                         )
+                    } else {
+                        Text(
+                            text = stringResource(if (isExpense) R.string.expense else R.string.income),
+                            style = MaterialTheme.typography.titleLarge
+                        )
                     }
-
-                    SegmentedListItem(
-                        onClick = if (!isAdding) onDateClick else { {} },
-                        shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1, defaultShapes = ListItemDefaults.shapes()),
-                        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                        content = {
-                            DateField(
-                                dateString = dateString,
-                                isAdding = isAdding
-                            )
-                        },
+                },
+                onNavigationClick = onBackClick,
+                navigationIcon = R.drawable.ic_close_filled,
+                navigationContentDescription = stringResource(id = R.string.close),
+                navigationModifier = Modifier.testTag("add_close_button"),
+                action = {
+                    FilledIconButton(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp)
-                            .padding(bottom = 2.dp)
-                    )
-
-                    Spacer(modifier = Modifier.height(14.dp))
+                            .testTag("add_save_button")
+                            .padding(end = 4.dp)
+                            .width(52.dp),
+                        onClick = onSaveClick,
+                        enabled = !isAdding,
+                        shapes = IconButtonDefaults.shapes()
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_check_filled),
+                            contentDescription = stringResource(R.string.save),
+                        )
+                    }
                 }
+            )
+
+            Column(
+                modifier = Modifier
+                    .widthIn(max = BottomSheetDefaults.SheetMaxWidth)
+                    .align(Alignment.CenterHorizontally)
+                    .verticalScroll(rememberScrollState())
+                    .animateContentSize()
+            ) {
+                AmountField(
+                    modifier = Modifier.focusRequester(amountFocusRequester),
+                    priceState = priceState,
+                    priceError = priceError,
+                    enabled = !isAdding,
+                    currencyCode = currencyCode
+                )
+
+                NameAndLabelsCard(
+                    nameState = nameState,
+                    nameError = nameError,
+                    isAdding = isAdding,
+                    navKey = navKey,
+                    labels = labels,
+                    labelIcons = labelIcons,
+                    onLabelClick = onLabelClick,
+                    onLabelCheckedChanged = onLabelCheckedChanged
+                )
+
+                AnimatedVisibility(
+                    visible = isExpense,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
+                    CategoryGrid(
+                        category = category,
+                        onCategorySelected = onCategorySelected,
+                        error = categoryError,
+                        enabled = !isAdding
+                    )
+                }
+
+                SegmentedListItem(
+                    onClick = if (!isAdding) onDateClick else { {} },
+                    shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1, defaultShapes = ListItemDefaults.shapes()),
+                    colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    content = {
+                        DateField(
+                            dateString = dateString,
+                            isAdding = isAdding
+                        )
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 2.dp)
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
             }
         }
-
-        TransactionTypeOverlay(
-            isVisible = isTypeSelectionVisible,
-            onDismiss = { isTypeSelectionVisible = false },
-            onTypeSelected = { type ->
-                onNavKeyChange(navKey.copy(expenseCode = type))
-                isTypeSelectionVisible = false
-            }
-        )
     }
 }
 
@@ -711,66 +650,6 @@ fun DateField(
             },
             singleLine = true
         )
-    }
-}
-
-@Composable
-fun TransactionTypeOverlay(
-    isVisible: Boolean,
-    onDismiss: () -> Unit,
-    onTypeSelected: (Int) -> Unit
-) {
-    val focusManager = LocalFocusManager.current
-
-    AnimatedVisibility(
-        visible = isVisible,
-        enter = fadeIn(),
-        exit = fadeOut()
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    MaterialTheme.colorScheme.scrim.copy(
-                        alpha = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) 0.7f else 0.1f
-                    )
-                )
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null
-                ) { onDismiss() },
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            TextButton(
-                onClick = {
-                    focusManager.clearFocus()
-                    onTypeSelected(AddViewModel.REQUEST_EXPENSE_CODE)
-                },
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = TextFieldDefaults.colors().focusedTextColor
-                )
-            ) {
-                Text(
-                    text = stringResource(R.string.expense),
-                    style = MaterialTheme.typography.headlineMedium
-                    )
-            }
-            TextButton(
-                onClick = {
-                    focusManager.clearFocus()
-                    onTypeSelected(AddViewModel.REQUEST_INCOME_CODE)
-                },
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = TextFieldDefaults.colors().focusedTextColor
-                )
-            ) {
-                Text(
-                    text = stringResource(R.string.income),
-                    style = MaterialTheme.typography.headlineMedium
-                )
-            }
-        }
     }
 }
 
