@@ -25,13 +25,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MediumFloatingActionButton
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarDefaults
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -295,9 +295,9 @@ internal fun HomeScreenContent(
                         }
                     }
                 } else {
-                    NavigationBar {
+                    ShortNavigationBar {
                         homeTabs.forEach { tab ->
-                            NavigationBarItem(
+                            ShortNavigationBarItem(
                                 modifier = Modifier.testTag(tab.testTag),
                                 selected = currentTab == tab.key,
                                 onClick = { onTabClick(tab.key) },
@@ -314,7 +314,7 @@ internal fun HomeScreenContent(
             val navigationInsets = if (hasRail) {
                 NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start)
             } else {
-                NavigationBarDefaults.windowInsets.only(WindowInsetsSides.Bottom)
+                ShortNavigationBarDefaults.windowInsets.only(WindowInsetsSides.Bottom)
             }
             Box(modifier = Modifier.consumeWindowInsets(navigationInsets)) {
                 MainScaffold(
